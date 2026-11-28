@@ -72,13 +72,13 @@
     <div id="user-modal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 border border-pink-500/30 space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="text-sm sm:text-base font-black">✏️ تعديل بيانات المستخدم</h3>
+                <h3 class="text-sm sm:text-base font-black">✏️ تعديل بيانات المستخدم والنقاط</h3>
                 <button id="close-user-modal" class="text-gray-400 hover:text-white text-sm font-bold">✕</button>
             </div>
             <p id="modal-user-sub" class="text-xs text-pink-300 font-bold"></p>
             <div class="space-y-3">
                 <div>
-                    <label class="block text-[11px] text-gray-400 mb-1">العملات / النقاط</label>
+                    <label class="block text-[11px] text-gray-400 mb-1">العملات / النقاط (الرصيد المباشر)</label>
                     <input type="number" id="modal-user-points" class="w-full bg-[#0b0b12] border border-gray-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-pink-500">
                 </div>
                 <div>
@@ -89,12 +89,21 @@
                     <label class="block text-[11px] text-gray-400 mb-1">النبذة (Bio)</label>
                     <input type="text" id="modal-user-bio" class="w-full bg-[#0b0b12] border border-gray-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-pink-500">
                 </div>
-                <div class="flex items-center justify-between bg-[#0b0b12] border border-gray-800 rounded-xl px-3.5 py-2.5">
-                    <span class="text-xs font-bold text-gray-200">حالة الحساب</span>
-                    <select id="modal-user-banned" class="bg-[#161624] border border-gray-700 rounded-lg px-2.5 py-1 text-xs font-bold text-white">
-                        <option value="false">نشط ✅</option>
-                        <option value="true">محظور 🚫</option>
-                    </select>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-[#0b0b12] border border-gray-800 rounded-xl px-3 py-2">
+                        <span class="block text-[10px] text-gray-400 mb-1">حالة الحساب</span>
+                        <select id="modal-user-banned" class="w-full bg-[#161624] border border-gray-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+                            <option value="false">نشط ✅</option>
+                            <option value="true">محظور 🚫</option>
+                        </select>
+                    </div>
+                    <div class="bg-[#0b0b12] border border-gray-800 rounded-xl px-3 py-2">
+                        <span class="block text-[10px] text-gray-400 mb-1">شارة التوثيق</span>
+                        <select id="modal-user-verified" class="w-full bg-[#161624] border border-gray-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+                            <option value="false">عادي</option>
+                            <option value="true">موثق ⭐</option>
+                        </select>
+                    </div>
                 </div>
             </div>
             <div class="flex gap-2 pt-1">
@@ -143,54 +152,101 @@
         </header>
 
         <!-- بطاقات الإحصائيات -->
-        <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-            <div class="glass-card rounded-2xl p-3.5 border border-gray-800">
+        <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2.5">
+            <div class="glass-card rounded-2xl p-3 border border-gray-800">
                 <p class="text-[10px] text-gray-400">المستخدمون</p>
-                <p id="stat-users" class="text-xl font-black text-white mt-1">0</p>
-                <p id="stat-banned" class="text-[10px] text-red-400 mt-0.5">محظور: 0</p>
+                <p id="stat-users" class="text-lg font-black text-white mt-0.5">0</p>
+                <p id="stat-banned" class="text-[10px] text-red-400">محظور: 0</p>
             </div>
-            <div class="glass-card rounded-2xl p-3.5 border border-gray-800">
+            <div class="glass-card rounded-2xl p-3 border border-gray-800">
+                <p class="text-[10px] text-gray-400">إجمالي النقاط</p>
+                <p id="stat-total-coins" class="text-lg font-black text-amber-300 mt-0.5">0</p>
+                <p class="text-[10px] text-gray-400">عملة في النظام</p>
+            </div>
+            <div class="glass-card rounded-2xl p-3 border border-gray-800">
                 <p class="text-[10px] text-gray-400">المنشورات</p>
-                <p id="stat-posts" class="text-xl font-black text-pink-400 mt-1">0</p>
-                <p id="stat-likes" class="text-[10px] text-gray-400 mt-0.5">إعجابات: 0</p>
+                <p id="stat-posts" class="text-lg font-black text-pink-400 mt-0.5">0</p>
+                <p id="stat-likes" class="text-[10px] text-gray-400">إعجابات: 0</p>
             </div>
-            <div class="glass-card rounded-2xl p-3.5 border border-gray-800">
+            <div class="glass-card rounded-2xl p-3 border border-gray-800">
                 <p class="text-[10px] text-gray-400">عقود الجواز</p>
-                <p id="stat-contracts" class="text-xl font-black text-amber-300 mt-1">0</p>
-                <p id="stat-love-reqs" class="text-[10px] text-pink-300 mt-0.5">كروت حب: 0</p>
+                <p id="stat-contracts" class="text-lg font-black text-amber-300 mt-0.5">0</p>
+                <p id="stat-love-reqs" class="text-[10px] text-pink-300">كروت حب: 0</p>
             </div>
-            <div class="glass-card rounded-2xl p-3.5 border border-gray-800">
+            <div class="glass-card rounded-2xl p-3 border border-gray-800">
                 <p class="text-[10px] text-gray-400">طلبات السحب</p>
-                <p id="stat-withdraws" class="text-xl font-black text-emerald-300 mt-1">0</p>
-                <p id="stat-confessions" class="text-[10px] text-purple-300 mt-0.5">صراحة: 0</p>
+                <p id="stat-withdraws" class="text-lg font-black text-emerald-300 mt-0.5">0</p>
+                <p id="stat-confessions" class="text-[10px] text-purple-300">صراحة: 0</p>
             </div>
-            <div class="glass-card rounded-2xl p-3.5 border border-gray-800">
+            <div class="glass-card rounded-2xl p-3 border border-gray-800">
                 <p class="text-[10px] text-gray-400">الشات العام</p>
-                <p id="stat-global" class="text-xl font-black text-orange-400 mt-1">0</p>
-                <p id="stat-quotes" class="text-[10px] text-gray-400 mt-0.5">جمل الحب: 0</p>
+                <p id="stat-global" class="text-lg font-black text-orange-400 mt-0.5">0</p>
+                <p id="stat-quotes" class="text-[10px] text-gray-400">جمل الحب: 0</p>
             </div>
-            <div class="glass-card rounded-2xl p-3.5 border border-gray-800">
+            <div class="glass-card rounded-2xl p-3 border border-gray-800">
+                <p class="text-[10px] text-gray-400">الشاتات الخاصة</p>
+                <p id="stat-private-chats" class="text-lg font-black text-sky-300 mt-0.5">0</p>
+                <p id="stat-activities" class="text-[10px] text-gray-400">أنشطة: 0</p>
+            </div>
+            <div class="glass-card rounded-2xl p-3 border border-gray-800">
                 <p class="text-[10px] text-gray-400">معرفة AI</p>
-                <p id="stat-ai-keys" class="text-xl font-black text-cyan-300 mt-1">0</p>
-                <p id="stat-used-quotes" class="text-[10px] text-gray-400 mt-0.5">سحب الجمل: 0</p>
+                <p id="stat-ai-keys" class="text-lg font-black text-cyan-300 mt-0.5">0</p>
+                <p id="stat-used-quotes" class="text-[10px] text-gray-400">سحب الجمل: 0</p>
             </div>
         </section>
 
         <!-- أزرار التنقل بين أقسام الإدارة -->
         <div class="flex gap-2 overflow-x-auto pb-1 custom-scroll">
-            <button data-admin-tab="contracts" class="admin-tab-btn gradient-bg text-white text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">💍 العقود والكروت</button>
+            <button data-admin-tab="users" class="admin-tab-btn gradient-bg text-white text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">👥 المستخدمون والنقاط</button>
+            <button data-admin-tab="contracts" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">💍 العقود والكروت</button>
             <button data-admin-tab="wallet" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">🪙 المحفظة والسحب</button>
-            <button data-admin-tab="users" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">👥 المستخدمون والعملات</button>
             <button data-admin-tab="posts" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">📰 المنشورات</button>
             <button data-admin-tab="confessions" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">🎭 الصراحة السرية</button>
             <button data-admin-tab="global" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">💬 الشات العام</button>
+            <button data-admin-tab="private_chats" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">📩 الخاص والأنشطة</button>
             <button data-admin-tab="quotes" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">💘 جمل كارت الحب</button>
-            <button data-admin-tab="ai" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">🤖 معرفة الذكاء الاصطناعي</button>
-            <button data-admin-tab="settings" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">⚙️ إعدادات وسؤال اليوم</button>
+            <button data-admin-tab="ai" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">🤖 معرفة AI</button>
+            <button data-admin-tab="settings" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">⚙️ الإعدادات</button>
+            <button data-admin-tab="db_raw" class="admin-tab-btn glass-card text-gray-300 text-xs font-extrabold px-4 py-2.5 rounded-xl whitespace-nowrap">🗄️ قاعدة البيانات (RAW)</button>
         </div>
 
-        <!-- 1) قسم عقود الجواز وكروت الحب -->
-        <section id="admin-section-contracts" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-5">
+        <!-- 1) قسم المستخدمين والنقاط -->
+        <section id="admin-section-users" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm sm:text-base font-black">👥 إدارة المستخدمين، الحظر، وإضافة/خصم النقاط</h2>
+                <input type="text" id="search-users-input" placeholder="ابحث باللقب أو @username أو UID..." class="bg-[#0b0b12] border border-gray-800 rounded-xl px-3.5 py-2 text-xs text-white w-full sm:w-72 focus:outline-none focus:border-pink-500">
+            </div>
+
+            <!-- تحكم سريع في نقاط مستخدم محدد أو كل المستخدمين -->
+            <div class="bg-[#0b0b12] border border-amber-500/30 rounded-2xl p-3.5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-black text-amber-300">⚡ تحكم فوري بالنقاط والعملات (إضافة / خصم / تعيين)</span>
+                    <span class="text-[10px] text-gray-400">يسجل تلقائياً في coin_ledger</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <select id="quick-coins-user" class="bg-[#12121d] border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <option value="">اختر مستخدماً...</option>
+                    </select>
+                    <input type="number" id="quick-coins-amount" placeholder="عدد النقاط (مثال: 100)" class="bg-[#12121d] border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                    <input type="text" id="quick-coins-reason" placeholder="السبب (مثال: مكافأة أدمن)" class="bg-[#12121d] border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                    <div class="flex gap-1.5">
+                        <button id="quick-coins-add-btn" class="flex-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 text-xs font-black py-2 rounded-xl">+ إضافة</button>
+                        <button id="quick-coins-sub-btn" class="flex-1 bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/40 text-xs font-black py-2 rounded-xl">- خصم</button>
+                        <button id="quick-coins-set-btn" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-xs font-black px-2.5 py-2 rounded-xl">تعيين</button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-800/80">
+                    <span class="text-[11px] text-gray-300 font-bold">إجراء جماعي لكل المستخدمين:</span>
+                    <button id="broadcast-add-50-btn" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 border border-emerald-500/40 text-[11px] font-black px-3 py-1.5 rounded-xl">🎁 منح +50 نقطة للجميع</button>
+                    <button id="broadcast-add-100-btn" class="bg-pink-600/20 hover:bg-pink-600/30 text-pink-200 border border-pink-500/40 text-[11px] font-black px-3 py-1.5 rounded-xl">🎉 منح +100 نقطة للجميع</button>
+                </div>
+            </div>
+
+            <div id="admin-users-list" class="space-y-2 max-h-[540px] overflow-y-auto custom-scroll"></div>
+        </section>
+
+        <!-- 2) قسم عقود الجواز وكروت الحب -->
+        <section id="admin-section-contracts" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-5 hidden">
             <div class="space-y-3">
                 <h2 class="text-sm sm:text-base font-black text-amber-300">💍 إدارة عقود الجواز الإلكترونية (`wedding_contracts`)</h2>
                 <div id="admin-contracts-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto custom-scroll"></div>
@@ -202,7 +258,7 @@
             </div>
         </section>
 
-        <!-- 2) قسم المحفظة وطلبات السحب -->
+        <!-- 3) قسم المحفظة وطلبات السحب -->
         <section id="admin-section-wallet" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-4 hidden">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -211,15 +267,6 @@
                 </div>
             </div>
             <div id="admin-withdraws-list" class="space-y-2.5 max-h-[520px] overflow-y-auto custom-scroll"></div>
-        </section>
-
-        <!-- 3) قسم المستخدمين والعملات -->
-        <section id="admin-section-users" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-4 hidden">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-sm sm:text-base font-black">👥 إدارة المستخدمين والحظر والعملات</h2>
-                <input type="text" id="search-users-input" placeholder="ابحث باللقب أو @username..." class="bg-[#0b0b12] border border-gray-800 rounded-xl px-3.5 py-2 text-xs text-white w-full sm:w-72 focus:outline-none focus:border-pink-500">
-            </div>
-            <div id="admin-users-list" class="space-y-2 max-h-[540px] overflow-y-auto custom-scroll"></div>
         </section>
 
         <!-- 4) قسم المنشورات -->
@@ -249,7 +296,26 @@
             <div id="admin-global-list" class="space-y-2 max-h-[540px] overflow-y-auto custom-scroll"></div>
         </section>
 
-        <!-- 7) قسم جمل كارت الحب -->
+        <!-- 7) قسم الشاتات الخاصة والأنشطة -->
+        <section id="admin-section-private_chats" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-5 hidden">
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-sm sm:text-base font-black text-sky-300">📩 الشاتات الخاصة (`chats`)</h2>
+                    <button id="clear-all-private-chats-btn" class="bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/40 text-xs font-bold px-3.5 py-2 rounded-xl transition">🧹 مسح كل الشاتات الخاصة</button>
+                </div>
+                <div id="admin-private-chats-list" class="space-y-2 max-h-[340px] overflow-y-auto custom-scroll"></div>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-gray-800">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-sm sm:text-base font-black text-amber-300">🔔 سجل الأنشطة (`activities`)</h2>
+                    <button id="clear-activities-btn" class="bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/40 text-xs font-bold px-3.5 py-2 rounded-xl transition">🧹 مسح سجل الأنشطة</button>
+                </div>
+                <div id="admin-activities-list" class="space-y-2 max-h-[260px] overflow-y-auto custom-scroll"></div>
+            </div>
+        </section>
+
+        <!-- 8) قسم جمل كارت الحب -->
         <section id="admin-section-quotes" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-4 hidden">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -275,7 +341,7 @@
             <div id="quotes-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto custom-scroll"></div>
         </section>
 
-        <!-- 8) قسم معرفة الذكاء الاصطناعي -->
+        <!-- 9) قسم معرفة الذكاء الاصطناعي -->
         <section id="admin-section-ai" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-4 hidden">
             <h2 class="text-sm sm:text-base font-black">🤖 إضافة وتعديل ردود الذكاء الاصطناعي (ai_knowledge_base)</h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -286,7 +352,7 @@
             <div id="admin-ai-list" class="space-y-2 max-h-[380px] overflow-y-auto custom-scroll"></div>
         </section>
 
-        <!-- 9) قسم إعدادات التطبيق وسؤال اليوم -->
+        <!-- 10) قسم إعدادات التطبيق وسؤال اليوم -->
         <section id="admin-section-settings" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-4 hidden">
             <div>
                 <h2 class="text-sm sm:text-base font-black">⚙️ إعدادات التطبيق وسؤال اليوم</h2>
@@ -326,12 +392,27 @@
 
             <button id="save-app-settings-btn" class="gradient-bg text-white text-xs font-black px-5 py-2.5 rounded-xl hover:opacity-95 transition">💾 حفظ الإعدادات</button>
         </section>
+
+        <!-- 11) مستكشف قاعدة البيانات المباشر (RAW JSON) -->
+        <section id="admin-section-db_raw" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-4 hidden">
+            <div>
+                <h2 class="text-sm sm:text-base font-black text-cyan-300">🗄️ تحكم مباشر في أي مسار بقاعدة البيانات (Firebase Path)</h2>
+                <p class="text-xs text-gray-400">اكتب اسم المسار (مثال: `users/UID/points` أو `app_settings` أو `/`) لجلب أو حفظ أو حذف بياناته مباشرة</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="raw-db-path" placeholder="المسار في قاعدة البيانات (مثال: users)" class="flex-1 bg-[#0b0b12] border border-gray-800 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono text-left focus:outline-none focus:border-cyan-400" dir="ltr">
+                <button id="raw-db-fetch-btn" class="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40 text-xs font-black px-4 py-2.5 rounded-xl">📥 جلب البيانات</button>
+                <button id="raw-db-save-btn" class="gradient-bg text-white text-xs font-black px-4 py-2.5 rounded-xl">💾 حفظ (Set)</button>
+                <button id="raw-db-delete-btn" class="bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/40 text-xs font-black px-4 py-2.5 rounded-xl">🗑️ حذف المسار</button>
+            </div>
+            <textarea id="raw-db-json" rows="12" placeholder='{ "example": true }' class="w-full bg-[#0b0b12] border border-gray-800 rounded-2xl p-3.5 text-xs text-emerald-300 font-mono text-left focus:outline-none focus:border-cyan-400 custom-scroll" dir="ltr"></textarea>
+        </section>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getDatabase, ref, set, update, push, onValue, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, set, update, push, onValue, remove, runTransaction, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDQ8pJMhye-kp5-FjXzVPPw2MDFm9_0A8c",
@@ -359,6 +440,8 @@
         let loveRequestsData = [];
         let withdrawsData = [];
         let confessionsFlatData = [];
+        let privateChatsData = [];
+        let activitiesData = [];
         let aiData = {};
         let editingUserUid = null;
         let listenersStarted = false;
@@ -560,16 +643,20 @@
             onValue(ref(db, 'users'), (snap) => {
                 usersData = [];
                 let bannedCount = 0;
+                let totalCoins = 0;
                 if (snap.exists()) {
                     snap.forEach(c => {
                         const val = c.val() || {};
                         if (val.isBanned) bannedCount++;
+                        totalCoins += Number(val.points) || 0;
                         usersData.push({ uid: c.key, ...val });
                     });
                 }
                 usersData.sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0));
                 document.getElementById('stat-users').textContent = usersData.length;
                 document.getElementById('stat-banned').textContent = `محظور: ${bannedCount}`;
+                document.getElementById('stat-total-coins').textContent = totalCoins;
+                populateQuickCoinsSelect();
                 renderUsersAdmin();
             });
 
@@ -630,14 +717,46 @@
                 renderConfessionsAdmin();
             });
 
-            // 8. AI Knowledge Base
+            // 8. Private Chats & Activities
+            onValue(ref(db, 'chats'), (snap) => {
+                privateChatsData = [];
+                if (snap.exists()) {
+                    snap.forEach(roomSnap => {
+                        const roomId = roomSnap.key;
+                        const msgs = [];
+                        roomSnap.forEach(mSnap => msgs.push({ id: mSnap.key, ...(mSnap.val() || {}) }));
+                        msgs.sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+                        privateChatsData.push({ roomId, messages: msgs, lastTs: msgs[0]?.timestamp || 0 });
+                    });
+                }
+                privateChatsData.sort((a, b) => (Number(b.lastTs) || 0) - (Number(a.lastTs) || 0));
+                document.getElementById('stat-private-chats').textContent = privateChatsData.length;
+                renderPrivateChatsAdmin();
+            });
+
+            onValue(ref(db, 'activities'), (snap) => {
+                activitiesData = [];
+                if (snap.exists()) {
+                    snap.forEach(userActSnap => {
+                        const targetUid = userActSnap.key;
+                        userActSnap.forEach(itemSnap => {
+                            activitiesData.push({ id: itemSnap.key, targetUid, ...(itemSnap.val() || {}) });
+                        });
+                    });
+                }
+                activitiesData.sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+                document.getElementById('stat-activities').textContent = `أنشطة: ${activitiesData.length}`;
+                renderActivitiesAdmin();
+            });
+
+            // 9. AI Knowledge Base
             onValue(ref(db, 'ai_knowledge_base'), (snap) => {
                 aiData = snap.exists() ? (snap.val() || {}) : {};
                 document.getElementById('stat-ai-keys').textContent = Object.keys(aiData).length;
                 renderAiAdmin();
             });
 
-            // 9. App Settings & Daily Question
+            // 10. App Settings & Daily Question
             onValue(ref(db, 'app_settings'), (snap) => {
                 const s = snap.exists() ? (snap.val() || {}) : {};
                 document.getElementById('setting-banner-enabled').checked = Boolean(s.bannerEnabled);
@@ -765,18 +884,92 @@
             }).join('');
         }
 
-        // ================= 3) USERS =================
+        // ================= 3) USERS & POINTS =================
+        function populateQuickCoinsSelect() {
+            const sel = document.getElementById('quick-coins-user');
+            if (!sel) return;
+            const prev = sel.value;
+            sel.innerHTML = `<option value="">اختر مستخدماً...</option>` + usersData.map(u =>
+                `<option value="${escapeHTML(u.uid)}">${escapeHTML(u.nickname || 'بدون لقب')} (@${escapeHTML(u.username || u.uid)}) — ${Number(u.points) || 0} نقطة</option>`
+            ).join('');
+            if (prev && usersData.some(u => u.uid === prev)) sel.value = prev;
+        }
+
+        async function adjustUserPoints(uid, delta, mode = 'delta', reason = 'تعديل أدمن') {
+            if (!uid) return showToast('⚠️ اختر مستخدماً أولاً');
+            const num = Number(delta);
+            if (!Number.isFinite(num)) return showToast('⚠️ أدخل رقماً صحيحاً');
+
+            let finalBalance = 0;
+            await runTransaction(ref(db, `users/${uid}/points`), (curr) => {
+                const currentVal = Number(curr) || 0;
+                finalBalance = mode === 'set' ? num : currentVal + num;
+                return finalBalance;
+            });
+
+            await push(ref(db, 'coin_ledger'), {
+                uid,
+                delta: mode === 'set' ? finalBalance : num,
+                newBalance: finalBalance,
+                mode,
+                reason: reason || 'تعديل بواسطة الأدمن',
+                by: adminUser?.email || adminUser?.uid || 'admin',
+                timestamp: Date.now()
+            }).catch(() => {});
+
+            showToast(`🪙 تم التحديث • الرصيد الجديد: ${finalBalance}`);
+        }
+
+        window.adminQuickPoints = (uid, delta) => adjustUserPoints(uid, delta, 'delta', delta > 0 ? 'مكافأة فورية من الأدمن' : 'خصم فوري من الأدمن');
+
+        document.getElementById('quick-coins-add-btn').addEventListener('click', () => {
+            const uid = document.getElementById('quick-coins-user').value;
+            const amt = Math.abs(Number(document.getElementById('quick-coins-amount').value));
+            const reason = document.getElementById('quick-coins-reason').value.trim() || 'إضافة نقاط من الأدمن';
+            if (!amt) return showToast('⚠️ أدخل عدداً أكبر من صفر');
+            adjustUserPoints(uid, amt, 'delta', reason);
+        });
+
+        document.getElementById('quick-coins-sub-btn').addEventListener('click', () => {
+            const uid = document.getElementById('quick-coins-user').value;
+            const amt = Math.abs(Number(document.getElementById('quick-coins-amount').value));
+            const reason = document.getElementById('quick-coins-reason').value.trim() || 'خصم نقاط من الأدمن';
+            if (!amt) return showToast('⚠️ أدخل عدداً أكبر من صفر');
+            adjustUserPoints(uid, -amt, 'delta', reason);
+        });
+
+        document.getElementById('quick-coins-set-btn').addEventListener('click', () => {
+            const uid = document.getElementById('quick-coins-user').value;
+            const amt = Number(document.getElementById('quick-coins-amount').value);
+            const reason = document.getElementById('quick-coins-reason').value.trim() || 'تعيين رصيد مباشر من الأدمن';
+            if (!Number.isFinite(amt)) return showToast('⚠️ أدخل رقماً صحيحاً');
+            adjustUserPoints(uid, amt, 'set', reason);
+        });
+
+        async function broadcastCoinsToAll(amount) {
+            if (!usersData.length) return showToast('⚠️ لا يوجد مستخدمون');
+            if (!confirm(`منح ${amount} نقطة لكل المستخدمين (${usersData.length} مستخدم)؟`)) return;
+            await Promise.all(usersData.map(u =>
+                runTransaction(ref(db, `users/${u.uid}/points`), (curr) => (Number(curr) || 0) + amount)
+            ));
+            showToast(`🎁 تم منح +${amount} نقطة لكل المستخدمين`);
+        }
+
+        document.getElementById('broadcast-add-50-btn').addEventListener('click', () => broadcastCoinsToAll(50));
+        document.getElementById('broadcast-add-100-btn').addEventListener('click', () => broadcastCoinsToAll(100));
+
         document.getElementById('search-users-input').addEventListener('input', renderUsersAdmin);
 
         window.openUserModal = (uid) => {
             const u = usersData.find(x => x.uid === uid);
             if (!u) return;
             editingUserUid = uid;
-            document.getElementById('modal-user-sub').textContent = `${u.nickname || 'بدون لقب'} (@${u.username || uid})`;
+            document.getElementById('modal-user-sub').textContent = `${u.nickname || 'بدون لقب'} (@${u.username || uid}) • UID: ${uid}`;
             document.getElementById('modal-user-points').value = Number(u.points) || 0;
             document.getElementById('modal-user-nickname').value = u.nickname || '';
             document.getElementById('modal-user-bio').value = u.bio || '';
             document.getElementById('modal-user-banned').value = u.isBanned ? 'true' : 'false';
+            document.getElementById('modal-user-verified').value = u.isVerified ? 'true' : 'false';
 
             const modal = document.getElementById('user-modal');
             modal.classList.remove('hidden');
@@ -802,7 +995,8 @@
                 points: pts,
                 nickname: document.getElementById('modal-user-nickname').value.trim(),
                 bio: document.getElementById('modal-user-bio').value.trim(),
-                isBanned: document.getElementById('modal-user-banned').value === 'true'
+                isBanned: document.getElementById('modal-user-banned').value === 'true',
+                isVerified: document.getElementById('modal-user-verified').value === 'true'
             });
             showToast('✅ تم تحديث بيانات المستخدم');
             closeUserModal();
@@ -816,11 +1010,14 @@
         window.adminDeleteUser = async (uid, username) => {
             if (!confirm(`حذف بيانات المستخدم @${username || uid} من قاعدة البيانات؟`)) return;
             await remove(ref(db, `users/${uid}`));
+            await remove(ref(db, `user_chats/${uid}`));
+            await remove(ref(db, `confessions/${uid}`));
+            await remove(ref(db, `activities/${uid}`));
             if (username) {
                 await remove(ref(db, `usernames/${String(username).toLowerCase()}`));
                 await remove(ref(db, `user_auth_lookup/${String(username).toLowerCase()}`));
             }
-            showToast('🗑️ تم حذف المستخدم');
+            showToast('🗑️ تم حذف المستخدم وبياناته');
         };
 
         function renderUsersAdmin() {
@@ -831,7 +1028,8 @@
             const filtered = usersData.filter(u => {
                 if (!q) return true;
                 return String(u.nickname || '').toLowerCase().includes(q)
-                    || String(u.username || '').toLowerCase().includes(q);
+                    || String(u.username || '').toLowerCase().includes(q)
+                    || String(u.uid || '').toLowerCase().includes(q);
             });
 
             if (filtered.length === 0) {
@@ -845,11 +1043,14 @@
                         <p class="text-xs font-bold text-white flex items-center gap-1.5 flex-wrap">
                             <span>${escapeHTML(u.nickname || 'بدون لقب')}</span>
                             <span class="text-pink-400 font-normal">(@${escapeHTML(u.username || '')})</span>
+                            ${u.isVerified ? '<span class="text-[10px] bg-sky-500/20 text-sky-300 border border-sky-500/40 px-2 py-0.5 rounded-full">موثق ⭐</span>' : ''}
                             ${u.isBanned ? '<span class="text-[10px] bg-red-500/20 text-red-400 border border-red-500/40 px-2 py-0.5 rounded-full">محظور</span>' : ''}
                         </p>
-                        <p class="text-[10px] text-gray-400 mt-0.5">${escapeHTML(u.bio || 'لا توجد نبذة')} • العملات: <b class="text-amber-300">${Number(u.points) || 0} عملة</b></p>
+                        <p class="text-[10px] text-gray-400 mt-0.5">${escapeHTML(u.bio || 'لا توجد نبذة')} • النقاط: <b class="text-amber-300">${Number(u.points) || 0} نقطة</b></p>
                     </div>
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1 flex-wrap">
+                        <button onclick="window.adminQuickPoints('${escapeHTML(u.uid)}', 50)" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10px] font-black px-2 py-1 rounded-lg">+50</button>
+                        <button onclick="window.adminQuickPoints('${escapeHTML(u.uid)}', -50)" class="bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 text-[10px] font-black px-2 py-1 rounded-lg">-50</button>
                         <button onclick="window.openUserModal('${escapeHTML(u.uid)}')" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg">تعديل</button>
                         <button onclick="window.adminToggleBan('${escapeHTML(u.uid)}', ${Boolean(u.isBanned)})" class="bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg">${u.isBanned ? 'فك الحظر' : 'حظر'}</button>
                         <button onclick="window.adminDeleteUser('${escapeHTML(u.uid)}', '${escapeHTML(u.username || '')}')" class="bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg">حذف</button>
@@ -962,7 +1163,77 @@
             `).join('');
         }
 
-        // ================= 7) QUOTES =================
+        // ================= 7) PRIVATE CHATS & ACTIVITIES =================
+        window.adminDeletePrivateRoom = async (roomId) => {
+            if (!confirm('حذف هذه المحادثة الخاصة بالكامل؟')) return;
+            await remove(ref(db, `chats/${roomId}`));
+            showToast('🗑️ تم حذف المحادثة الخاصة');
+        };
+
+        window.adminDeletePrivateMsg = async (roomId, msgId) => {
+            await remove(ref(db, `chats/${roomId}/${msgId}`));
+            showToast('🗑️ تم حذف الرسالة');
+        };
+
+        document.getElementById('clear-all-private-chats-btn').addEventListener('click', async () => {
+            if (!confirm('مسح كل الشاتات الخاصة في التطبيق؟')) return;
+            await remove(ref(db, 'chats'));
+            await remove(ref(db, 'user_chats'));
+            showToast('🧹 تم مسح كل الشاتات الخاصة');
+        });
+
+        function renderPrivateChatsAdmin() {
+            const box = document.getElementById('admin-private-chats-list');
+            if (!box) return;
+            if (privateChatsData.length === 0) {
+                box.innerHTML = `<div class="text-center text-xs text-gray-500 py-6">لا توجد محادثات خاصة حالياً.</div>`;
+                return;
+            }
+            box.innerHTML = privateChatsData.slice(0, 40).map(room => {
+                const latest = room.messages[0];
+                return `
+                    <div class="bg-[#0b0b12] border border-sky-500/25 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black text-sky-300">غرفة: ${escapeHTML(room.roomId)} (${room.messages.length} رسالة)</span>
+                            <button onclick="window.adminDeletePrivateRoom('${escapeHTML(room.roomId)}')" class="bg-red-500/15 text-red-400 border border-red-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg">حذف الغرفة</button>
+                        </div>
+                        ${latest ? `
+                            <div class="flex items-center justify-between gap-2 bg-[#12121d] rounded-xl px-3 py-2 text-xs">
+                                <span class="text-gray-200 truncate">آخر رسالة: ${escapeHTML(latest.text || '[مرفق/صورة]')}</span>
+                                <button onclick="window.adminDeletePrivateMsg('${escapeHTML(room.roomId)}', '${escapeHTML(latest.id)}')" class="text-red-400 text-[11px] font-bold shrink-0">حذف الرسالة</button>
+                            </div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.adminDeleteActivity = async (targetUid, actId) => {
+            await remove(ref(db, `activities/${targetUid}/${actId}`));
+            showToast('🗑️ تم حذف النشاط');
+        };
+
+        document.getElementById('clear-activities-btn').addEventListener('click', async () => {
+            if (!confirm('مسح كل سجل الأنشطة؟')) return;
+            await remove(ref(db, 'activities'));
+            showToast('🧹 تم مسح سجل الأنشطة');
+        });
+
+        function renderActivitiesAdmin() {
+            const box = document.getElementById('admin-activities-list');
+            if (!box) return;
+            if (activitiesData.length === 0) {
+                box.innerHTML = `<div class="text-center text-xs text-gray-500 py-5">لا توجد أنشطة مسجلة حالياً.</div>`;
+                return;
+            }
+            box.innerHTML = activitiesData.slice(0, 60).map(a => `
+                <div class="bg-[#0b0b12] border border-gray-800 rounded-2xl p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <p class="text-gray-200 truncate"><span class="text-amber-300 font-bold">[${escapeHTML(a.targetUid)}]</span> ${escapeHTML(a.text || a.message || JSON.stringify(a))}</p>
+                    <button onclick="window.adminDeleteActivity('${escapeHTML(a.targetUid)}', '${escapeHTML(a.id)}')" class="text-red-400 hover:text-red-300 text-[11px] font-bold shrink-0">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        // ================= 8) QUOTES =================
         async function addSingleQuote() {
             const inp = document.getElementById('new-quote-input');
             const text = inp.value.trim();
@@ -1027,7 +1298,7 @@
             `).join('');
         }
 
-        // ================= 8) AI KNOWLEDGE BASE =================
+        // ================= 9) AI KNOWLEDGE BASE =================
         document.getElementById('save-ai-knowledge-btn').addEventListener('click', async () => {
             const key = document.getElementById('ai-key-input').value.trim();
             const val = document.getElementById('ai-val-input').value.trim();
@@ -1078,7 +1349,7 @@
             }).join('');
         }
 
-        // ================= 9) SETTINGS & DAILY QUESTION =================
+        // ================= 10) SETTINGS & DAILY QUESTION =================
         document.getElementById('save-daily-question-btn').addEventListener('click', async () => {
             const qText = (document.getElementById('setting-daily-question').value || '').trim();
             if (!qText) return showToast('⚠️ اكتب سؤال اليوم أولاً');
@@ -1099,6 +1370,48 @@
                 updatedAt: Date.now()
             });
             showToast('⚙️ تم حفظ إعدادات التطبيق');
+        });
+
+        // ================= 11) RAW DB EXPLORER =================
+        function normalizeDbPath(rawPath) {
+            const clean = String(rawPath || '').trim().replace(/^\/+|\/+$/g, '');
+            return clean;
+        }
+
+        document.getElementById('raw-db-fetch-btn').addEventListener('click', async () => {
+            const path = normalizeDbPath(document.getElementById('raw-db-path').value);
+            try {
+                const snap = await get(ref(db, path || '/'));
+                document.getElementById('raw-db-json').value = JSON.stringify(snap.exists() ? snap.val() : null, null, 2);
+                showToast('📥 تم جلب البيانات');
+            } catch (err) {
+                showToast(`⚠️ خطأ في الجلب: ${err.message || err}`);
+            }
+        });
+
+        document.getElementById('raw-db-save-btn').addEventListener('click', async () => {
+            const path = normalizeDbPath(document.getElementById('raw-db-path').value);
+            if (!path) return showToast('⚠️ اكتب مساراً محدداً للحفظ (وليس الجذر الكامل)');
+            try {
+                const parsed = JSON.parse(document.getElementById('raw-db-json').value);
+                await set(ref(db, path), parsed);
+                showToast('💾 تم حفظ البيانات في المسار بنجاح');
+            } catch (err) {
+                showToast(`⚠️ JSON غير صالح أو خطأ: ${err.message || err}`);
+            }
+        });
+
+        document.getElementById('raw-db-delete-btn').addEventListener('click', async () => {
+            const path = normalizeDbPath(document.getElementById('raw-db-path').value);
+            if (!path) return showToast('⚠️ اكتب مساراً محدداً للحذف');
+            if (!confirm(`حذف المسار (${path}) نهائياً؟`)) return;
+            try {
+                await remove(ref(db, path));
+                document.getElementById('raw-db-json').value = 'null';
+                showToast('🗑️ تم حذف المسار');
+            } catch (err) {
+                showToast(`⚠️ خطأ في الحذف: ${err.message || err}`);
+            }
         });
     </script>
 </body>
