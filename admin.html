@@ -47,7 +47,7 @@
             <div class="bg-red-950/30 border border-red-500/35 rounded-2xl p-3 text-xs text-red-200 space-y-1.5 leading-relaxed">
                 <p class="font-black">⚠️ تحذير نهائي لا يمكن التراجع عنه:</p>
                 <p>• سيتم مسح كل الحسابات المسجلة واليوزرات (`users`, `usernames`, `user_auth_lookup`) بحيث لا يجد أي مستخدم حسابه ويحتاج يسجل من جديد.</p>
-                <p>• سيتم مسح كل المنشورات، التعليقات، الاستفتاءات، رسائل الشات العام، كل الشاتات الخاصة، ونبض الوفاء.</p>
+                <p>• سيتم مسح كل المنشورات، التعليقات، الاستفتاءات، رسائل الشات العام، كل الشاتات الخاصة (`messages` و`chats`)، والأنشطة.</p>
                 <p>• سيتم مسح كل العملات، النقاط، سجل المحفظة، طلبات السحب، عقود الجواز، كروت الحب، والصراحة السرية.</p>
             </div>
 
@@ -89,6 +89,10 @@
                     <label class="block text-[11px] text-gray-400 mb-1">النبذة (Bio)</label>
                     <input type="text" id="modal-user-bio" class="w-full bg-[#0b0b12] border border-gray-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-pink-500">
                 </div>
+                <div>
+                    <label class="block text-[11px] text-gray-400 mb-1">لقب التوثيق (اختياري)</label>
+                    <input type="text" id="modal-user-verified-title" placeholder="مثال: VIP • عضو مميز" class="w-full bg-[#0b0b12] border border-gray-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-pink-500">
+                </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div class="bg-[#0b0b12] border border-gray-800 rounded-xl px-3 py-2">
                         <span class="block text-[10px] text-gray-400 mb-1">حالة الحساب</span>
@@ -123,7 +127,7 @@
             </div>
 
             <form id="admin-login-form" class="space-y-3">
-                <input type="email" id="admin-email" required placeholder="بريد الأدمن الإلكتروني" class="w-full bg-[#0b0b12] border border-gray-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-pink-500 text-left" dir="ltr">
+                <input type="email" id="admin-email" value="ahmedfouad01278837444@gmail.com" required placeholder="بريد الأدمن الإلكتروني" class="w-full bg-[#0b0b12] border border-gray-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-pink-500 text-left" dir="ltr">
                 <input type="password" id="admin-password" required placeholder="كلمة المرور" class="w-full bg-[#0b0b12] border border-gray-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-pink-500 text-left" dir="ltr">
                 <button type="submit" id="admin-login-btn" class="w-full py-3 gradient-bg rounded-xl text-xs font-black text-white shadow-lg hover:opacity-95 transition">دخول لوحة الأدمن ⚡</button>
             </form>
@@ -213,7 +217,7 @@
         <!-- 1) قسم المستخدمين والنقاط -->
         <section id="admin-section-users" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-sm sm:text-base font-black">👥 إدارة المستخدمين، الحظر، وإضافة/خصم النقاط</h2>
+                <h2 class="text-sm sm:text-base font-black">👥 إدارة المستخدمين، الحظر، التوثيق، وإضافة/خصم النقاط</h2>
                 <input type="text" id="search-users-input" placeholder="ابحث باللقب أو @username أو UID..." class="bg-[#0b0b12] border border-gray-800 rounded-xl px-3.5 py-2 text-xs text-white w-full sm:w-72 focus:outline-none focus:border-pink-500">
             </div>
 
@@ -262,7 +266,7 @@
         <section id="admin-section-wallet" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-4 hidden">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-sm sm:text-base font-black text-emerald-300">🪙 طلبات سحب العملات عبر إنستجرام (`coin_withdraw_requests`)</h2>
+                    <h2 class="text-sm sm:text-base font-black text-emerald-300">🪙 طلبات سحب العملات (`coin_withdraw_requests`)</h2>
                     <p class="text-xs text-gray-400">عند رفض أي طلب يتم إرجاع العملات لرصيد المستخدم تلقائياً</p>
                 </div>
             </div>
@@ -300,7 +304,7 @@
         <section id="admin-section-private_chats" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-5 hidden">
             <div class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="text-sm sm:text-base font-black text-sky-300">📩 الشاتات الخاصة (`chats`)</h2>
+                    <h2 class="text-sm sm:text-base font-black text-sky-300">📩 الشاتات الخاصة (`messages` / `chats`)</h2>
                     <button id="clear-all-private-chats-btn" class="bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/40 text-xs font-bold px-3.5 py-2 rounded-xl transition">🧹 مسح كل الشاتات الخاصة</button>
                 </div>
                 <div id="admin-private-chats-list" class="space-y-2 max-h-[340px] overflow-y-auto custom-scroll"></div>
@@ -397,7 +401,7 @@
         <section id="admin-section-db_raw" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-4 hidden">
             <div>
                 <h2 class="text-sm sm:text-base font-black text-cyan-300">🗄️ تحكم مباشر في أي مسار بقاعدة البيانات (Firebase Path)</h2>
-                <p class="text-xs text-gray-400">اكتب اسم المسار (مثال: `users/UID/points` أو `app_settings` أو `/`) لجلب أو حفظ أو حذف بياناته مباشرة</p>
+                <p class="text-xs text-gray-400">اكتب اسم المسار (مثال: `users/UID/points` أو `app_settings` أو `posts`) لجلب أو حفظ أو حذف بياناته مباشرة</p>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
                 <input type="text" id="raw-db-path" placeholder="المسار في قاعدة البيانات (مثال: users)" class="flex-1 bg-[#0b0b12] border border-gray-800 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono text-left focus:outline-none focus:border-cyan-400" dir="ltr">
@@ -425,7 +429,7 @@
             measurementId: "G-Z264D8R3LV"
         };
 
-        const ADMIN_EMAILS = [];
+        const ADMIN_EMAILS = ["ahmedfouad01278837444@gmail.com"];
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -440,6 +444,7 @@
         let loveRequestsData = [];
         let withdrawsData = [];
         let confessionsFlatData = [];
+        let privateChatsMap = new Map();
         let privateChatsData = [];
         let activitiesData = [];
         let aiData = {};
@@ -566,8 +571,10 @@
                     'user_auth_lookup',
                     'posts',
                     'global_chat',
+                    'messages',
                     'chats',
                     'user_chats',
+                    'chats_typing',
                     'confessions',
                     'confession_outbox',
                     'activities',
@@ -575,6 +582,7 @@
                     'wedding_contracts',
                     'coin_ledger',
                     'coin_withdraw_requests',
+                    'verification_requests',
                     'used_love_quotes'
                 ];
 
@@ -599,6 +607,39 @@
                 btn.textContent = '🔥 تنفيذ المسح الشامل الآن';
             }
         });
+
+        function rebuildPrivateChatsList() {
+            privateChatsData = Array.from(privateChatsMap.values())
+                .sort((a, b) => (Number(b.lastTs) || 0) - (Number(a.lastTs) || 0));
+            document.getElementById('stat-private-chats').textContent = privateChatsData.length;
+            renderPrivateChatsAdmin();
+        }
+
+        function attachChatSourceListener(nodePath) {
+            onValue(ref(db, nodePath), (snap) => {
+                // إزالة الغرف القادمة من هذا المسار أولاً
+                for (const [key, val] of privateChatsMap.entries()) {
+                    if (val.source === nodePath) privateChatsMap.delete(key);
+                }
+                if (snap.exists()) {
+                    snap.forEach(roomSnap => {
+                        const roomId = roomSnap.key;
+                        const msgs = [];
+                        roomSnap.forEach(mSnap => msgs.push({ id: mSnap.key, ...(mSnap.val() || {}) }));
+                        msgs.sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+                        const compositeKey = `${nodePath}:${roomId}`;
+                        privateChatsMap.set(compositeKey, {
+                            compositeKey,
+                            source: nodePath,
+                            roomId,
+                            messages: msgs,
+                            lastTs: msgs[0]?.timestamp || 0
+                        });
+                    });
+                }
+                rebuildPrivateChatsList();
+            });
+        }
 
         function startAdminListeners() {
             // 1. Quotes & Used Quotes
@@ -717,22 +758,9 @@
                 renderConfessionsAdmin();
             });
 
-            // 8. Private Chats & Activities
-            onValue(ref(db, 'chats'), (snap) => {
-                privateChatsData = [];
-                if (snap.exists()) {
-                    snap.forEach(roomSnap => {
-                        const roomId = roomSnap.key;
-                        const msgs = [];
-                        roomSnap.forEach(mSnap => msgs.push({ id: mSnap.key, ...(mSnap.val() || {}) }));
-                        msgs.sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
-                        privateChatsData.push({ roomId, messages: msgs, lastTs: msgs[0]?.timestamp || 0 });
-                    });
-                }
-                privateChatsData.sort((a, b) => (Number(b.lastTs) || 0) - (Number(a.lastTs) || 0));
-                document.getElementById('stat-private-chats').textContent = privateChatsData.length;
-                renderPrivateChatsAdmin();
-            });
+            // 8. Private Chats (messages & chats) & Activities
+            attachChatSourceListener('messages');
+            attachChatSourceListener('chats');
 
             onValue(ref(db, 'activities'), (snap) => {
                 activitiesData = [];
@@ -854,7 +882,20 @@
                 processedAt: Date.now()
             });
             if (uid && Number(coinsAmount) > 0) {
-                await runTransaction(ref(db, `users/${uid}/points`), (curr) => (Number(curr) || 0) + Number(coinsAmount));
+                let finalBal = 0;
+                await runTransaction(ref(db, `users/${uid}/points`), (curr) => {
+                    finalBal = (Number(curr) || 0) + Number(coinsAmount);
+                    return finalBal;
+                });
+                await push(ref(db, `coin_ledger/${uid}`), {
+                    uid,
+                    delta: Number(coinsAmount),
+                    newBalance: finalBal,
+                    mode: 'refund',
+                    reason: 'إرجاع رصيد بعد رفض طلب السحب',
+                    by: adminUser?.email || 'admin',
+                    timestamp: Date.now()
+                }).catch(() => {});
             }
             showToast('↩️ تم رفض الطلب وإرجاع العملات');
         };
@@ -867,11 +908,11 @@
                 return;
             }
             box.innerHTML = withdrawsData.map(w => {
-                const isPending = w.status === 'pending_badge_review';
+                const isPending = w.status === 'pending_badge_review' || w.status === 'pending';
                 return `
                     <div class="bg-[#0b0b12] border border-gray-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
                         <div class="text-xs space-y-0.5">
-                            <p class="font-black text-white">${escapeHTML(w.nickname)} (@${escapeHTML(w.username)}) • <span class="text-pink-400">إنستجرام: ${escapeHTML(w.instagram || '')}</span></p>
+                            <p class="font-black text-white">${escapeHTML(w.nickname)} (@${escapeHTML(w.username)}) • <span class="text-pink-400">حساب/إنستجرام: ${escapeHTML(w.instagram || w.account || '')}</span></p>
                             <p class="text-[11px] text-amber-300 font-bold">الكمية: ${Number(w.coinsAmount) || 0} عملة (رمزي: ${escapeHTML(w.symbolicEgp || '0')} ج.م) • الحالة: ${escapeHTML(w.status)}</p>
                         </div>
                         ${isPending ? `
@@ -907,7 +948,7 @@
                 return finalBalance;
             });
 
-            await push(ref(db, 'coin_ledger'), {
+            await push(ref(db, `coin_ledger/${uid}`), {
                 uid,
                 delta: mode === 'set' ? finalBalance : num,
                 newBalance: finalBalance,
@@ -949,9 +990,22 @@
         async function broadcastCoinsToAll(amount) {
             if (!usersData.length) return showToast('⚠️ لا يوجد مستخدمون');
             if (!confirm(`منح ${amount} نقطة لكل المستخدمين (${usersData.length} مستخدم)؟`)) return;
-            await Promise.all(usersData.map(u =>
-                runTransaction(ref(db, `users/${u.uid}/points`), (curr) => (Number(curr) || 0) + amount)
-            ));
+            await Promise.all(usersData.map(async (u) => {
+                let finalBal = 0;
+                await runTransaction(ref(db, `users/${u.uid}/points`), (curr) => {
+                    finalBal = (Number(curr) || 0) + amount;
+                    return finalBal;
+                });
+                await push(ref(db, `coin_ledger/${u.uid}`), {
+                    uid: u.uid,
+                    delta: amount,
+                    newBalance: finalBal,
+                    mode: 'broadcast',
+                    reason: `مكافأة جماعية +${amount} من الأدمن`,
+                    by: adminUser?.email || 'admin',
+                    timestamp: Date.now()
+                }).catch(() => {});
+            }));
             showToast(`🎁 تم منح +${amount} نقطة لكل المستخدمين`);
         }
 
@@ -968,8 +1022,9 @@
             document.getElementById('modal-user-points').value = Number(u.points) || 0;
             document.getElementById('modal-user-nickname').value = u.nickname || '';
             document.getElementById('modal-user-bio').value = u.bio || '';
+            document.getElementById('modal-user-verified-title').value = u.verifiedTitle || '';
             document.getElementById('modal-user-banned').value = u.isBanned ? 'true' : 'false';
-            document.getElementById('modal-user-verified').value = u.isVerified ? 'true' : 'false';
+            document.getElementById('modal-user-verified').value = (u.isVerified || u.verified) ? 'true' : 'false';
 
             const modal = document.getElementById('user-modal');
             modal.classList.remove('hidden');
@@ -990,13 +1045,16 @@
             if (!editingUserUid) return;
             const pts = Number(document.getElementById('modal-user-points').value);
             if (!Number.isFinite(pts)) return showToast('⚠️ أدخل رقم عملات صحيح');
+            const isVer = document.getElementById('modal-user-verified').value === 'true';
 
             await update(ref(db, `users/${editingUserUid}`), {
                 points: pts,
                 nickname: document.getElementById('modal-user-nickname').value.trim(),
                 bio: document.getElementById('modal-user-bio').value.trim(),
+                verifiedTitle: document.getElementById('modal-user-verified-title').value.trim(),
                 isBanned: document.getElementById('modal-user-banned').value === 'true',
-                isVerified: document.getElementById('modal-user-verified').value === 'true'
+                isVerified: isVer,
+                verified: isVer
             });
             showToast('✅ تم تحديث بيانات المستخدم');
             closeUserModal();
@@ -1007,12 +1065,20 @@
             showToast(!currentBanned ? '🚫 تم حظر المستخدم' : '✅ تم فك الحظر');
         };
 
+        window.adminToggleVerified = async (uid, currentVer) => {
+            const nextVer = !currentVer;
+            await update(ref(db, `users/${uid}`), { isVerified: nextVer, verified: nextVer });
+            showToast(nextVer ? '⭐ تم توثيق الحساب' : 'تم إلغاء شارة التوثيق');
+        };
+
         window.adminDeleteUser = async (uid, username) => {
             if (!confirm(`حذف بيانات المستخدم @${username || uid} من قاعدة البيانات؟`)) return;
             await remove(ref(db, `users/${uid}`));
             await remove(ref(db, `user_chats/${uid}`));
             await remove(ref(db, `confessions/${uid}`));
+            await remove(ref(db, `confession_outbox/${uid}`));
             await remove(ref(db, `activities/${uid}`));
+            await remove(ref(db, `coin_ledger/${uid}`));
             if (username) {
                 await remove(ref(db, `usernames/${String(username).toLowerCase()}`));
                 await remove(ref(db, `user_auth_lookup/${String(username).toLowerCase()}`));
@@ -1037,13 +1103,15 @@
                 return;
             }
 
-            box.innerHTML = filtered.map(u => `
+            box.innerHTML = filtered.map(u => {
+                const isVer = Boolean(u.isVerified || u.verified);
+                return `
                 <div class="bg-[#0b0b12] border ${u.isBanned ? 'border-red-500/40' : 'border-gray-800'} rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
                     <div class="min-w-0">
                         <p class="text-xs font-bold text-white flex items-center gap-1.5 flex-wrap">
                             <span>${escapeHTML(u.nickname || 'بدون لقب')}</span>
                             <span class="text-pink-400 font-normal">(@${escapeHTML(u.username || '')})</span>
-                            ${u.isVerified ? '<span class="text-[10px] bg-sky-500/20 text-sky-300 border border-sky-500/40 px-2 py-0.5 rounded-full">موثق ⭐</span>' : ''}
+                            ${isVer ? `<span class="text-[10px] bg-sky-500/20 text-sky-300 border border-sky-500/40 px-2 py-0.5 rounded-full">موثق ⭐${u.verifiedTitle ? ` • ${escapeHTML(u.verifiedTitle)}` : ''}</span>` : ''}
                             ${u.isBanned ? '<span class="text-[10px] bg-red-500/20 text-red-400 border border-red-500/40 px-2 py-0.5 rounded-full">محظور</span>' : ''}
                         </p>
                         <p class="text-[10px] text-gray-400 mt-0.5">${escapeHTML(u.bio || 'لا توجد نبذة')} • النقاط: <b class="text-amber-300">${Number(u.points) || 0} نقطة</b></p>
@@ -1051,12 +1119,14 @@
                     <div class="flex items-center gap-1 flex-wrap">
                         <button onclick="window.adminQuickPoints('${escapeHTML(u.uid)}', 50)" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10px] font-black px-2 py-1 rounded-lg">+50</button>
                         <button onclick="window.adminQuickPoints('${escapeHTML(u.uid)}', -50)" class="bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 text-[10px] font-black px-2 py-1 rounded-lg">-50</button>
+                        <button onclick="window.adminToggleVerified('${escapeHTML(u.uid)}', ${isVer})" class="bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg">${isVer ? 'إلغاء توثيق' : 'توثيق ⭐'}</button>
                         <button onclick="window.openUserModal('${escapeHTML(u.uid)}')" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg">تعديل</button>
                         <button onclick="window.adminToggleBan('${escapeHTML(u.uid)}', ${Boolean(u.isBanned)})" class="bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg">${u.isBanned ? 'فك الحظر' : 'حظر'}</button>
                         <button onclick="window.adminDeleteUser('${escapeHTML(u.uid)}', '${escapeHTML(u.username || '')}')" class="bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg">حذف</button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         // ================= 4) POSTS =================
@@ -1164,19 +1234,20 @@
         }
 
         // ================= 7) PRIVATE CHATS & ACTIVITIES =================
-        window.adminDeletePrivateRoom = async (roomId) => {
+        window.adminDeletePrivateRoom = async (source, roomId) => {
             if (!confirm('حذف هذه المحادثة الخاصة بالكامل؟')) return;
-            await remove(ref(db, `chats/${roomId}`));
+            await remove(ref(db, `${source}/${roomId}`));
             showToast('🗑️ تم حذف المحادثة الخاصة');
         };
 
-        window.adminDeletePrivateMsg = async (roomId, msgId) => {
-            await remove(ref(db, `chats/${roomId}/${msgId}`));
+        window.adminDeletePrivateMsg = async (source, roomId, msgId) => {
+            await remove(ref(db, `${source}/${roomId}/${msgId}`));
             showToast('🗑️ تم حذف الرسالة');
         };
 
         document.getElementById('clear-all-private-chats-btn').addEventListener('click', async () => {
             if (!confirm('مسح كل الشاتات الخاصة في التطبيق؟')) return;
+            await remove(ref(db, 'messages'));
             await remove(ref(db, 'chats'));
             await remove(ref(db, 'user_chats'));
             showToast('🧹 تم مسح كل الشاتات الخاصة');
@@ -1194,13 +1265,13 @@
                 return `
                     <div class="bg-[#0b0b12] border border-sky-500/25 rounded-2xl p-3 space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-black text-sky-300">غرفة: ${escapeHTML(room.roomId)} (${room.messages.length} رسالة)</span>
-                            <button onclick="window.adminDeletePrivateRoom('${escapeHTML(room.roomId)}')" class="bg-red-500/15 text-red-400 border border-red-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg">حذف الغرفة</button>
+                            <span class="text-xs font-black text-sky-300">[${escapeHTML(room.source)}] غرفة: ${escapeHTML(room.roomId)} (${room.messages.length} رسالة)</span>
+                            <button onclick="window.adminDeletePrivateRoom('${escapeHTML(room.source)}', '${escapeHTML(room.roomId)}')" class="bg-red-500/15 text-red-400 border border-red-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg">حذف الغرفة</button>
                         </div>
                         ${latest ? `
                             <div class="flex items-center justify-between gap-2 bg-[#12121d] rounded-xl px-3 py-2 text-xs">
                                 <span class="text-gray-200 truncate">آخر رسالة: ${escapeHTML(latest.text || '[مرفق/صورة]')}</span>
-                                <button onclick="window.adminDeletePrivateMsg('${escapeHTML(room.roomId)}', '${escapeHTML(latest.id)}')" class="text-red-400 text-[11px] font-bold shrink-0">حذف الرسالة</button>
+                                <button onclick="window.adminDeletePrivateMsg('${escapeHTML(room.source)}', '${escapeHTML(room.roomId)}', '${escapeHTML(latest.id)}')" class="text-red-400 text-[11px] font-bold shrink-0">حذف الرسالة</button>
                             </div>` : ''}
                     </div>
                 `;
@@ -1374,14 +1445,14 @@
 
         // ================= 11) RAW DB EXPLORER =================
         function normalizeDbPath(rawPath) {
-            const clean = String(rawPath || '').trim().replace(/^\/+|\/+$/g, '');
-            return clean;
+            return String(rawPath || '').trim().replace(/^\/+|\/+$/g, '');
         }
 
         document.getElementById('raw-db-fetch-btn').addEventListener('click', async () => {
             const path = normalizeDbPath(document.getElementById('raw-db-path').value);
+            if (!path) return showToast('⚠️ اكتب مساراً محدداً (مثال: users أو posts)');
             try {
-                const snap = await get(ref(db, path || '/'));
+                const snap = await get(ref(db, path));
                 document.getElementById('raw-db-json').value = JSON.stringify(snap.exists() ? snap.val() : null, null, 2);
                 showToast('📥 تم جلب البيانات');
             } catch (err) {
@@ -1391,7 +1462,7 @@
 
         document.getElementById('raw-db-save-btn').addEventListener('click', async () => {
             const path = normalizeDbPath(document.getElementById('raw-db-path').value);
-            if (!path) return showToast('⚠️ اكتب مساراً محدداً للحفظ (وليس الجذر الكامل)');
+            if (!path) return showToast('⚠️ اكتب مساراً محدداً للحفظ');
             try {
                 const parsed = JSON.parse(document.getElementById('raw-db-json').value);
                 await set(ref(db, path), parsed);
