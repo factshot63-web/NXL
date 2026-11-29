@@ -1,1864 +1,1080 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#070a12" />
-  <title>PingX — تواصل فوري بلمسة مختلفة</title>
-  <style>
-    :root {
-      --bg-void: #070a12;
-      --bg-elevated: rgba(16, 23, 39, 0.82);
-      --bg-card: rgba(24, 34, 56, 0.78);
-      --bg-in: rgba(30, 41, 66, 0.9);
-      --neon-mint: #00f5a0;
-      --neon-cyan: #00d9f5;
-      --neon-violet: #a855f7;
-      --grad-brand: linear-gradient(135deg, #00f5a0 0%, #00d9f5 55%, #7c3aed 100%);
-      --grad-out: linear-gradient(135deg, #00e599 0%, #00b8d9 100%);
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --border-subtle: rgba(255, 255, 255, 0.09);
-      --border-glow: rgba(0, 245, 160, 0.35);
-      --danger: #ff4d6d;
-      --read-color: #38bdf8;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: var(--bg-void);
-      color: var(--text-primary);
-      height: 100dvh;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* خلفية ضوئية متحركة للهوية */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(85px);
-      opacity: 0.24;
-      animation: floatOrb 12s ease-in-out infinite alternate;
-    }
-
-    .orb-1 {
-      width: 340px;
-      height: 340px;
-      background: var(--neon-mint);
-      top: -80px;
-      right: -60px;
-    }
-
-    .orb-2 {
-      width: 380px;
-      height: 380px;
-      background: var(--neon-violet);
-      bottom: -110px;
-      left: -80px;
-      animation-delay: -4s;
-    }
-
-    .orb-3 {
-      width: 240px;
-      height: 240px;
-      background: var(--neon-cyan);
-      top: 42%;
-      left: 38%;
-      opacity: 0.14;
-      animation-delay: -8s;
-    }
-
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(28px, -24px) scale(1.12); }
-    }
-
-    @keyframes pulseRing {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 245, 160, 0.45); }
-      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(0, 245, 160, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 245, 160, 0); }
-    }
-
-    @keyframes msgPop {
-      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    button, input, textarea {
-      font: inherit;
-      color: inherit;
-      border: none;
-      outline: none;
-      background: none;
-    }
-
-    button {
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-
-    button:active {
-      transform: scale(0.95);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* شاشة الدخول العصرية */
-    .auth-screen {
-      position: relative;
-      z-index: 2;
-      min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--bg-elevated);
-      backdrop-filter: blur(22px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 26px;
-      padding: 30px 24px;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
-      animation: msgPop 0.4s ease;
-    }
-
-    .brand-hero {
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .brand-badge {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 12px;
-      border-radius: 22px;
-      background: var(--grad-brand);
-      color: #050811;
-      font-weight: 900;
-      font-size: 26px;
-      display: grid;
-      place-items: center;
-      animation: pulseRing 2.6s infinite;
-    }
-
-    .brand-hero h1 {
-      font-size: 28px;
-      font-weight: 900;
-      background: var(--grad-brand);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      letter-spacing: 0.5px;
-    }
-
-    .brand-hero p {
-      color: var(--text-secondary);
-      font-size: 13px;
-      margin-top: 5px;
-    }
-
-    .pill-tags {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-
-    .pill-tag {
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(0, 245, 160, 0.08);
-      border: 1px solid rgba(0, 245, 160, 0.22);
-      color: var(--neon-mint);
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: rgba(7, 10, 18, 0.75);
-      padding: 4px;
-      border-radius: 14px;
-      margin-bottom: 18px;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .auth-tab {
-      padding: 10px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .auth-tab.active {
-      background: var(--bg-card);
-      color: var(--neon-mint);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-    }
-
-    .field {
-      margin-bottom: 13px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    .input {
-      width: 100%;
-      background: rgba(7, 10, 18, 0.72);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 11px 14px;
-      font-size: 14px;
-    }
-
-    .input:focus {
-      border-color: var(--neon-mint);
-      box-shadow: 0 0 0 3px rgba(0, 245, 160, 0.12);
-    }
-
-    .btn-neon {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      background: var(--grad-out);
-      color: #041014;
-      font-weight: 800;
-      font-size: 15px;
-      box-shadow: 0 10px 25px rgba(0, 229, 153, 0.25);
-    }
-
-    .btn-neon:hover {
-      filter: brightness(1.06);
-    }
-
-    .error-msg {
-      color: var(--danger);
-      font-size: 12.5px;
-      margin-top: 10px;
-      min-height: 18px;
-      text-align: center;
-    }
-
-    /* التخطيط الرئيسي للتطبيق */
-    .app-shell {
-      position: relative;
-      z-index: 2;
-      height: 100dvh;
-      display: grid;
-      grid-template-columns: 380px 1fr;
-    }
-
-    .sidebar {
-      background: var(--bg-elevated);
-      backdrop-filter: blur(20px);
-      border-left: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      overflow: hidden;
-    }
-
-    .top-bar {
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-subtle);
-      gap: 10px;
-    }
-
-    .me-info {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 15px;
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 1px solid var(--border-subtle);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: var(--neon-mint);
-      flex-shrink: 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .online-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--neon-mint);
-      border: 2px solid #0b1120;
-      position: absolute;
-      bottom: -1px;
-      left: -1px;
-      box-shadow: 0 0 8px var(--neon-mint);
-    }
-
-    .me-text h2 {
-      font-size: 15px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .me-text span {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .icon-actions {
-      display: flex;
-      gap: 7px;
-    }
-
-    .icon-btn {
-      width: 37px;
-      height: 37px;
-      border-radius: 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-    }
-
-    .icon-btn:hover {
-      border-color: var(--border-glow);
-      color: var(--neon-mint);
-    }
-
-    /* شريط الحالات */
-    .status-strip {
-      padding: 12px 15px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .status-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
-    }
-
-    .status-list {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      padding-bottom: 3px;
-      scrollbar-width: none;
-    }
-
-    .status-list::-webkit-scrollbar { display: none; }
-
-    .status-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      width: 64px;
-      flex-shrink: 0;
-    }
-
-    .status-ring {
-      width: 52px;
-      height: 52px;
-      border-radius: 18px;
-      padding: 2px;
-      background: var(--grad-brand);
-      display: grid;
-      place-items: center;
-    }
-
-    .status-ring.add-ring {
-      background: rgba(0, 245, 160, 0.08);
-      border: 1.5px dashed var(--neon-mint);
-      color: var(--neon-mint);
-      font-size: 22px;
-      font-weight: 700;
-    }
-
-    .status-ring-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 16px;
-      background: #0d1424;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 15px;
-    }
-
-    .status-item span {
-      font-size: 11px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      width: 100%;
-      text-align: center;
-    }
-
-    /* البحث */
-    .search-box {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .search-results {
-      max-height: 185px;
-      overflow-y: auto;
-      margin-top: 8px;
-      border-radius: 14px;
-      background: rgba(7, 10, 18, 0.88);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .search-row {
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-subtle);
-      cursor: pointer;
-      font-size: 13.5px;
-    }
-
-    .search-row:last-child { border-bottom: none; }
-    .search-row:hover { background: var(--bg-card); }
-
-    /* قائمة المحادثات */
-    .chats-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 6px 8px;
-    }
-
-    .chat-item {
-      padding: 11px 12px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 4px;
-      cursor: pointer;
-    }
-
-    .chat-item:hover {
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .chat-item.active {
-      background: linear-gradient(90deg, rgba(0, 245, 160, 0.14), rgba(0, 217, 245, 0.05));
-      border: 1px solid rgba(0, 245, 160, 0.25);
-    }
-
-    .chat-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .chat-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .chat-name {
-      font-weight: 700;
-      font-size: 14.5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .chat-time {
-      font-size: 11px;
-      color: var(--text-secondary);
-      flex-shrink: 0;
-    }
-
-    .chat-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 4px;
-      gap: 8px;
-    }
-
-    .chat-preview {
-      font-size: 13px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .unread-badge {
-      background: var(--neon-mint);
-      color: #041014;
-      font-size: 11px;
-      font-weight: 900;
-      min-width: 20px;
-      height: 20px;
-      border-radius: 999px;
-      display: grid;
-      place-items: center;
-      padding: 0 6px;
-      flex-shrink: 0;
-    }
-
-    /* منطقة الشات */
-    .chat-pane {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      overflow: hidden;
-    }
-
-    .empty-chat {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary);
-      gap: 12px;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .empty-chat h3 {
-      color: var(--text-primary);
-      font-size: 21px;
-    }
-
-    .chat-header {
-      padding: 12px 18px;
-      background: var(--bg-elevated);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .back-btn {
-      display: none;
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      place-items: center;
-      font-size: 16px;
-    }
-
-    .peer-info h3 {
-      font-size: 15.5px;
-      font-weight: 700;
-    }
-
-    .peer-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .peer-sub.typing {
-      color: var(--neon-mint);
-      font-weight: 700;
-    }
-
-    .messages-area {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .msg-row {
-      display: flex;
-      flex-direction: column;
-      max-width: min(78%, 540px);
-      animation: msgPop 0.22s ease;
-    }
-
-    .msg-row.out { align-self: flex-start; }
-    .msg-row.in { align-self: flex-end; }
-
-    .msg-bubble {
-      padding: 11px 14px;
-      border-radius: 18px;
-      word-break: break-word;
-      line-height: 1.5;
-      font-size: 14.2px;
-      position: relative;
-      user-select: none;
-    }
-
-    .msg-row.out .msg-bubble {
-      background: var(--grad-out);
-      color: #041216;
-      font-weight: 500;
-      border-bottom-right-radius: 5px;
-      box-shadow: 0 6px 18px rgba(0, 217, 245, 0.16);
-    }
-
-    .msg-row.in .msg-bubble {
-      background: var(--bg-in);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-bottom-left-radius: 5px;
-    }
-
-    .reply-quote {
-      background: rgba(0, 0, 0, 0.22);
-      border-right: 3px solid var(--neon-mint);
-      padding: 6px 9px;
-      border-radius: 9px;
-      margin-bottom: 6px;
-      font-size: 12px;
-    }
-
-    .msg-row.out .reply-quote {
-      background: rgba(4, 18, 22, 0.15);
-      border-right-color: #041216;
-    }
-
-    .audio-player {
-      margin-top: 4px;
-      max-width: 240px;
-      height: 34px;
-      border-radius: 10px;
-    }
-
-    .msg-meta {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 5px;
-      margin-top: 4px;
-      font-size: 11px;
-      opacity: 0.85;
-    }
-
-    .ticks.read {
-      color: #0284c7;
-      background: rgba(255, 255, 255, 0.9);
-      padding: 0 5px;
-      border-radius: 999px;
-      font-weight: 800;
-    }
-
-    .msg-row.in .ticks.read {
-      background: transparent;
-      color: var(--read-color);
-      padding: 0;
-    }
-
-    .reactions-bar {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
-
-    .reaction-chip {
-      font-size: 12px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .reaction-chip.mine {
-      border-color: var(--neon-mint);
-      background: rgba(0, 245, 160, 0.14);
-    }
-
-    .msg-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      margin-top: 3px;
-      padding: 0 4px;
-    }
-
-    .quick-emoji-picker {
-      display: inline-flex;
-      gap: 2px;
-      background: rgba(16, 23, 39, 0.92);
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 2px 6px;
-    }
-
-    .quick-emoji-picker button {
-      font-size: 13px;
-      padding: 1px 3px;
-    }
-
-    .quick-emoji-picker button:hover {
-      transform: scale(1.25);
-    }
-
-    .quick-replies {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding: 8px 14px 2px;
-      scrollbar-width: none;
-    }
-
-    .quick-replies::-webkit-scrollbar { display: none; }
-
-    .quick-chip {
-      flex-shrink: 0;
-      font-size: 12px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-    }
-
-    .quick-chip:hover {
-      border-color: var(--neon-mint);
-      color: var(--neon-mint);
-    }
-
-    .reply-banner {
-      background: var(--bg-card);
-      border-top: 1px solid var(--border-subtle);
-      padding: 8px 15px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.5px;
-    }
-
-    .composer {
-      padding: 10px 14px 12px;
-      background: var(--bg-elevated);
-      backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-    }
-
-    .composer textarea {
-      flex: 1;
-      background: rgba(7, 10, 18, 0.78);
-      border: 1px solid var(--border-subtle);
-      border-radius: 15px;
-      padding: 10px 13px;
-      resize: none;
-      max-height: 115px;
-      font-size: 14px;
-      line-height: 1.4;
-    }
-
-    .composer textarea:focus {
-      border-color: var(--neon-mint);
-    }
-
-    .mic-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      font-size: 17px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .mic-btn.recording {
-      background: rgba(255, 77, 109, 0.2);
-      border-color: var(--danger);
-      color: var(--danger);
-      animation: pulseRing 1.2s infinite;
-    }
-
-    .send-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--grad-out);
-      color: #041216;
-      font-weight: 900;
-      font-size: 17px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    /* النوافذ */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 60;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: #101727;
-      border: 1px solid var(--border-subtle);
-      border-radius: 22px;
-      padding: 22px;
-      animation: msgPop 0.2s ease;
-    }
-
-    .modal-card h3 {
-      margin-bottom: 14px;
-      font-size: 17px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .btn-ghost {
-      flex: 1;
-      padding: 11px;
-      border-radius: 13px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      font-size: 13.5px;
-    }
-
-    @media (max-width: 820px) {
-      .app-shell { grid-template-columns: 1fr; }
-      .app-shell.in-chat .sidebar { display: none; }
-      .app-shell:not(.in-chat) .chat-pane { display: none; }
-      .back-btn { display: grid; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ألعاب NXL — أونلاين وأوفلاين</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent-1: #ff2a85;
+            --accent-2: #ff7300;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top, #18091b 0%, #060609 55%, #040407 100%);
+            color: #ffffff;
+            min-height: 100dvh;
+            padding-top: var(--safe-top);
+            padding-bottom: calc(1.5rem + var(--safe-bottom));
+            overflow-x: hidden;
+        }
+        .gradient-bg { background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%); }
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-card {
+            background: rgba(18, 18, 26, 0.92);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+        }
+        .press-btn:active { transform: scale(0.96); }
+        .ttt-cell {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 900;
+            border-radius: 1rem;
+            background: #0c0c14;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+        .ttt-cell:hover { border-color: rgba(255, 42, 133, 0.45); }
+        .ttt-cell:active { transform: scale(0.95); }
+    </style>
 </head>
-<body>
-
-  <div class="ambient-bg">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
-
-  <!-- شاشة الدخول -->
-  <section id="authScreen" class="auth-screen">
-    <div class="auth-card">
-      <div class="brand-hero">
-        <div class="brand-badge">PX</div>
-        <h1>PingX</h1>
-        <p>تواصل فوري سريع، رياكشنات، فويس نوتس، وحالات 24 ساعة</p>
-        <div class="pill-tags">
-          <span class="pill-tag">⚡ لحظي</span>
-          <span class="pill-tag">🎙️ فويس نوت</span>
-          <span class="pill-tag">🔥 رياكشنات</span>
-        </div>
-      </div>
-
-      <div class="auth-tabs">
-        <button id="tabLogin" class="auth-tab active" type="button">تسجيل الدخول</button>
-        <button id="tabRegister" class="auth-tab" type="button">حساب جديد</button>
-      </div>
-
-      <form id="authForm">
-        <div id="registerFields" class="hidden">
-          <div class="field">
-            <label>الاسم الظاهر</label>
-            <input id="regName" class="input" type="text" placeholder="مثال: حمص" />
-          </div>
-          <div class="field">
-            <label>اسم المستخدم (@username)</label>
-            <input id="regUsername" class="input" type="text" placeholder="مثال: hommos_px" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label>البريد الإلكتروني</label>
-          <input id="authEmail" class="input" type="email" required placeholder="name@example.com" />
-        </div>
-
-        <div class="field">
-          <label>كلمة المرور</label>
-          <input id="authPassword" class="input" type="password" required minlength="6" placeholder="6 أحرف أو أكثر" />
-        </div>
-
-        <button id="authSubmitBtn" class="btn-neon" type="submit">انطلق إلى PingX</button>
-        <div id="authError" class="error-msg"></div>
-      </form>
-    </div>
-  </section>
-
-  <!-- التطبيق الرئيسي -->
-  <main id="appShell" class="app-shell hidden">
-    <aside class="sidebar">
-      <div class="top-bar">
-        <div class="me-info">
-          <div id="myAvatar" class="avatar">
-            <span>P</span>
-            <span class="online-dot"></span>
-          </div>
-          <div class="me-text">
-            <h2 id="myName">جاري التحميل...</h2>
-            <span id="myUsername">@username</span>
-          </div>
-        </div>
-        <div class="icon-actions">
-          <button id="openProfileBtn" class="icon-btn" title="الملف الشخصي" type="button">⚙️</button>
-          <button id="logoutBtn" class="icon-btn" title="تسجيل الخروج" type="button">🚪</button>
-        </div>
-      </div>
-
-      <div class="status-strip">
-        <div class="status-header">
-          <span>حالات الأصدقاء (24 ساعة)</span>
-          <span id="statusCountLabel">0 نشطة</span>
-        </div>
-        <div id="statusList" class="status-list"></div>
-      </div>
-
-      <div class="search-box">
-        <input id="searchInput" class="input" type="search" placeholder="ابحث عن مستخدم بالاسم أو @username..." />
-        <div id="searchResults" class="search-results hidden"></div>
-      </div>
-
-      <div id="chatsList" class="chats-list"></div>
-    </aside>
-
-    <section class="chat-pane">
-      <div id="emptyChatState" class="empty-chat">
-        <div class="brand-badge">PX</div>
-        <h3>جاهز تبدأ محادثة في PingX؟</h3>
-        <p>اختر محادثة من القائمة أو ابحث عن أي مستخدم وابدأ الكلام فوراً.</p>
-      </div>
-
-      <div id="activeChatView" class="hidden" style="display:flex;flex-direction:column;height:100%;">
-        <div class="chat-header">
-          <button id="backToListBtn" class="back-btn" type="button">→</button>
-          <div id="peerAvatar" class="avatar">?</div>
-          <div class="peer-info">
-            <h3 id="peerName">المستخدم</h3>
-            <div id="peerStatus" class="peer-sub">غير متصل</div>
-          </div>
-        </div>
-
-        <div id="messagesArea" class="messages-area"></div>
-
-        <div id="quickReplies" class="quick-replies">
-          <button type="button" class="quick-chip" data-msg="إزيك عامل إيه؟ 👀">إزيك عامل إيه؟ 👀</button>
-          <button type="button" class="quick-chip" data-msg="فكرة جامدة جداً 🔥">فكرة جامدة جداً 🔥</button>
-          <button type="button" class="quick-chip" data-msg="موجود دلوقتي؟">موجود دلوقتي؟</button>
-          <button type="button" class="quick-chip" data-msg="تمام، بكلمك بعدين 👍">تمام، بكلمك بعدين 👍</button>
-        </div>
-
-        <div id="replyBanner" class="reply-banner hidden">
-          <div>
-            <strong>رد على <span id="replyAuthor"></span>:</strong>
-            <div id="replyPreviewText" style="color:var(--text-secondary);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-          </div>
-          <button id="cancelReplyBtn" type="button">✕</button>
-        </div>
-
-        <form id="messageForm" class="composer">
-          <button id="micBtn" class="mic-btn" type="button" title="تسجيل فويس نوت">🎙️</button>
-          <textarea id="messageInput" rows="1" placeholder="اكتب رسالتك في PingX..."></textarea>
-          <button class="send-btn" type="submit" title="إرسال">➤</button>
-        </form>
-      </div>
-    </section>
-  </main>
-
-  <!-- نافذة الملف الشخصي -->
-  <div id="profileModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3>تعديل الهوية والملف الشخصي</h3>
-      <div class="field">
-        <label>الاسم الظاهر</label>
-        <input id="editNameInput" class="input" type="text" />
-      </div>
-      <div class="field">
-        <label>النبذة (Bio)</label>
-        <input id="editBioInput" class="input" type="text" placeholder="اكتب نبذة قصيرة..." />
-      </div>
-      <div class="field">
-        <label>رابط صورة شخصية (اختياري)</label>
-        <input id="editAvatarUrlInput" class="input" type="url" placeholder="https://..." />
-      </div>
-      <div class="modal-actions">
-        <button id="saveProfileBtn" class="btn-neon" type="button">حفظ التعديلات</button>
-        <button id="closeProfileBtn" class="btn-ghost" type="button">إلغاء</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- نافذة الحالات -->
-  <div id="statusModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3 id="statusModalTitle">حالة جديدة</h3>
-      <div id="statusViewBox" class="hidden" style="margin-bottom:14px;">
-        <p id="statusViewText" style="font-size:16px;line-height:1.55;background:rgba(7,10,18,0.75);padding:16px;border-radius:16px;border:1px solid var(--border-subtle);"></p>
-        <small id="statusViewMeta" style="color:var(--text-secondary);display:block;margin-top:8px;"></small>
-      </div>
-      <div id="statusCreateBox" class="hidden">
-        <div class="field">
-          <label>نص الحالة (يختفي بعد 24 ساعة)</label>
-          <textarea id="statusTextInput" class="input" rows="3" maxlength="160" placeholder="اكتب حالتك دلوقتي..."></textarea>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button id="publishStatusBtn" class="btn-neon hidden" type="button">نشر الحالة</button>
-        <button id="closeStatusModalBtn" class="btn-ghost" type="button">إغلاق</button>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getDatabase,
-      ref,
-      set,
-      get,
-      push,
-      update,
-      onValue,
-      off,
-      serverTimestamp,
-      onDisconnect
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDfQc2bQXOgmIY73QYw5mtHW-9qJq_zm8M",
-      authDomain: "ping-6b9cb.firebaseapp.com",
-      databaseURL: "https://ping-6b9cb-default-rtdb.firebaseio.com",
-      projectId: "ping-6b9cb",
-      storageBucket: "ping-6b9cb.firebasestorage.app",
-      messagingSenderId: "77813532883",
-      appId: "1:77813532883:web:9e3deb7296d32e2d44ac26",
-      measurementId: "G-2TJX0M1WN1"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    try { getAnalytics(app); } catch (_) {}
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-
-    const EMOJIS = ["🔥", "❤️", "😂", "👍", "😮"];
-
-    function playPingSound() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(820, ctx.currentTime);
-        gain.gain.setValueAtTime(0.05, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.14);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.14);
-      } catch (_) {}
-    }
-
-    let mode = "login";
-    let currentUser = null;
-    let currentProfile = null;
-    let allUsersMap = {};
-    let activePeerId = null;
-    let activeChatId = null;
-    let replyTarget = null;
-    let typingTimeout = null;
-    let activeMessagesRef = null;
-    let activeTypingRef = null;
-    let activePeerUserRef = null;
-    let lastRenderedMsgCount = 0;
-
-    // تسجيل الصوت (Voice Note)
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let isRecording = false;
-
-    const authScreen = document.getElementById("authScreen");
-    const appShell = document.getElementById("appShell");
-    const tabLogin = document.getElementById("tabLogin");
-    const tabRegister = document.getElementById("tabRegister");
-    const registerFields = document.getElementById("registerFields");
-    const authForm = document.getElementById("authForm");
-    const authSubmitBtn = document.getElementById("authSubmitBtn");
-    const authError = document.getElementById("authError");
-
-    const myNameEl = document.getElementById("myName");
-    const myUsernameEl = document.getElementById("myUsername");
-    const myAvatarEl = document.getElementById("myAvatar");
-    const statusListEl = document.getElementById("statusList");
-    const statusCountLabel = document.getElementById("statusCountLabel");
-    const searchInput = document.getElementById("searchInput");
-    const searchResultsEl = document.getElementById("searchResults");
-    const chatsListEl = document.getElementById("chatsList");
-
-    const emptyChatState = document.getElementById("emptyChatState");
-    const activeChatView = document.getElementById("activeChatView");
-    const backToListBtn = document.getElementById("backToListBtn");
-    const peerAvatarEl = document.getElementById("peerAvatar");
-    const peerNameEl = document.getElementById("peerName");
-    const peerStatusEl = document.getElementById("peerStatus");
-    const messagesArea = document.getElementById("messagesArea");
-    const replyBanner = document.getElementById("replyBanner");
-    const replyAuthorEl = document.getElementById("replyAuthor");
-    const replyPreviewTextEl = document.getElementById("replyPreviewText");
-    const cancelReplyBtn = document.getElementById("cancelReplyBtn");
-    const micBtn = document.getElementById("micBtn");
-    const messageForm = document.getElementById("messageForm");
-    const messageInput = document.getElementById("messageInput");
-
-    const profileModal = document.getElementById("profileModal");
-    const editNameInput = document.getElementById("editNameInput");
-    const editBioInput = document.getElementById("editBioInput");
-    const editAvatarUrlInput = document.getElementById("editAvatarUrlInput");
-    const saveProfileBtn = document.getElementById("saveProfileBtn");
-    const closeProfileBtn = document.getElementById("closeProfileBtn");
-
-    const statusModal = document.getElementById("statusModal");
-    const statusModalTitle = document.getElementById("statusModalTitle");
-    const statusViewBox = document.getElementById("statusViewBox");
-    const statusViewText = document.getElementById("statusViewText");
-    const statusViewMeta = document.getElementById("statusViewMeta");
-    const statusCreateBox = document.getElementById("statusCreateBox");
-    const statusTextInput = document.getElementById("statusTextInput");
-    const publishStatusBtn = document.getElementById("publishStatusBtn");
-    const closeStatusModalBtn = document.getElementById("closeStatusModalBtn");
-
-    tabLogin.addEventListener("click", () => {
-      mode = "login";
-      tabLogin.classList.add("active");
-      tabRegister.classList.remove("active");
-      registerFields.classList.add("hidden");
-      authSubmitBtn.textContent = "انطلق إلى PingX";
-      authError.textContent = "";
-    });
-
-    tabRegister.addEventListener("click", () => {
-      mode = "register";
-      tabRegister.classList.add("active");
-      tabLogin.classList.remove("active");
-      registerFields.classList.remove("hidden");
-      authSubmitBtn.textContent = "إنشاء حساب في PingX";
-      authError.textContent = "";
-    });
-
-    authForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      authError.textContent = "";
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-
-      try {
-        if (mode === "register") {
-          const name = document.getElementById("regName").value.trim();
-          const rawUsername = document.getElementById("regUsername").value.trim().toLowerCase().replace(/^@+/, "");
-          if (!name || !/^[a-z0-9_]{3,20}$/.test(rawUsername)) {
-            authError.textContent = "اكتب اسمك، واسم مستخدم إنجليزي من 3 إلى 20 حرف/رقم أو _";
-            return;
-          }
-
-          const unameSnap = await get(ref(db, `usernames/${rawUsername}`));
-          if (unameSnap.exists()) {
-            authError.textContent = "اسم المستخدم ده محجوز بالفعل، جرب اسم تاني.";
-            return;
-          }
-
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
-          const uid = cred.user.uid;
-          await set(ref(db, `users/${uid}`), {
-            name,
-            username: rawUsername,
-            bio: "أستخدم PingX",
-            avatarUrl: "",
-            statusText: "",
-            statusUpdatedAt: 0,
-            online: true,
-            lastSeen: Date.now()
-          });
-          await set(ref(db, `usernames/${rawUsername}`), uid);
-        } else {
-          await signInWithEmailAndPassword(auth, email, password);
-        }
-      } catch (err) {
-        authError.textContent = err.message || "حدث خطأ أثناء المصادقة.";
-      }
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        currentUser = user;
-        authScreen.classList.add("hidden");
-        appShell.classList.remove("hidden");
-
-        const userRef = ref(db, `users/${user.uid}`);
-        const snap = await get(userRef);
-        if (!snap.exists()) {
-          const fallbackName = user.email.split("@")[0];
-          const fallbackUname = `${fallbackName.replace(/[^a-z0-9_]/gi, "").toLowerCase()}_${user.uid.slice(0, 4)}`;
-          await set(userRef, {
-            name: fallbackName,
-            username: fallbackUname,
-            bio: "أستخدم PingX",
-            avatarUrl: "",
-            statusText: "",
-            statusUpdatedAt: 0,
-            online: true,
-            lastSeen: Date.now()
-          });
-          await set(ref(db, `usernames/${fallbackUname}`), user.uid);
-        }
-
-        const connectedRef = ref(db, ".info/connected");
-        onValue(connectedRef, (s) => {
-          if (s.val() === true) {
-            update(userRef, { online: true });
-            onDisconnect(userRef).update({
-              online: false,
-              lastSeen: serverTimestamp()
-            });
-          }
-        });
-
-        listenUsers();
-        listenMyChats();
-      } else {
-        currentUser = null;
-        currentProfile = null;
-        activePeerId = null;
-        activeChatId = null;
-        appShell.classList.add("hidden");
-        appShell.classList.remove("in-chat");
-        authScreen.classList.remove("hidden");
-      }
-    });
-
-    function listenUsers() {
-      onValue(ref(db, "users"), (snap) => {
-        allUsersMap = snap.val() || {};
-        if (currentUser && allUsersMap[currentUser.uid]) {
-          currentProfile = allUsersMap[currentUser.uid];
-          renderMyHeader();
-        }
-        renderStatuses();
-        renderSearchResults(searchInput.value.trim().toLowerCase().replace(/^@+/, ""));
-      });
-    }
-
-    function renderAvatarElement(el, userObj, showOnline = false) {
-      const letter = (userObj?.name || "?").trim().charAt(0).toUpperCase() || "?";
-      let html = userObj?.avatarUrl
-        ? `<img src="${escapeAttr(userObj.avatarUrl)}" alt="" onerror="this.remove()" /><span>${escapeHtml(letter)}</span>`
-        : `<span>${escapeHtml(letter)}</span>`;
-      if (showOnline && userObj?.online) {
-        html += `<span class="online-dot"></span>`;
-      }
-      el.innerHTML = html;
-    }
-
-    function renderMyHeader() {
-      if (!currentProfile) return;
-      myNameEl.textContent = currentProfile.name;
-      myUsernameEl.textContent = `@${currentProfile.username}`;
-      renderAvatarElement(myAvatarEl, currentProfile, true);
-    }
-
-    function renderStatuses() {
-      if (!currentUser) return;
-      const now = Date.now();
-      const dayMs = 24 * 60 * 60 * 1000;
-      const activeStatuses = [];
-
-      Object.entries(allUsersMap).forEach(([uid, u]) => {
-        if (u.statusText && u.statusUpdatedAt && (now - u.statusUpdatedAt) < dayMs) {
-          activeStatuses.push({ uid, ...u });
-        }
-      });
-
-      statusCountLabel.textContent = `${activeStatuses.length} نشطة`;
-      statusListEl.innerHTML = "";
-
-      const addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.className = "status-item";
-      addBtn.innerHTML = `<div class="status-ring add-ring">+</div><span>حالتي</span>`;
-      addBtn.addEventListener("click", () => openCreateStatusModal());
-      statusListEl.appendChild(addBtn);
-
-      activeStatuses.forEach((st) => {
-        const item = document.createElement("button");
-        item.type = "button";
-        item.className = "status-item";
-        const initial = (st.name || "?").charAt(0).toUpperCase();
-        item.innerHTML = `
-          <div class="status-ring"><div class="status-ring-inner">${escapeHtml(initial)}</div></div>
-          <span>${st.uid === currentUser.uid ? "أنت" : escapeHtml(st.name)}</span>
-        `;
-        item.addEventListener("click", () => openViewStatusModal(st));
-        statusListEl.appendChild(item);
-      });
-    }
-
-    function openCreateStatusModal() {
-      statusModalTitle.textContent = "نشر حالة لمدة 24 ساعة";
-      statusViewBox.classList.add("hidden");
-      statusCreateBox.classList.remove("hidden");
-      publishStatusBtn.classList.remove("hidden");
-      statusTextInput.value = currentProfile?.statusText || "";
-      statusModal.classList.remove("hidden");
-    }
-
-    function openViewStatusModal(st) {
-      statusModalTitle.textContent = `حالة ${st.name} (@${st.username})`;
-      statusCreateBox.classList.add("hidden");
-      publishStatusBtn.classList.add("hidden");
-      statusViewBox.classList.remove("hidden");
-      statusViewText.textContent = st.statusText;
-      const minsAgo = Math.max(1, Math.floor((Date.now() - st.statusUpdatedAt) / 60000));
-      statusViewMeta.textContent = `منذ ${minsAgo} دقيقة • تختفي تلقائياً بعد 24 ساعة`;
-      statusModal.classList.remove("hidden");
-    }
-
-    publishStatusBtn.addEventListener("click", async () => {
-      if (!currentUser) return;
-      const txt = statusTextInput.value.trim();
-      await update(ref(db, `users/${currentUser.uid}`), {
-        statusText: txt,
-        statusUpdatedAt: txt ? Date.now() : 0
-      });
-      statusModal.classList.add("hidden");
-    });
-
-    closeStatusModalBtn.addEventListener("click", () => statusModal.classList.add("hidden"));
-
-    searchInput.addEventListener("input", () => {
-      renderSearchResults(searchInput.value.trim().toLowerCase().replace(/^@+/, ""));
-    });
-
-    function renderSearchResults(q) {
-      if (!q || !currentUser) {
-        searchResultsEl.classList.add("hidden");
-        searchResultsEl.innerHTML = "";
-        return;
-      }
-
-      const matches = Object.entries(allUsersMap)
-        .filter(([uid, u]) => uid !== currentUser.uid && (
-          (u.name || "").toLowerCase().includes(q) ||
-          (u.username || "").toLowerCase().includes(q)
-        ))
-        .slice(0, 8);
-
-      searchResultsEl.innerHTML = "";
-      if (!matches.length) {
-        searchResultsEl.innerHTML = `<div class="search-row"><span style="color:var(--text-secondary)">لا توجد نتائج مطابقة</span></div>`;
-        searchResultsEl.classList.remove("hidden");
-        return;
-      }
-
-      matches.forEach(([uid, u]) => {
-        const row = document.createElement("div");
-        row.className = "search-row";
-        row.innerHTML = `<div><strong>${escapeHtml(u.name)}</strong> <small style="color:var(--text-secondary)">@${escapeHtml(u.username)}</small></div><span style="color:var(--neon-mint);font-weight:700;">مراسلة</span>`;
-        row.addEventListener("click", () => {
-          searchInput.value = "";
-          searchResultsEl.classList.add("hidden");
-          openChatWithUser(uid);
-        });
-        searchResultsEl.appendChild(row);
-      });
-      searchResultsEl.classList.remove("hidden");
-    }
-
-    function listenMyChats() {
-      if (!currentUser) return;
-      onValue(ref(db, `userChats/${currentUser.uid}`), (snap) => {
-        const raw = snap.val() || {};
-        const entries = Object.entries(raw).sort((a, b) => (b[1].lastMessageAt || 0) - (a[1].lastMessageAt || 0));
-        chatsListEl.innerHTML = "";
-
-        if (!entries.length) {
-          chatsListEl.innerHTML = `<div style="padding:26px;text-align:center;color:var(--text-secondary);font-size:13.5px;">لا توجد محادثات بعد. ابحث عن صديق وابدأ أول شات.</div>`;
-          return;
-        }
-
-        entries.forEach(([peerId, meta]) => {
-          const peer = allUsersMap[peerId] || { name: "مستخدم", username: "user", online: false };
-          const item = document.createElement("div");
-          item.className = `chat-item ${peerId === activePeerId ? "active" : ""}`;
-
-          const av = document.createElement("div");
-          av.className = "avatar";
-          renderAvatarElement(av, peer, true);
-
-          const unread = meta.unreadCount || 0;
-          const timeStr = meta.lastMessageAt ? formatTime(meta.lastMessageAt) : "";
-
-          item.innerHTML = `
-            <div class="chat-meta">
-              <div class="chat-top">
-                <span class="chat-name">${escapeHtml(peer.name)}</span>
-                <span class="chat-time">${escapeHtml(timeStr)}</span>
-              </div>
-              <div class="chat-bottom">
-                <span class="chat-preview">${escapeHtml(meta.lastMessage || "")}</span>
-                ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ""}
-              </div>
+<body class="px-3.5 pt-3 max-w-2xl mx-auto space-y-4 select-none">
+
+    <!-- تنبيه سريع -->
+    <div id="game-toast" style="top: calc(4.5rem + var(--safe-top));" class="fixed left-1/2 -translate-x-1/2 z-[90] bg-[#12121a]/95 border border-[#ff2a85]/70 text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xl hidden pointer-events-none text-center max-w-[90vw]"></div>
+
+    <!-- شريط الحالة والربط بحساب NXL -->
+    <header class="glass-card rounded-3xl p-3.5 flex items-center justify-between gap-2 sticky top-2 z-30">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <img id="player-avatar" src="" alt="أفاتار اللاعب" class="w-11 h-11 rounded-full border-2 border-[#ff2a85] object-cover bg-gray-900 shrink-0">
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <h1 id="player-name" class="text-sm font-black text-white truncate">ضيف NXL</h1>
+                    <span id="player-verified-badge" class="hidden text-[9px] px-2 py-0.5 rounded-full font-black bg-teal-500/20 text-teal-300 border border-teal-400/40">💠 موثق</span>
+                    <span id="net-mode-badge" class="text-[9px] px-2 py-0.5 rounded-full font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">🟢 متصل</span>
+                </div>
+                <p id="player-meta" class="text-[10px] text-gray-400 truncate">0 عملة • LVL 1 • جاري المزامنة...</p>
             </div>
-          `;
-          item.prepend(av);
-          item.addEventListener("click", () => openChatWithUser(peerId));
-          chatsListEl.appendChild(item);
-        });
-      });
-    }
+        </div>
+        <a href="./Nxl.html" onclick="if(history.length>1){event.preventDefault();history.back();}" class="px-3 py-2 rounded-2xl bg-[#12121a] border border-gray-700 text-xs font-extrabold text-white hover:border-[#ff2a85] press-btn shrink-0">
+            ⬅️ العودة لـ NXL
+        </a>
+    </header>
 
-    function buildChatId(uidA, uidB) {
-      return [uidA, uidB].sort().join("_");
-    }
+    <!-- تنبيه مزامنة الأوفلاين -->
+    <div id="offline-pending-bar" class="hidden glass-card rounded-2xl px-4 py-2.5 border border-amber-500/40 flex items-center justify-between gap-2 text-xs">
+        <span id="offline-pending-text" class="text-amber-200 font-bold">⏳ لديك عملات مكتسبة في وضع الأوفلاين بانتظار المزامنة</span>
+        <button type="button" id="sync-now-btn" class="px-3 py-1 rounded-xl gradient-bg text-white text-[11px] font-black press-btn shrink-0">مزامنة الآن</button>
+    </div>
 
-    async function openChatWithUser(peerId) {
-      if (!currentUser || peerId === currentUser.uid) return;
-      activePeerId = peerId;
-      activeChatId = buildChatId(currentUser.uid, peerId);
-      lastRenderedMsgCount = 0;
-      clearReply();
+    <!-- بطاقة الترحيب واختيار اللعبة -->
+    <section id="lobby-section" class="space-y-4">
+        <div class="glass-card rounded-3xl p-4 border border-[#ff2a85]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h2 class="text-lg font-black text-white">🎮 صالة ألعاب <span class="gradient-text">NXL</span></h2>
+                <p class="text-xs text-gray-300 mt-0.5">ألعاب أونلاين مباشرة وأوفلاين سريعة — كل فوز أو إنجاز يضيف عملات لحسابك تلقائياً.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[11px] bg-amber-500/15 text-amber-300 border border-amber-500/35 px-3 py-1.5 rounded-2xl font-black" id="session-earned-badge">+0 مكتسب هنا</span>
+            </div>
+        </div>
 
-      emptyChatState.classList.add("hidden");
-      activeChatView.classList.remove("hidden");
-      appShell.classList.add("in-chat");
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- لعبة 1: نيون سباق -->
+            <button type="button" onclick="window.selectGame('racer')" class="glass-card rounded-3xl p-4 text-right border border-pink-500/30 hover:border-pink-400 transition press-btn space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-3xl">🏎️</span>
+                    <span class="text-[10px] px-2.5 py-0.5 rounded-full font-black bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">أوفلاين • 60FPS</span>
+                </div>
+                <div class="text-sm font-black text-white">نيون سباق (Neon Dash)</div>
+                <p class="text-[11px] text-gray-400 leading-relaxed">تفادَ العوائق واجمع عملات NXL مع تسارع تدريجي وتحكم سلس باللمس أو الأسهم.</p>
+            </button>
 
-      await update(ref(db, `userChats/${currentUser.uid}/${peerId}`), { unreadCount: 0 });
+            <!-- لعبة 2: إكس-أو أونلاين وأوفلاين -->
+            <button type="button" onclick="window.selectGame('ttt')" class="glass-card rounded-3xl p-4 text-right border border-amber-500/30 hover:border-amber-400 transition press-btn space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-3xl">⚔️</span>
+                    <span class="text-[10px] px-2.5 py-0.5 rounded-full font-black bg-amber-500/15 text-amber-300 border border-amber-500/30">أونلاين + أوفلاين</span>
+                </div>
+                <div class="text-sm font-black text-white">إكس-أو NXL المباشر</div>
+                <p class="text-[11px] text-gray-400 leading-relaxed">العب ضد ذكاء اصطناعي أو أنشئ غرفة أونلاين بكود وشاركها مع صديقك في الوقت الفعلي.</p>
+            </button>
 
-      if (activeMessagesRef) off(activeMessagesRef);
-      if (activeTypingRef) off(activeTypingRef);
-      if (activePeerUserRef) off(activePeerUserRef);
+            <!-- لعبة 3: ذاكرة التسلسل -->
+            <button type="button" onclick="window.selectGame('sequence')" class="glass-card rounded-3xl p-4 text-right border border-purple-500/30 hover:border-purple-400 transition press-btn space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-3xl">🧠</span>
+                    <span class="text-[10px] px-2.5 py-0.5 rounded-full font-black bg-purple-500/15 text-purple-300 border border-purple-500/30">أوفلاين • تركيز</span>
+                </div>
+                <div class="text-sm font-black text-white">تحدي الذاكرة والأنماط</div>
+                <p class="text-[11px] text-gray-400 leading-relaxed">احفظ تسلسل الأضواء والأرقام وأعد إدخاله بدقة لرفع مستواك وجمع العملات.</p>
+            </button>
 
-      activePeerUserRef = ref(db, `users/${peerId}`);
-      activeTypingRef = ref(db, `chats/${activeChatId}/typing/${peerId}`);
-      activeMessagesRef = ref(db, `chats/${activeChatId}/messages`);
+            <!-- لعبة 4: سرعة الاستجابة -->
+            <button type="button" onclick="window.selectGame('reflex')" class="glass-card rounded-3xl p-4 text-right border border-emerald-500/30 hover:border-emerald-400 transition press-btn space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-3xl">⚡</span>
+                    <span class="text-[10px] px-2.5 py-0.5 rounded-full font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">أوفلاين • 15 ثانية</span>
+                </div>
+                <div class="text-sm font-black text-white">برق النقر والسرعة</div>
+                <p class="text-[11px] text-gray-400 leading-relaxed">أصب الأهداف المضيئة بأسرع وقت قبل انتهاء العداد لتحقيق أعلى رقم قياسي.</p>
+            </button>
+        </div>
 
-      let peerOnline = false;
-      let peerLastSeen = 0;
-      let peerTyping = false;
+        <!-- لوحة أفضل لاعبي الصالة -->
+        <div class="glass-card rounded-3xl p-4 border border-gray-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black text-amber-300">🏆 متصدرو صالة ألعاب NXL</h3>
+                <span class="text-[10px] text-gray-400">تحديث مباشر</span>
+            </div>
+            <div id="arcade-leaderboard" class="space-y-1.5 text-xs">
+                <div class="text-gray-500 text-center py-3">جاري تحميل الترتيب...</div>
+            </div>
+        </div>
+    </section>
 
-      function refreshPeerSub() {
-        if (peerTyping) {
-          peerStatusEl.textContent = "يكتب الآن...";
-          peerStatusEl.classList.add("typing");
-        } else {
-          peerStatusEl.classList.remove("typing");
-          peerStatusEl.textContent = peerOnline
-            ? "متصل الآن"
-            : (peerLastSeen ? `آخر ظهور ${formatTime(peerLastSeen)}` : "غير متصل");
+    <!-- حاوية الألعاب النشطة -->
+    <section id="active-game-stage" class="hidden space-y-3">
+        <div class="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span id="active-game-title" class="text-sm font-black text-white">اللعبة</span>
+                <span id="active-game-best" class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30 font-bold">الأفضل: 0</span>
+            </div>
+            <button type="button" onclick="window.backToLobby()" class="px-3 py-1.5 rounded-xl bg-[#12121a] border border-gray-700 text-xs font-bold text-gray-200 hover:text-white press-btn">
+                قائمة الألعاب ✕
+            </button>
+        </div>
+
+        <!-- 1. لعبة نيون سباق -->
+        <div id="panel-racer" class="game-panel hidden glass-card rounded-3xl p-4 border border-pink-500/35 space-y-3">
+            <div class="flex items-center justify-between text-xs font-black">
+                <span>النقاط: <b id="racer-score" class="text-pink-400">0</b></span>
+                <span>العملات الملتقطة: <b id="racer-coins" class="text-amber-300">0</b></span>
+                <span>السرعة: <b id="racer-speed" class="text-cyan-300">1.0x</b></span>
+            </div>
+
+            <div class="relative mx-auto w-full max-w-[360px] rounded-2xl overflow-hidden border border-gray-800 bg-[#07070d]">
+                <canvas id="racer-canvas" width="360" height="440" class="w-full h-auto block"></canvas>
+                <div id="racer-overlay" class="absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center space-y-3">
+                    <div class="text-3xl">🏎️</div>
+                    <h3 id="racer-overlay-title" class="text-base font-black text-white">جاهز للانطلاق؟</h3>
+                    <p id="racer-overlay-sub" class="text-xs text-gray-300">اجمع العملات الذهبية وتفادَ الكتل الحمراء</p>
+                    <button type="button" id="racer-start-btn" class="px-6 py-2.5 rounded-2xl gradient-bg text-white text-xs font-black press-btn shadow-lg">ابدأ السباق 🚀</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 max-w-[360px] mx-auto">
+                <button type="button" id="racer-left-btn" class="py-3 rounded-2xl bg-[#12121a] border border-gray-700 text-sm font-black text-white press-btn">⬅️ يسار</button>
+                <button type="button" id="racer-right-btn" class="py-3 rounded-2xl bg-[#12121a] border border-gray-700 text-sm font-black text-white press-btn">يمين ➡️</button>
+            </div>
+        </div>
+
+        <!-- 2. لعبة إكس-أو (أونلاين + أوفلاين) -->
+        <div id="panel-ttt" class="game-panel hidden glass-card rounded-3xl p-4 border border-amber-500/35 space-y-3">
+            <div class="grid grid-cols-2 gap-2 bg-[#0b0b12] p-1 rounded-2xl border border-gray-800 text-xs font-black">
+                <button type="button" id="ttt-mode-ai-btn" onclick="window.setTttMode('ai')" class="py-2 rounded-xl gradient-bg text-white press-btn">🤖 ضد الذكاء الاصطناعي</button>
+                <button type="button" id="ttt-mode-online-btn" onclick="window.setTttMode('online')" class="py-2 rounded-xl text-gray-400 hover:text-white press-btn">🌐 أونلاين مباشر</button>
+            </div>
+
+            <!-- إعداد غرفة الأونلاين -->
+            <div id="ttt-online-box" class="hidden bg-[#0c0c14] border border-amber-500/30 rounded-2xl p-3 space-y-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="ttt-create-room-btn" class="px-3.5 py-2 rounded-xl gradient-bg text-white font-black press-btn">➕ إنشاء غرفة جديدة</button>
+                    <input type="text" id="ttt-room-code-input" maxlength="8" placeholder="كود الغرفة (مثال: A9X4)" class="flex-1 min-w-[120px] bg-[#060609] border border-gray-700 rounded-xl px-3 py-2 text-white font-bold uppercase text-center focus:outline-none focus:border-amber-400">
+                    <button type="button" id="ttt-join-room-btn" class="px-3.5 py-2 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/40 font-black press-btn">دخول الغرفة</button>
+                </div>
+                <p id="ttt-room-status" class="text-[11px] text-amber-300 font-bold">أنشئ غرفة أو أدخل كود غرفة للعب أونلاين مع لاعب آخر.</p>
+            </div>
+
+            <div class="flex items-center justify-between bg-[#0c0c14] px-3.5 py-2.5 rounded-2xl border border-gray-800 text-xs">
+                <span id="ttt-turn-label" class="font-black text-pink-300">دورك: ❌</span>
+                <span id="ttt-score-label" class="font-bold text-gray-300">أنت: 0 | الخصم: 0</span>
+                <button type="button" id="ttt-reset-btn" class="px-2.5 py-1 rounded-xl bg-[#12121a] border border-gray-700 text-[11px] font-bold text-white press-btn">جولة جديدة</button>
+            </div>
+
+            <div id="ttt-board" class="grid grid-cols-3 gap-2.5 max-w-[320px] mx-auto"></div>
+        </div>
+
+        <!-- 3. لعبة ذاكرة الأنماط -->
+        <div id="panel-sequence" class="game-panel hidden glass-card rounded-3xl p-4 border border-purple-500/35 space-y-3 text-center">
+            <div class="flex items-center justify-between text-xs font-black px-1">
+                <span>المرحلة: <b id="seq-level" class="text-purple-300">1</b></span>
+                <span>النقاط: <b id="seq-score" class="text-pink-400">0</b></span>
+            </div>
+            <p id="seq-status" class="text-xs font-bold text-gray-200 bg-[#0c0c14] py-2.5 px-3 rounded-2xl border border-gray-800">اضغط "ابدأ التحدي" لمشاهدة التسلسل ثم إعادته.</p>
+
+            <div class="grid grid-cols-2 gap-3 max-w-[300px] mx-auto">
+                <button type="button" data-pad="0" class="seq-pad h-24 rounded-2xl bg-pink-600/25 border-2 border-pink-500/40 text-2xl font-black text-pink-200 press-btn">💖</button>
+                <button type="button" data-pad="1" class="seq-pad h-24 rounded-2xl bg-cyan-600/25 border-2 border-cyan-500/40 text-2xl font-black text-cyan-200 press-btn">💎</button>
+                <button type="button" data-pad="2" class="seq-pad h-24 rounded-2xl bg-amber-600/25 border-2 border-amber-500/40 text-2xl font-black text-amber-200 press-btn">⚡</button>
+                <button type="button" data-pad="3" class="seq-pad h-24 rounded-2xl bg-emerald-600/25 border-2 border-emerald-500/40 text-2xl font-black text-emerald-200 press-btn">🔥</button>
+            </div>
+
+            <button type="button" id="seq-start-btn" class="px-6 py-2.5 rounded-2xl gradient-bg text-white text-xs font-black press-btn shadow-lg">ابدأ التحدي 🧠</button>
+        </div>
+
+        <!-- 4. لعبة برق النقر والسرعة -->
+        <div id="panel-reflex" class="game-panel hidden glass-card rounded-3xl p-4 border border-emerald-500/35 space-y-3 text-center">
+            <div class="flex items-center justify-around bg-[#0c0c14] py-2.5 rounded-2xl border border-gray-800 text-xs font-black">
+                <span>⏱️ الوقت: <b id="arcade-reflex-time" class="text-amber-300">15</b>ث</span>
+                <span>🎯 الإصابات: <b id="arcade-reflex-hits" class="text-emerald-300">0</b></span>
+            </div>
+
+            <div id="reflex-arena" class="relative w-full max-w-[360px] h-64 mx-auto rounded-2xl bg-[#090911] border border-gray-800 overflow-hidden">
+                <div id="reflex-idle-msg" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-xs text-gray-400">
+                    اضغط "بدء الجولة" وأصب الأهداف بأسرع ما يمكن!
+                </div>
+                <button type="button" id="reflex-target-node" class="hidden absolute w-14 h-14 -translate-x-1/2 -translate-y-1/2 rounded-full gradient-bg text-white font-black text-lg shadow-lg shadow-pink-500/40 flex items-center justify-center press-btn">🎯</button>
+            </div>
+
+            <button type="button" id="arcade-reflex-start-btn" class="px-6 py-2.5 rounded-2xl gradient-bg text-white text-xs font-black press-btn shadow-lg">بدء الجولة ⚡</button>
+        </div>
+    </section>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, set, update, push, onValue, get, child, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQ8pJMhye-kp5-FjXzVPPw2MDFm9_0A8c",
+            authDomain: "mohamed-fc163.firebaseapp.com",
+            databaseURL: "https://mohamed-fc163-default-rtdb.firebaseio.com",
+            projectId: "mohamed-fc163",
+            storageBucket: "mohamed-fc163.firebasestorage.app",
+            messagingSenderId: "53405639840",
+            appId: "1:53405639840:web:c8ff7cce9d39ade5d555c5",
+            measurementId: "G-Z264D8R3LV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        const LOCAL_QUEUE_KEY = 'nxl_arcade_pending_sync_v1';
+        const LOCAL_BESTS_KEY = 'nxl_arcade_bests_v1';
+
+        let currentUser = null;
+        let userProfile = null;
+        let sessionEarnedCoins = 0;
+        let toastTimer = null;
+        let activeGameKey = null;
+        let tttRoomUnsub = null;
+        let currentTttRoomCode = null;
+        let currentTttSymbol = 'X';
+        let tttMode = 'ai';
+        let tttBoard = Array(9).fill(null);
+        let tttTurn = 'X';
+        let tttScores = { me: 0, opp: 0 };
+        let tttGameOver = false;
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t]));
         }
-      }
 
-      onValue(activePeerUserRef, (snap) => {
-        const p = snap.val() || {};
-        peerNameEl.textContent = p.name || "مستخدم";
-        renderAvatarElement(peerAvatarEl, p, true);
-        peerOnline = !!p.online;
-        peerLastSeen = p.lastSeen || 0;
-        refreshPeerSub();
-      });
-
-      onValue(activeTypingRef, (snap) => {
-        peerTyping = !!snap.val();
-        refreshPeerSub();
-      });
-
-      onValue(activeMessagesRef, (snap) => {
-        const msgs = snap.val() || {};
-        const list = Object.entries(msgs).map(([id, m]) => ({ id, ...m }))
-          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-        if (list.length > lastRenderedMsgCount && lastRenderedMsgCount > 0) {
-          const lastMsg = list[list.length - 1];
-          if (lastMsg.senderId !== currentUser.uid) {
-            playPingSound();
-          }
-        }
-        lastRenderedMsgCount = list.length;
-
-        renderMessages(list);
-      });
-    }
-
-    backToListBtn.addEventListener("click", () => {
-      appShell.classList.remove("in-chat");
-      activePeerId = null;
-    });
-
-    async function toggleReaction(msgId, emoji, currentReactions = {}) {
-      if (!currentUser || !activeChatId) return;
-      const existing = currentReactions[emoji] || {};
-      const nextVal = existing[currentUser.uid] ? null : true;
-      await set(ref(db, `chats/${activeChatId}/messages/${msgId}/reactions/${emoji}/${currentUser.uid}`), nextVal);
-    }
-
-    function renderMessages(list) {
-      messagesArea.innerHTML = "";
-      list.forEach((m) => {
-        const isOut = m.senderId === currentUser.uid;
-
-        if (!isOut && m.status !== "read" && !m.deleted) {
-          update(ref(db, `chats/${activeChatId}/messages/${m.id}`), { status: "read" });
-          update(ref(db, `userChats/${currentUser.uid}/${activePeerId}`), { unreadCount: 0 });
+        function showToast(msg) {
+            const el = document.getElementById('game-toast');
+            if (!el || !msg) return;
+            el.innerText = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
         }
 
-        const row = document.createElement("div");
-        row.className = `msg-row ${isOut ? "out" : "in"}`;
-
-        const bubble = document.createElement("div");
-        bubble.className = "msg-bubble";
-
-        if (m.deleted) {
-          bubble.innerHTML = `<em style="opacity:0.75;">تم حذف هذه الرسالة</em>`;
-        } else {
-          let inner = "";
-          if (m.replyTo && m.replyTo.text) {
-            inner += `<div class="reply-quote"><strong>${escapeHtml(m.replyTo.senderName || "")}</strong><div>${escapeHtml(m.replyTo.text)}</div></div>`;
-          }
-          if (m.audioData) {
-            inner += `<audio class="audio-player" controls src="${escapeAttr(m.audioData)}"></audio>`;
-          } else {
-            inner += `<div>${escapeHtml(m.text || "")}</div>`;
-          }
-
-          const ticks = isOut
-            ? `<span class="ticks ${m.status === "read" ? "read" : ""}">${m.status === "read" ? "✓✓" : "✓"}</span>`
-            : "";
-
-          inner += `<div class="msg-meta"><span>${escapeHtml(formatTime(m.createdAt || Date.now()))}</span>${ticks}</div>`;
-          bubble.innerHTML = inner;
-
-          // دبل كليك للريأكشن السريع بـ 🔥
-          bubble.addEventListener("dblclick", () => toggleReaction(m.id, "🔥", m.reactions));
+        function fallbackAvatar(name = 'NXL') {
+            const ch = (String(name || 'NXL').trim()[0] || 'N').toUpperCase();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="48" fill="#db2777"/><text x="48" y="61" text-anchor="middle" fill="#fff" font-family="Cairo,sans-serif" font-size="36" font-weight="900">${ch}</text></svg>`;
+            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
         }
 
-        row.appendChild(bubble);
-
-        // عرض الريأكشنات المسجلة
-        if (!m.deleted && m.reactions) {
-          const bar = document.createElement("div");
-          bar.className = "reactions-bar";
-          Object.entries(m.reactions).forEach(([emoji, usersObj]) => {
-            const uids = Object.keys(usersObj || {});
-            if (!uids.length) return;
-            const chip = document.createElement("button");
-            chip.type = "button";
-            chip.className = `reaction-chip ${uids.includes(currentUser.uid) ? "mine" : ""}`;
-            chip.textContent = `${emoji} ${uids.length}`;
-            chip.addEventListener("click", () => toggleReaction(m.id, emoji, m.reactions));
-            bar.appendChild(chip);
-          });
-          if (bar.children.length) row.appendChild(bar);
-        }
-
-        // شريط أدوات الرسالة (ريأكشن سريع + رد + حذف)
-        if (!m.deleted) {
-          const toolbar = document.createElement("div");
-          toolbar.className = "msg-toolbar";
-
-          const picker = document.createElement("div");
-          picker.className = "quick-emoji-picker";
-          EMOJIS.forEach((em) => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.textContent = em;
-            b.addEventListener("click", () => toggleReaction(m.id, em, m.reactions));
-            picker.appendChild(b);
-          });
-          toolbar.appendChild(picker);
-
-          const replyBtn = document.createElement("button");
-          replyBtn.type = "button";
-          replyBtn.textContent = "رد";
-          replyBtn.addEventListener("click", () => setReply(m));
-          toolbar.appendChild(replyBtn);
-
-          if (isOut) {
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.textContent = "حذف";
-            delBtn.addEventListener("click", () => {
-              update(ref(db, `chats/${activeChatId}/messages/${m.id}`), {
-                text: "",
-                audioData: null,
-                deleted: true
-              });
-            });
-            toolbar.appendChild(delBtn);
-          }
-
-          row.appendChild(toolbar);
-        }
-
-        messagesArea.appendChild(row);
-      });
-
-      messagesArea.scrollTop = messagesArea.scrollHeight;
-    }
-
-    function setReply(msg) {
-      const senderObj = allUsersMap[msg.senderId];
-      replyTarget = {
-        id: msg.id,
-        senderName: msg.senderId === currentUser.uid ? "أنت" : (senderObj?.name || "مستخدم"),
-        text: msg.audioData ? "🎙️ رسالة صوتية" : msg.text
-      };
-      replyAuthorEl.textContent = replyTarget.senderName;
-      replyPreviewTextEl.textContent = replyTarget.text;
-      replyBanner.classList.remove("hidden");
-      messageInput.focus();
-    }
-
-    function clearReply() {
-      replyTarget = null;
-      replyBanner.classList.add("hidden");
-    }
-
-    cancelReplyBtn.addEventListener("click", clearReply);
-
-    // أزرار الردود السريعة
-    document.querySelectorAll(".quick-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        if (!activePeerId) return;
-        sendPayload({ text: chip.dataset.msg });
-      });
-    });
-
-    messageInput.addEventListener("input", () => {
-      messageInput.style.height = "auto";
-      messageInput.style.height = Math.min(messageInput.scrollHeight, 115) + "px";
-
-      if (!currentUser || !activeChatId) return;
-      const myTypingRef = ref(db, `chats/${activeChatId}/typing/${currentUser.uid}`);
-      set(myTypingRef, true);
-      clearTimeout(typingTimeout);
-      typingTimeout = setTimeout(() => set(myTypingRef, false), 1500);
-    });
-
-    // تسجيل وإرسال فويس نوت سريع
-    micBtn.addEventListener("click", async () => {
-      if (!currentUser || !activePeerId || !activeChatId) return;
-
-      if (!isRecording) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          mediaRecorder = new MediaRecorder(stream);
-          audioChunks = [];
-          mediaRecorder.ondataavailable = (ev) => {
-            if (ev.data.size > 0) audioChunks.push(ev.data);
-          };
-          mediaRecorder.onstop = () => {
-            stream.getTracks().forEach((t) => t.stop());
-            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-            if (blob.size > 450000) {
-              alert("الفويس نوت طويل شوية، جرب مقطع أقصر.");
-              return;
+        function resolveAvatar(u) {
+            if (!u) return fallbackAvatar('NXL');
+            if ((u.isVerified || u.verified) && u.useCustomVerifiedPhoto !== false && u.verifiedCustomPhoto) {
+                return u.verifiedCustomPhoto;
             }
-            const reader = new FileReader();
-            reader.onloadend = () => {
-              sendPayload({ text: "🎙️ رسالة صوتية", audioData: reader.result });
-            };
-            reader.readAsDataURL(blob);
-          };
-          mediaRecorder.start();
-          isRecording = true;
-          micBtn.classList.add("recording");
-          micBtn.textContent = "⏹️";
-        } catch (_) {
-          alert("لم يتم السماح بالوصول للميكروفون.");
+            const raw = String(u.avatarUrl || '').trim();
+            if (raw.startsWith('data:image/') || raw.startsWith('https://api.dicebear.com/9.x/')) return raw;
+            const seed = encodeURIComponent((u.username || u.nickname || 'NXL').toLowerCase());
+            return `https://api.dicebear.com/9.x/avataaars/svg?seed=${seed}`;
         }
-      } else {
-        isRecording = false;
-        micBtn.classList.remove("recording");
-        micBtn.textContent = "🎙️";
-        if (mediaRecorder && mediaRecorder.state !== "inactive") {
-          mediaRecorder.stop();
+
+        function loadLocalBests() {
+            try { return JSON.parse(localStorage.getItem(LOCAL_BESTS_KEY) || '{}'); } catch (_) { return {}; }
         }
-      }
-    });
 
-    async function sendPayload({ text = "", audioData = null }) {
-      if (!currentUser || !activePeerId || !activeChatId) return;
-      const cleanText = text.trim();
-      if (!cleanText && !audioData) return;
+        function saveBestScore(gameId, score) {
+            const bests = loadLocalBests();
+            const prev = Number(bests[gameId]) || 0;
+            if (score > prev) {
+                bests[gameId] = score;
+                try { localStorage.setItem(LOCAL_BESTS_KEY, JSON.stringify(bests)); } catch (_) {}
+            }
+            return Math.max(prev, score);
+        }
 
-      const now = Date.now();
-      const payload = {
-        senderId: currentUser.uid,
-        text: cleanText,
-        audioData: audioData || null,
-        replyTo: replyTarget,
-        reactions: {},
-        createdAt: now,
-        status: "sent",
-        deleted: false
-      };
+        function getLocalQueue() {
+            try { return JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || '[]'); } catch (_) { return []; }
+        }
 
-      await push(ref(db, `chats/${activeChatId}/messages`), payload);
-      await set(ref(db, `chats/${activeChatId}/typing/${currentUser.uid}`), false);
+        function saveLocalQueue(list) {
+            try { localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(list)); } catch (_) {}
+            updateOfflineSyncBanner();
+        }
 
-      const preview = audioData ? "🎙️ رسالة صوتية" : cleanText;
+        function updateOfflineSyncBanner() {
+            const q = getLocalQueue();
+            const totalPending = q.reduce((s, x) => s + (Number(x.coins) || 0), 0);
+            const bar = document.getElementById('offline-pending-bar');
+            const txt = document.getElementById('offline-pending-text');
+            if (!bar || !txt) return;
+            if (totalPending > 0) {
+                bar.classList.remove('hidden');
+                txt.innerText = `⏳ لديك ${totalPending} عملة مكتسبة أوفلاين بانتظار المزامنة`;
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
 
-      await update(ref(db, `userChats/${currentUser.uid}/${activePeerId}`), {
-        chatId: activeChatId,
-        lastMessage: preview,
-        lastMessageAt: now,
-        unreadCount: 0
-      });
+        async function flushPendingCoinsQueue() {
+            if (!currentUser || !navigator.onLine) return;
+            const queue = getLocalQueue();
+            if (!queue.length) return;
+            const remaining = [];
+            for (const item of queue) {
+                try {
+                    const amt = Math.min(50, Math.max(1, Math.round(Number(item.coins) || 0)));
+                    await runTransaction(ref(db, `users/${currentUser.uid}/points`), (curr) => (Number(curr) || 0) + amt);
+                    await push(ref(db, `coin_ledger/${currentUser.uid}`), {
+                        type: 'arcade_reward',
+                        deltaCoins: amt,
+                        note: item.note || 'مكافأة ألعاب NXL',
+                        timestamp: item.timestamp || Date.now()
+                    });
+                } catch (_) {
+                    remaining.push(item);
+                }
+            }
+            saveLocalQueue(remaining);
+            if (remaining.length === 0) showToast('☁️ تمت مزامنة عملات الألعاب مع حسابك!');
+        }
 
-      const peerChatSnap = await get(ref(db, `userChats/${activePeerId}/${currentUser.uid}`));
-      const prevUnread = peerChatSnap.exists() ? (peerChatSnap.val().unreadCount || 0) : 0;
+        async function rewardPlayerCoins(coins, noteLabel) {
+            const safeCoins = Math.min(25, Math.max(1, Math.round(Number(coins) || 0)));
+            if (safeCoins <= 0) return;
+            sessionEarnedCoins += safeCoins;
+            const badge = document.getElementById('session-earned-badge');
+            if (badge) badge.innerText = `+${sessionEarnedCoins} مكتسب هنا`;
 
-      await update(ref(db, `userChats/${activePeerId}/${currentUser.uid}`), {
-        chatId: activeChatId,
-        lastMessage: preview,
-        lastMessageAt: now,
-        unreadCount: prevUnread + 1
-      });
-    }
+            if (userProfile) {
+                userProfile.points = (Number(userProfile.points) || 0) + safeCoins;
+                renderHeaderProfile();
+            }
 
-    messageForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = messageInput.value.trim();
-      if (!text) return;
-      await sendPayload({ text });
-      messageInput.value = "";
-      messageInput.style.height = "auto";
-      clearReply();
-    });
+            if (currentUser && navigator.onLine) {
+                try {
+                    await runTransaction(ref(db, `users/${currentUser.uid}/points`), (curr) => (Number(curr) || 0) + safeCoins);
+                    await push(ref(db, `coin_ledger/${currentUser.uid}`), {
+                        type: 'arcade_reward',
+                        deltaCoins: safeCoins,
+                        note: noteLabel || 'مكافأة ألعاب NXL',
+                        timestamp: Date.now()
+                    });
+                    showToast(`🪙 ربحت +${safeCoins} عملة في حسابك!`);
+                    return;
+                } catch (_) {}
+            }
 
-    document.getElementById("openProfileBtn").addEventListener("click", () => {
-      if (!currentProfile) return;
-      editNameInput.value = currentProfile.name || "";
-      editBioInput.value = currentProfile.bio || "";
-      editAvatarUrlInput.value = currentProfile.avatarUrl || "";
-      profileModal.classList.remove("hidden");
-    });
+            const q = getLocalQueue();
+            q.push({ coins: safeCoins, note: noteLabel || 'مكافأة ألعاب NXL', timestamp: Date.now() });
+            saveLocalQueue(q);
+            showToast(`💾 تم حفظ +${safeCoins} عملة محلياً وسيتم إضافتها لحسابك عند الاتصال`);
+        }
 
-    closeProfileBtn.addEventListener("click", () => profileModal.classList.add("hidden"));
+        function renderHeaderProfile() {
+            const avEl = document.getElementById('player-avatar');
+            const nameEl = document.getElementById('player-name');
+            const metaEl = document.getElementById('player-meta');
+            const vBadge = document.getElementById('player-verified-badge');
 
-    saveProfileBtn.addEventListener("click", async () => {
-      if (!currentUser) return;
-      const name = editNameInput.value.trim();
-      if (!name) return;
-      await update(ref(db, `users/${currentUser.uid}`), {
-        name,
-        bio: editBioInput.value.trim(),
-        avatarUrl: editAvatarUrlInput.value.trim()
-      });
-      profileModal.classList.add("hidden");
-    });
+            if (!userProfile) {
+                if (avEl) avEl.src = fallbackAvatar('NXL');
+                if (nameEl) nameEl.innerText = 'وضع الأوفلاين / ضيف';
+                if (metaEl) metaEl.innerText = 'العب بحرية • سجل دخولك في NXL لربط العملات مباشرة';
+                vBadge?.classList.add('hidden');
+                return;
+            }
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      if (currentUser) {
-        await update(ref(db, `users/${currentUser.uid}`), {
-          online: false,
-          lastSeen: Date.now()
+            const pts = Math.max(0, Math.floor(Number(userProfile.points) || 0));
+            const lvl = Math.floor(pts / 50) + 1;
+            const streak = Number(userProfile.streakCount) || 1;
+            if (avEl) {
+                avEl.src = resolveAvatar(userProfile);
+                avEl.onerror = () => { avEl.src = fallbackAvatar(userProfile.nickname || userProfile.username); };
+            }
+            if (nameEl) nameEl.innerText = userProfile.nickname || userProfile.username || 'لاعب NXL';
+            if (metaEl) metaEl.innerText = `${pts} عملة • LVL ${lvl} • 🔥 ${streak}ي`;
+            vBadge?.classList.toggle('hidden', !(userProfile.isVerified || userProfile.verified));
+        }
+
+        function updateNetworkStatusBadge() {
+            const el = document.getElementById('net-mode-badge');
+            if (!el) return;
+            if (navigator.onLine) {
+                el.className = 'text-[9px] px-2 py-0.5 rounded-full font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                el.innerText = '🟢 أونلاين';
+                flushPendingCoinsQueue();
+            } else {
+                el.className = 'text-[9px] px-2 py-0.5 rounded-full font-black bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                el.innerText = '📡 أوفلاين';
+            }
+        }
+
+        window.addEventListener('online', updateNetworkStatusBadge);
+        window.addEventListener('offline', updateNetworkStatusBadge);
+        document.getElementById('sync-now-btn')?.addEventListener('click', flushPendingCoinsQueue);
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user || null;
+            if (!user) {
+                userProfile = null;
+                renderHeaderProfile();
+                return;
+            }
+            onValue(ref(db, `users/${user.uid}`), (snap) => {
+                if (snap.exists()) {
+                    userProfile = { uid: user.uid, ...snap.val() };
+                    renderHeaderProfile();
+                    flushPendingCoinsQueue();
+                }
+            });
         });
-      }
-      await signOut(auth);
-    });
 
-    function formatTime(ts) {
-      const d = new Date(ts);
-      if (Number.isNaN(d.getTime())) return "";
-      return d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
-    }
+        onValue(ref(db, 'users'), (snap) => {
+            const box = document.getElementById('arcade-leaderboard');
+            if (!box) return;
+            const list = [];
+            if (snap.exists()) {
+                snap.forEach(c => {
+                    const u = c.val();
+                    if (u && u.username) {
+                        list.push({
+                            name: u.nickname || u.username,
+                            username: u.username,
+                            points: Number(u.points) || 0,
+                            avatar: resolveAvatar(u)
+                        });
+                    }
+                });
+            }
+            list.sort((a, b) => b.points - a.points);
+            const top5 = list.slice(0, 5);
+            if (!top5.length) {
+                box.innerHTML = '<div class="text-gray-500 text-center py-2">لا توجد بيانات ترتيب حالياً</div>';
+                return;
+            }
+            box.innerHTML = top5.map((p, i) => `
+                <div class="flex items-center justify-between bg-[#0c0c14] px-3 py-2 rounded-2xl border border-gray-800/80">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="font-black text-amber-300 w-5 text-center">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}</span>
+                        <img src="${escapeHTML(p.avatar)}" class="w-7 h-7 rounded-full object-cover bg-gray-800 shrink-0">
+                        <span class="font-bold text-white truncate">${escapeHTML(p.name)}</span>
+                    </div>
+                    <span class="font-black gradient-text shrink-0">${p.points} عملة</span>
+                </div>
+            `).join('');
+        });
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+        /* ==================== التنقل بين الألعاب ==================== */
+        const GAME_TITLES = {
+            racer: '🏎️ نيون سباق',
+            ttt: '⚔️ إكس-أو NXL',
+            sequence: '🧠 تحدي الذاكرة',
+            reflex: '⚡ برق النقر'
+        };
 
-    function escapeAttr(str) {
-      return String(str).replace(/"/g, "&quot;");
-    }
-  </script>
+        function refreshActiveBestBadge() {
+            const bests = loadLocalBests();
+            const el = document.getElementById('active-game-best');
+            if (el && activeGameKey) {
+                el.innerText = `الأفضل: ${Number(bests[activeGameKey]) || 0}`;
+            }
+        }
+
+        window.selectGame = (key) => {
+            if (!GAME_TITLES[key]) return;
+            stopAllLoops();
+            activeGameKey = key;
+            document.getElementById('lobby-section').classList.add('hidden');
+            document.getElementById('active-game-stage').classList.remove('hidden');
+            document.getElementById('active-game-title').innerText = GAME_TITLES[key];
+            document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`panel-${key}`)?.classList.remove('hidden');
+            refreshActiveBestBadge();
+
+            if (key === 'racer') prepareRacerBoard();
+            if (key === 'ttt') renderTttBoard();
+            if (key === 'sequence') resetSequenceUI();
+        };
+
+        window.backToLobby = () => {
+            stopAllLoops();
+            if (tttRoomUnsub) { try { tttRoomUnsub(); } catch (_) {} tttRoomUnsub = null; }
+            activeGameKey = null;
+            document.getElementById('active-game-stage').classList.add('hidden');
+            document.getElementById('lobby-section').classList.remove('hidden');
+        };
+
+        /* ==================== 1. لعبة نيون سباق ==================== */
+        const racerCanvas = document.getElementById('racer-canvas');
+        const racerCtx = racerCanvas.getContext('2d');
+        let racerRafId = null;
+        let racerRunning = false;
+        let racerLane = 1; // 0, 1, 2
+        let racerScore = 0;
+        let racerCoinsCollected = 0;
+        let racerSpeed = 4.2;
+        let racerItems = [];
+        let racerSpawnCounter = 0;
+
+        const LANE_X = [60, 180, 300];
+
+        function stopRacer() {
+            racerRunning = false;
+            if (racerRafId) { cancelAnimationFrame(racerRafId); racerRafId = null; }
+        }
+
+        function prepareRacerBoard() {
+            racerLane = 1;
+            racerScore = 0;
+            racerCoinsCollected = 0;
+            racerSpeed = 4.2;
+            racerItems = [];
+            racerSpawnCounter = 0;
+            document.getElementById('racer-score').innerText = '0';
+            document.getElementById('racer-coins').innerText = '0';
+            document.getElementById('racer-speed').innerText = '1.0x';
+            drawRacerFrame();
+        }
+
+        function drawRacerFrame() {
+            racerCtx.clearRect(0, 0, racerCanvas.width, racerCanvas.height);
+            racerCtx.fillStyle = '#090912';
+            racerCtx.fillRect(0, 0, racerCanvas.width, racerCanvas.height);
+
+            // خطوط المسارات
+            racerCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+            racerCtx.setLineDash([16, 16]);
+            racerCtx.lineWidth = 2;
+            [120, 240].forEach(x => {
+                racerCtx.beginPath();
+                racerCtx.moveTo(x, 0);
+                racerCtx.lineTo(x, racerCanvas.height);
+                racerCtx.stroke();
+            });
+            racerCtx.setLineDash([]);
+
+            // العناصر (عملات أو عوائق)
+            racerItems.forEach(it => {
+                const cx = LANE_X[it.lane];
+                if (it.kind === 'coin') {
+                    racerCtx.fillStyle = '#fbbf24';
+                    racerCtx.beginPath();
+                    racerCtx.arc(cx, it.y, 13, 0, Math.PI * 2);
+                    racerCtx.fill();
+                    racerCtx.fillStyle = '#111827';
+                    racerCtx.font = 'bold 12px Cairo, sans-serif';
+                    racerCtx.textAlign = 'center';
+                    racerCtx.fillText('🪙', cx, it.y + 4);
+                } else {
+                    racerCtx.fillStyle = '#ef4444';
+                    racerCtx.beginPath();
+                    racerCtx.roundRect(cx - 22, it.y - 16, 44, 32, 8);
+                    racerCtx.fill();
+                }
+            });
+
+            // سيارة اللاعب
+            const px = LANE_X[racerLane];
+            const py = racerCanvas.height - 62;
+            racerCtx.fillStyle = '#ff2a85';
+            racerCtx.beginPath();
+            racerCtx.roundRect(px - 22, py - 28, 44, 56, 12);
+            racerCtx.fill();
+            racerCtx.fillStyle = '#00f5d4';
+            racerCtx.fillRect(px - 13, py - 14, 26, 14);
+        }
+
+        function racerTick() {
+            if (!racerRunning) return;
+            racerSpawnCounter += 1;
+            if (racerSpawnCounter % Math.max(20, Math.floor(38 / (racerSpeed / 4.2))) === 0) {
+                const lane = Math.floor(Math.random() * 3);
+                const kind = Math.random() < 0.42 ? 'coin' : 'obstacle';
+                racerItems.push({ lane, y: -24, kind });
+            }
+
+            const playerY = racerCanvas.height - 62;
+            let hitCrash = false;
+
+            for (let i = racerItems.length - 1; i >= 0; i--) {
+                const it = racerItems[i];
+                it.y += racerSpeed;
+
+                if (it.lane === racerLane && Math.abs(it.y - playerY) < 34) {
+                    if (it.kind === 'coin') {
+                        racerCoinsCollected += 1;
+                        racerScore += 15;
+                        document.getElementById('racer-coins').innerText = String(racerCoinsCollected);
+                        racerItems.splice(i, 1);
+                        continue;
+                    } else {
+                        hitCrash = true;
+                        break;
+                    }
+                }
+
+                if (it.y > racerCanvas.height + 30) {
+                    racerScore += 5;
+                    racerItems.splice(i, 1);
+                }
+            }
+
+            racerSpeed = Math.min(9.5, 4.2 + (racerScore / 140));
+            document.getElementById('racer-score').innerText = String(racerScore);
+            document.getElementById('racer-speed').innerText = `${(racerSpeed / 4.2).toFixed(1)}x`;
+
+            drawRacerFrame();
+
+            if (hitCrash) {
+                finishRacerGame();
+                return;
+            }
+            racerRafId = requestAnimationFrame(racerTick);
+        }
+
+        async function finishRacerGame() {
+            stopRacer();
+            const best = saveBestScore('racer', racerScore);
+            refreshActiveBestBadge();
+            const earned = Math.min(12, Math.floor(racerScore / 35) + Math.floor(racerCoinsCollected / 2));
+            if (earned > 0) await rewardPlayerCoins(earned, 'سباق نيون NXL');
+
+            document.getElementById('racer-overlay-title').innerText = `انتهى السباق • ${racerScore} نقطة`;
+            document.getElementById('racer-overlay-sub').innerText = `أفضل رقم: ${best}${earned > 0 ? ` • ربحت +${earned} عملة` : ''}`;
+            document.getElementById('racer-start-btn').innerText = 'العب مرة أخرى 🔄';
+            document.getElementById('racer-overlay').classList.remove('hidden');
+        }
+
+        document.getElementById('racer-start-btn')?.addEventListener('click', () => {
+            prepareRacerBoard();
+            document.getElementById('racer-overlay').classList.add('hidden');
+            racerRunning = true;
+            racerRafId = requestAnimationFrame(racerTick);
+        });
+
+        document.getElementById('racer-left-btn')?.addEventListener('click', () => {
+            racerLane = Math.max(0, racerLane - 1);
+            if (!racerRunning) drawRacerFrame();
+        });
+        document.getElementById('racer-right-btn')?.addEventListener('click', () => {
+            racerLane = Math.min(2, racerLane + 1);
+            if (!racerRunning) drawRacerFrame();
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (activeGameKey !== 'racer') return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                racerLane = Math.max(0, racerLane - 1);
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                racerLane = Math.min(2, racerLane + 1);
+            }
+        });
+
+        /* ==================== 2. لعبة إكس-أو (أونلاين + أوفلاين) ==================== */
+        const WIN_LINES = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function checkWinner(board) {
+            for (const [a, b, c] of WIN_LINES) {
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+            }
+            if (board.every(Boolean)) return 'draw';
+            return null;
+        }
+
+        window.setTttMode = (mode) => {
+            tttMode = mode === 'online' ? 'online' : 'ai';
+            const aiBtn = document.getElementById('ttt-mode-ai-btn');
+            const onBtn = document.getElementById('ttt-mode-online-btn');
+            const box = document.getElementById('ttt-online-box');
+            if (tttMode === 'ai') {
+                if (tttRoomUnsub) { try { tttRoomUnsub(); } catch (_) {} tttRoomUnsub = null; }
+                currentTttRoomCode = null;
+                currentTttSymbol = 'X';
+                aiBtn.className = 'py-2 rounded-xl gradient-bg text-white press-btn';
+                onBtn.className = 'py-2 rounded-xl text-gray-400 hover:text-white press-btn';
+                box.classList.add('hidden');
+            } else {
+                onBtn.className = 'py-2 rounded-xl gradient-bg text-white press-btn';
+                aiBtn.className = 'py-2 rounded-xl text-gray-400 hover:text-white press-btn';
+                box.classList.remove('hidden');
+            }
+            tttBoard = Array(9).fill(null);
+            tttTurn = 'X';
+            tttGameOver = false;
+            renderTttBoard();
+        };
+
+        function renderTttBoard() {
+            const boardEl = document.getElementById('ttt-board');
+            const turnEl = document.getElementById('ttt-turn-label');
+            const scoreEl = document.getElementById('ttt-score-label');
+            if (!boardEl) return;
+
+            scoreEl.innerText = `أنت: ${tttScores.me} | الخصم: ${tttScores.opp}`;
+            if (!tttGameOver) {
+                if (tttMode === 'ai') {
+                    turnEl.innerText = tttTurn === 'X' ? 'دورك: ❌' : 'يفكر الخصم 🤖...';
+                } else {
+                    const isMyTurn = tttTurn === currentTttSymbol;
+                    turnEl.innerText = isMyTurn ? `دورك (${currentTttSymbol})` : `دور الخصم (${tttTurn})`;
+                }
+            }
+
+            boardEl.innerHTML = '';
+            tttBoard.forEach((cell, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ttt-cell press-btn';
+                btn.innerText = cell === 'X' ? '❌' : (cell === 'O' ? '⭕' : '');
+                btn.addEventListener('click', () => handleTttCellClick(idx));
+                boardEl.appendChild(btn);
+            });
+        }
+
+        function pickAiMove(board) {
+            // 1. فوز فوري
+            for (const [a, b, c] of WIN_LINES) {
+                const line = [board[a], board[b], board[c]];
+                if (line.filter(x => x === 'O').length === 2 && line.includes(null)) {
+                    return [a, b, c][line.indexOf(null)];
+                }
+            }
+            // 2. منع فوز X
+            for (const [a, b, c] of WIN_LINES) {
+                const line = [board[a], board[b], board[c]];
+                if (line.filter(x => x === 'X').length === 2 && line.includes(null)) {
+                    return [a, b, c][line.indexOf(null)];
+                }
+            }
+            if (!board[4]) return 4;
+            const empty = board.map((v, i) => (v ? null : i)).filter(v => v !== null);
+            return empty.length ? empty[Math.floor(Math.random() * empty.length)] : -1;
+        }
+
+        async function handleTttCellClick(idx) {
+            if (tttGameOver || tttBoard[idx]) return;
+
+            if (tttMode === 'ai') {
+                if (tttTurn !== 'X') return;
+                tttBoard[idx] = 'X';
+                const res1 = checkWinner(tttBoard);
+                if (res1) { await concludeTttRound(res1); return; }
+
+                tttTurn = 'O';
+                renderTttBoard();
+                setTimeout(async () => {
+                    if (tttGameOver || activeGameKey !== 'ttt' || tttMode !== 'ai') return;
+                    const aiIdx = pickAiMove(tttBoard);
+                    if (aiIdx >= 0) tttBoard[aiIdx] = 'O';
+                    const res2 = checkWinner(tttBoard);
+                    if (res2) { await concludeTttRound(res2); return; }
+                    tttTurn = 'X';
+                    renderTttBoard();
+                }, 240);
+                return;
+            }
+
+            if (!currentTttRoomCode || !navigator.onLine) {
+                return showToast('⚠️ تأكد من الاتصال بالإنترنت والدخول لغرفة أونلاين');
+            }
+            if (tttTurn !== currentTttSymbol) {
+                return showToast('⏳ انتظر دور اللاعب الآخر');
+            }
+
+            const nextBoard = [...tttBoard];
+            nextBoard[idx] = currentTttSymbol;
+            const nextTurn = currentTttSymbol === 'X' ? 'O' : 'X';
+            await update(ref(db, `game_rooms/ttt/${currentTttRoomCode}`), {
+                board: nextBoard,
+                turn: nextTurn,
+                updatedAt: Date.now()
+            });
+        }
+
+        async function concludeTttRound(outcome) {
+            tttGameOver = true;
+            const turnEl = document.getElementById('ttt-turn-label');
+            renderTttBoard();
+
+            const myWon = (tttMode === 'ai' && outcome === 'X') || (tttMode === 'online' && outcome === currentTttSymbol);
+            if (myWon) {
+                tttScores.me += 1;
+                saveBestScore('ttt', tttScores.me);
+                refreshActiveBestBadge();
+                if (turnEl) turnEl.innerText = '🏆 فزت بالجولة!';
+                await rewardPlayerCoins(3, tttMode === 'online' ? 'فوز أونلاين إكس-أو' : 'فوز إكس-أو');
+            } else if (outcome === 'draw') {
+                if (turnEl) turnEl.innerText = '🤝 تعادل!';
+                await rewardPlayerCoins(1, 'تعادل إكس-أو');
+            } else {
+                tttScores.opp += 1;
+                if (turnEl) turnEl.innerText = '😅 فوز الخصم';
+            }
+            document.getElementById('ttt-score-label').innerText = `أنت: ${tttScores.me} | الخصم: ${tttScores.opp}`;
+        }
+
+        function attachTttRoomListener(code) {
+            if (tttRoomUnsub) { try { tttRoomUnsub(); } catch (_) {} tttRoomUnsub = null; }
+            currentTttRoomCode = code;
+            const rRef = ref(db, `game_rooms/ttt/${code}`);
+            onDisconnect(rRef).update({ active: false }).catch(() => {});
+            tttRoomUnsub = onValue(rRef, async (snap) => {
+                if (!snap.exists()) return;
+                const d = snap.val();
+                const incomingBoard = Array.isArray(d.board) ? Array.from({ length: 9 }, (_, i) => d.board[i] || null) : Array(9).fill(null);
+                tttBoard = incomingBoard;
+                tttTurn = d.turn === 'O' ? 'O' : 'X';
+                tttGameOver = false;
+                document.getElementById('ttt-room-status').innerText = `🌐 غرفة نشطة: ${code} • أنت تلعب بـ (${currentTttSymbol})`;
+                const win = checkWinner(tttBoard);
+                if (win) {
+                    await concludeTttRound(win);
+                } else {
+                    renderTttBoard();
+                }
+            });
+        }
+
+        document.getElementById('ttt-create-room-btn')?.addEventListener('click', async () => {
+            if (!navigator.onLine) return showToast('⚠️ تحتاج اتصال بالإنترنت لإنشاء غرفة أونلاين');
+            const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+            currentTttSymbol = 'X';
+            tttScores = { me: 0, opp: 0 };
+            await set(ref(db, `game_rooms/ttt/${code}`), {
+                code,
+                hostUid: currentUser?.uid || 'guest',
+                board: Array(9).fill(null),
+                turn: 'X',
+                active: true,
+                createdAt: Date.now()
+            });
+            document.getElementById('ttt-room-code-input').value = code;
+            navigator.clipboard?.writeText(code).catch(() => {});
+            attachTttRoomListener(code);
+            showToast(`✅ تم إنشاء الغرفة ${code} (تم نسخ الكود)`);
+        });
+
+        document.getElementById('ttt-join-room-btn')?.addEventListener('click', async () => {
+            if (!navigator.onLine) return showToast('⚠️ تحتاج اتصال بالإنترنت للانضمام لغرفة');
+            const code = (document.getElementById('ttt-room-code-input')?.value || '').trim().toUpperCase();
+            if (!code) return showToast('⚠️ أدخل كود الغرفة أولاً');
+            const snap = await get(child(ref(db), `game_rooms/ttt/${code}`));
+            if (!snap.exists()) return showToast('⚠️ الغرفة غير موجودة أو انتهت');
+            currentTttSymbol = 'O';
+            tttScores = { me: 0, opp: 0 };
+            attachTttRoomListener(code);
+            showToast(`🚀 انضممت للغرفة ${code} كـ (⭕)`);
+        });
+
+        document.getElementById('ttt-reset-btn')?.addEventListener('click', async () => {
+            tttBoard = Array(9).fill(null);
+            tttTurn = 'X';
+            tttGameOver = false;
+            if (tttMode === 'online' && currentTttRoomCode && navigator.onLine) {
+                await update(ref(db, `game_rooms/ttt/${currentTttRoomCode}`), {
+                    board: Array(9).fill(null),
+                    turn: 'X',
+                    updatedAt: Date.now()
+                });
+            } else {
+                renderTttBoard();
+            }
+        });
+
+        /* ==================== 3. لعبة ذاكرة الأنماط ==================== */
+        let seqPattern = [];
+        let seqPlayerStep = 0;
+        let seqScore = 0;
+        let seqAcceptingInput = false;
+        let seqTimers = [];
+
+        function clearSeqTimers() {
+            while (seqTimers.length) clearTimeout(seqTimers.pop());
+        }
+
+        function resetSequenceUI() {
+            clearSeqTimers();
+            seqPattern = [];
+            seqPlayerStep = 0;
+            seqScore = 0;
+            seqAcceptingInput = false;
+            document.getElementById('seq-level').innerText = '1';
+            document.getElementById('seq-score').innerText = '0';
+            document.getElementById('seq-status').innerText = 'اضغط "ابدأ التحدي" لمشاهدة التسلسل ثم إعادته.';
+        }
+
+        function flashPad(idx) {
+            const pad = document.querySelector(`.seq-pad[data-pad="${idx}"]`);
+            if (!pad) return;
+            pad.classList.add('ring-4', 'ring-white', 'scale-95');
+            const t = setTimeout(() => pad.classList.remove('ring-4', 'ring-white', 'scale-95'), 260);
+            seqTimers.push(t);
+        }
+
+        function playSequenceRound() {
+            clearSeqTimers();
+            seqAcceptingInput = false;
+            seqPlayerStep = 0;
+            seqPattern.push(Math.floor(Math.random() * 4));
+            document.getElementById('seq-level').innerText = String(seqPattern.length);
+            document.getElementById('seq-status').innerText = '👀 ركّز في التسلسل...';
+
+            seqPattern.forEach((padIdx, step) => {
+                const t = setTimeout(() => flashPad(padIdx), 450 + step * 520);
+                seqTimers.push(t);
+            });
+
+            const doneTimer = setTimeout(() => {
+                seqAcceptingInput = true;
+                document.getElementById('seq-status').innerText = '✍️ أعد نفس التسلسل الآن!';
+            }, 450 + seqPattern.length * 520 + 150);
+            seqTimers.push(doneTimer);
+        }
+
+        document.getElementById('seq-start-btn')?.addEventListener('click', () => {
+            seqScore = 0;
+            seqPattern = [];
+            document.getElementById('seq-score').innerText = '0';
+            playSequenceRound();
+        });
+
+        document.querySelectorAll('.seq-pad').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                if (!seqAcceptingInput) return;
+                const chosen = Number(btn.dataset.pad);
+                flashPad(chosen);
+
+                if (chosen !== seqPattern[seqPlayerStep]) {
+                    seqAcceptingInput = false;
+                    const best = saveBestScore('sequence', seqScore);
+                    refreshActiveBestBadge();
+                    const earned = Math.min(10, Math.floor(seqScore / 20));
+                    if (earned > 0) await rewardPlayerCoins(earned, 'تحدي الذاكرة NXL');
+                    document.getElementById('seq-status').innerText = `💥 خطأ! نقاطك: ${seqScore} • الأفضل: ${best}${earned > 0 ? ` (+${earned} عملة)` : ''}`;
+                    return;
+                }
+
+                seqPlayerStep += 1;
+                if (seqPlayerStep === seqPattern.length) {
+                    seqScore += seqPattern.length * 10;
+                    document.getElementById('seq-score').innerText = String(seqScore);
+                    seqAcceptingInput = false;
+                    const nextT = setTimeout(playSequenceRound, 650);
+                    seqTimers.push(nextT);
+                }
+            });
+        });
+
+        /* ==================== 4. لعبة برق النقر ==================== */
+        let reflexInterval = null;
+        let reflexLeft = 15;
+        let reflexHits = 0;
+        let reflexRunning = false;
+
+        function stopReflex() {
+            reflexRunning = false;
+            if (reflexInterval) { clearInterval(reflexInterval); reflexInterval = null; }
+            document.getElementById('reflex-target-node')?.classList.add('hidden');
+        }
+
+        function placeReflexTarget() {
+            const arena = document.getElementById('reflex-arena');
+            const node = document.getElementById('reflex-target-node');
+            if (!arena || !node || !reflexRunning) return;
+            const padX = 36;
+            const padY = 36;
+            const maxX = Math.max(padX + 10, arena.clientWidth - padX);
+            const maxY = Math.max(padY + 10, arena.clientHeight - padY);
+            const x = padX + Math.random() * (maxX - padX);
+            const y = padY + Math.random() * (maxY - padY);
+            node.style.left = `${x}px`;
+            node.style.top = `${y}px`;
+            node.classList.remove('hidden');
+        }
+
+        document.getElementById('reflex-target-node')?.addEventListener('click', () => {
+            if (!reflexRunning) return;
+            reflexHits += 1;
+            document.getElementById('arcade-reflex-hits').innerText = String(reflexHits);
+            placeReflexTarget();
+        });
+
+        document.getElementById('arcade-reflex-start-btn')?.addEventListener('click', () => {
+            stopReflex();
+            reflexLeft = 15;
+            reflexHits = 0;
+            reflexRunning = true;
+            document.getElementById('arcade-reflex-time').innerText = '15';
+            document.getElementById('arcade-reflex-hits').innerText = '0';
+            document.getElementById('reflex-idle-msg')?.classList.add('hidden');
+            placeReflexTarget();
+
+            reflexInterval = setInterval(async () => {
+                reflexLeft -= 1;
+                document.getElementById('arcade-reflex-time').innerText = String(Math.max(0, reflexLeft));
+                if (reflexLeft <= 0) {
+                    stopReflex();
+                    const best = saveBestScore('reflex', reflexHits);
+                    refreshActiveBestBadge();
+                    const earned = Math.min(10, Math.floor(reflexHits / 5));
+                    if (earned > 0) await rewardPlayerCoins(earned, 'برق النقر NXL');
+                    const idle = document.getElementById('reflex-idle-msg');
+                    if (idle) {
+                        idle.classList.remove('hidden');
+                        idle.innerText = `انتهى الوقت! أصبت ${reflexHits} هدف • الأفضل: ${best}${earned > 0 ? ` (+${earned} عملة)` : ''}`;
+                    }
+                }
+            }, 1000);
+        });
+
+        function stopAllLoops() {
+            stopRacer();
+            clearSeqTimers();
+            stopReflex();
+        }
+
+        renderHeaderProfile();
+        updateNetworkStatusBadge();
+        updateOfflineSyncBanner();
+    </script>
 </body>
 </html>
