@@ -4,7 +4,7 @@ const CORE_ASSETS = [
   './Nxl',
   './index.html',
   './manifest.json',
-  './image.PNG'
+  './image.png'
 ];
 
 self.addEventListener('install', (event) => {
