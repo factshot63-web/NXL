@@ -561,6 +561,10 @@
                     <span class="text-[11px] text-gray-200">المؤثرات الصوتية ونغمة الإشعارات</span>
                     <input type="checkbox" id="settings-sound-fx" class="accent-pink-500 w-4 h-4" checked>
                 </label>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="window.requestNxlPushAndSound()" class="py-2 lg-pill text-[10px] font-black text-emerald-200">🔔 تفعيل الإشعارات</button>
+                    <button type="button" onclick="window.testNxlNotificationNow()" class="py-2 lg-pill text-[10px] font-black text-amber-200">🔊 تجربة النغمة</button>
+                </div>
                 <label class="flex items-center justify-between bg-black/35 p-2.5 rounded-2xl border border-white/10 cursor-pointer">
                     <span class="text-[11px] text-gray-200">استقبال الصراحة المجهولة 🎭</span>
                     <input type="checkbox" id="settings-allow-confessions" class="accent-pink-500 w-4 h-4" checked>
@@ -578,6 +582,10 @@
 
         <!-- 1. تبويب الرئيسية -->
         <section id="tab-home" class="tab-content p-3 pb-28 max-w-md mx-auto space-y-3">
+            <div id="ios-notify-prompt-bar" class="hidden liquid-glass p-2.5 rounded-2xl border-emerald-400/45 flex items-center justify-between gap-2 text-[10px]">
+                <span class="text-emerald-200 font-bold">🔔 فعّل الإشعارات والصوت لتصلك الرسائل والزيارات فوراً</span>
+                <button type="button" onclick="window.requestNxlPushAndSound()" class="px-3 py-1 rounded-full gradient-bg text-white font-black shrink-0">تفعيل الآن</button>
+            </div>
             <div class="liquid-glass px-3 py-1.5 rounded-full flex items-center gap-2">
                 <span class="text-xs text-gray-400">🔍</span>
                 <input type="text" id="feed-search-input" placeholder="ابحث في المنشورات بالاسم أو الكلمة..." class="flex-1 bg-transparent text-[11px] text-white focus:outline-none">
@@ -1862,41 +1870,82 @@
             "إيه الحاجة البسيطة اللي بتحسن مودك فوراً؟"
         ];
 
-        /* ==================== نظام الإشعارات الفورية والنغمة (بدون خدمات خارجية) ==================== */
+        /* ==================== نظام الإشعارات الفورية والنغمة (متوافق مع الآيفون والأندرويد) ==================== */
         let nxlNotifyAudioCtx = null;
+        function unlockNxlAudio() {
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return null;
+                if (!nxlNotifyAudioCtx) nxlNotifyAudioCtx = new Ctx();
+                if (nxlNotifyAudioCtx.state === 'suspended') nxlNotifyAudioCtx.resume();
+                const buf = nxlNotifyAudioCtx.createBuffer(1, 1, 22050);
+                const src = nxlNotifyAudioCtx.createBufferSource();
+                src.buffer = buf;
+                src.connect(nxlNotifyAudioCtx.destination);
+                src.start(0);
+                return nxlNotifyAudioCtx;
+            } catch (_) { return null; }
+        }
+
         function playNxlNotifySound() {
             if (!soundEnabled) return;
             try {
-                const Ctx = window.AudioContext || window.webkitAudioContext;
-                if (!Ctx) return;
-                if (!nxlNotifyAudioCtx) nxlNotifyAudioCtx = new Ctx();
-                if (nxlNotifyAudioCtx.state === 'suspended') nxlNotifyAudioCtx.resume();
-                const now = nxlNotifyAudioCtx.currentTime;
+                const ctx = unlockNxlAudio();
+                if (!ctx) return;
+                const now = ctx.currentTime;
                 [880, 1174.66].forEach((freq, i) => {
-                    const osc = nxlNotifyAudioCtx.createOscillator();
-                    const gain = nxlNotifyAudioCtx.createGain();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now + i * 0.09);
-                    gain.gain.setValueAtTime(0.001, now + i * 0.09);
-                    gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.09 + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
+                    osc.frequency.setValueAtTime(freq, now + i * 0.1);
+                    gain.gain.setValueAtTime(0.001, now + i * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.1 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.25);
                     osc.connect(gain);
-                    gain.connect(nxlNotifyAudioCtx.destination);
-                    osc.start(now + i * 0.09);
-                    osc.stop(now + i * 0.09 + 0.24);
+                    gain.connect(ctx.destination);
+                    osc.start(now + i * 0.1);
+                    osc.stop(now + i * 0.1 + 0.27);
                 });
             } catch (_) {}
         }
 
-        async function enableNxlNotifications() {
-            if (!('Notification' in window)) return;
-            if (Notification.permission === 'default') {
-                await Notification.requestPermission().catch(() => {});
-            }
+        function refreshNotifyPromptBar() {
+            const bar = document.getElementById('ios-notify-prompt-bar');
+            if (!bar) return;
+            const supported = ('Notification' in window);
+            bar.classList.toggle('hidden', !supported || Notification.permission !== 'default');
         }
-        window.addEventListener('pointerdown', () => {
-            enableNxlNotifications();
-        }, { once: true });
+
+        window.requestNxlPushAndSound = async () => {
+            unlockNxlAudio();
+            if (!('Notification' in window)) {
+                playNxlNotifySound();
+                return showToast('🔊 تم تفعيل الصوت (لإشعارات الآيفون افتح من أيقونة الشاشة الرئيسية)');
+            }
+            try {
+                const perm = await Notification.requestPermission();
+                refreshNotifyPromptBar();
+                if (perm === 'granted') {
+                    playNxlNotifySound();
+                    triggerNxlAlert('🔔 NXL', 'تم تفعيل الإشعارات والصوت بنجاح!', 'nxl-test');
+                } else {
+                    showToast('⚠️ تم رفض الإذن — فعّله من إعدادات المتصفح/الآيفون');
+                }
+            } catch (_) {
+                playNxlNotifySound();
+                showToast('🔊 تم تفعيل الصوت');
+            }
+        };
+
+        window.testNxlNotificationNow = () => {
+            unlockNxlAudio();
+            triggerNxlAlert('🔔 تجربة NXL', 'النغمة والإشعار شغالين تمام!', 'nxl-test');
+        };
+
+        ['click', 'touchend'].forEach(ev => {
+            window.addEventListener(ev, () => unlockNxlAudio(), { once: true, passive: true });
+        });
+        window.addEventListener('load', refreshNotifyPromptBar);
 
         let lastNxlNotifyTime = 0;
         async function triggerNxlAlert(title = 'NXL', body = 'عندك نشاط جديد على NXL 💬', tag = 'nxl-ping') {
