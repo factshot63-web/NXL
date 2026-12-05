@@ -1568,6 +1568,9 @@
         <section id="tab-chats" class="tab-content hidden p-3 pb-28 max-w-md mx-auto space-y-2.5">
             <div id="chats-online-strip" class="hidden liquid-glass rounded-full px-3 py-1.5 flex items-center gap-2.5 overflow-x-auto custom-scrollbar"></div>
 
+            <!-- شريط النوت بتصميم إنستجرام داخل شاتاتي -->
+            <div id="chats-notes-tray" class="flex items-end gap-3.5 overflow-x-auto custom-scrollbar pt-3 pb-2 px-1"></div>
+
             <div class="space-y-1.5">
                 <div class="liquid-glass p-2 rounded-full border-[#ff2a85]/40 flex gap-1.5 items-center">
                     <div id="my-note-avatar" class="w-8 h-8 rounded-full bg-gray-800 border border-white/20 shrink-0 overflow-hidden"></div>
@@ -1622,10 +1625,7 @@
                 <div class="text-center text-gray-500 py-6">جاري تحميل الشاتات المحفوظة... 💬</div>
             </div>
 
-            <!-- زر محادثة جديدة عائم بأسلوب واتساب -->
-            <button type="button" onclick="document.getElementById('search-username-input')?.focus(); document.getElementById('search-username-input')?.scrollIntoView({behavior:'smooth', block:'center'});" style="bottom: calc(86px + var(--safe-bottom));" class="fixed right-4 z-40 h-11 px-4 rounded-full gradient-bg text-white text-xs font-black shadow-xl shadow-[#ff2a85]/40 flex items-center gap-1.5 interactive-press">
-                <span>💬</span><span>محادثة جديدة</span>
-            </button>
+
         </section>
 
         <!-- 5. تبويب الملف الشخصي -->
@@ -6009,37 +6009,79 @@ ${chUrl}`;
 
         function renderStoriesFromUsers(usersArr) {
             const container = document.getElementById('stories-container');
-            if (!container) return;
+            const notesTray = document.getElementById('chats-notes-tray');
             const cutoff7h = Date.now() - (7 * 60 * 60 * 1000);
-            const notesUsers = (usersArr || []).filter(u => u.note && u.note.text && (u.note.timestamp || 0) >= cutoff7h);
-            const photoStoriesHtml = (activeStoriesList || []).map(st => {
-                const seen = Boolean(currentUser && st.views && st.views[currentUser.uid]);
-                const av = resolveSafeAvatar(st.avatarUrl, 'male', st.username || st.userId);
-                return `
-                    <div onclick="window.openPhotoStoryViewer('${escapeHTML(st.id)}')" class="flex flex-col items-center shrink-0 cursor-pointer w-16 interactive-press">
-                        <div class="text-[9px] font-black text-pink-200 bg-pink-500/20 border border-pink-400/40 px-2 py-0.5 rounded-full mb-1">📸 استوري</div>
-                        <div class="w-12 h-12 rounded-full ${seen ? 'story-ring-seen' : 'story-ring-unseen'}">
-                            <div class="w-full h-full rounded-full overflow-hidden bg-gray-900">${renderAvatarImgHTML(av, 'male', st.username || st.userId)}</div>
+            const notesUsers = (usersArr || [])
+                .filter(u => u.note && (u.note.text || u.note.music) && (u.note.timestamp || 0) >= cutoff7h)
+                .sort((a, b) => (b.note?.timestamp || 0) - (a.note?.timestamp || 0));
+
+            if (container) {
+                const photoStoriesHtml = (activeStoriesList || []).map(st => {
+                    const seen = Boolean(currentUser && st.views && st.views[currentUser.uid]);
+                    const av = resolveSafeAvatar(st.avatarUrl, 'male', st.username || st.userId);
+                    return `
+                        <div onclick="window.openPhotoStoryViewer('${escapeHTML(st.id)}')" class="flex flex-col items-center shrink-0 cursor-pointer w-16 interactive-press">
+                            <div class="text-[9px] font-black text-pink-200 bg-pink-500/20 border border-pink-400/40 px-2 py-0.5 rounded-full mb-1">📸 استوري</div>
+                            <div class="w-12 h-12 rounded-full ${seen ? 'story-ring-seen' : 'story-ring-unseen'}">
+                                <div class="w-full h-full rounded-full overflow-hidden bg-gray-900">${renderAvatarImgHTML(av, 'male', st.username || st.userId)}</div>
+                            </div>
+                            <span class="text-[10px] text-white mt-1 truncate w-full text-center font-bold">${escapeHTML(st.nickname || '')}</span>
                         </div>
-                        <span class="text-[10px] text-white mt-1 truncate w-full text-center font-bold">${escapeHTML(st.nickname || '')}</span>
+                    `;
+                }).join('');
+                if (!activeStoriesList.length) {
+                    container.classList.add('hidden');
+                } else {
+                    container.classList.remove('hidden');
+                    container.innerHTML = photoStoriesHtml;
+                }
+            }
+
+            if (notesTray) {
+                const myNoteActive = userData?.note && (userData.note.text || userData.note.music) && (userData.note.timestamp || 0) >= cutoff7h;
+                const myAv = resolveSafeAvatar(userData?.avatarUrl, userData?.privateGender, userData?.username || currentUser?.uid, userData);
+                const myBubbleText = myNoteActive
+                    ? `${userData.note.music ? '🎵 ' : ''}${escapeHTML(userData.note.text || userData.note.music?.title || '')}`
+                    : 'نوتك +';
+
+                const myNoteCard = `
+                    <div onclick="document.getElementById('my-note-input')?.focus()" class="flex flex-col items-center shrink-0 cursor-pointer w-[74px] interactive-press relative">
+                        <div class="relative bg-[#1b1b2b] border ${myNoteActive ? 'border-pink-400/60 text-white' : 'border-white/20 text-gray-300'} text-[9.5px] font-bold px-2.5 py-1.5 rounded-2xl mb-1.5 max-w-[78px] text-center shadow-lg note-bubble">
+                            <div class="truncate">${myBubbleText}</div>
+                            ${myNoteActive && userData.note.music ? `<div class="text-[8px] text-pink-300 truncate">${escapeHTML(userData.note.music.artist || '')}</div>` : ''}
+                            <span class="absolute -bottom-1 right-3 w-2 h-2 rounded-full bg-[#1b1b2b] border-b border-r border-white/20"></span>
+                        </div>
+                        <div class="relative w-14 h-14 rounded-full p-0.5 ${myNoteActive ? 'gradient-bg' : 'bg-white/15'}">
+                            <div class="w-full h-full rounded-full overflow-hidden bg-gray-900">${renderAvatarImgHTML(myAv, userData?.privateGender, userData?.username || currentUser?.uid)}</div>
+                            <span class="absolute -bottom-0.5 -left-0.5 w-5 h-5 rounded-full gradient-bg text-white text-[11px] font-black flex items-center justify-center border-2 border-[#060609]">+</span>
+                        </div>
+                        <span class="text-[10px] text-gray-300 mt-1 truncate w-full text-center font-bold">ملاحظتك</span>
                     </div>
                 `;
-            }).join('');
-            if (!notesUsers.length && !activeStoriesList.length) { container.classList.add('hidden'); return; }
-            container.classList.remove('hidden');
-            container.innerHTML = photoStoriesHtml + notesUsers.map(u => {
-                const uVerified = isUserVerified(u);
-                const uAv = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.nickname || u.uid, u);
-                return `
-                    <div onclick="openUserProfileModal('${escapeHTML(u.uid)}')" class="flex flex-col items-center shrink-0 cursor-pointer w-16 interactive-press">
-                        <div class="bg-white text-black text-[9px] font-bold px-2 py-1 rounded-full mb-1 max-w-[76px] truncate shadow note-bubble">${u.note.music ? '🎵 ' : ''}${escapeHTML(u.note.text)}</div>
-                        <div class="w-12 h-12 rounded-full p-0.5 gradient-bg ${uVerified ? 'nxl-verified-avatar-ring' : ''}">
-                            <div class="w-full h-full rounded-full overflow-hidden bg-gray-900">${renderAvatarImgHTML(uAv, u.privateGender, u.username || u.nickname || u.uid)}</div>
-                        </div>
-                        <span class="text-[10px] text-gray-300 mt-1 truncate w-full text-center font-bold">${escapeHTML(u.nickname || '')}</span>
-                    </div>
-                `;
-            }).join('');
+
+                const othersHtml = notesUsers
+                    .filter(u => u.uid !== currentUser?.uid)
+                    .map(u => {
+                        const uVerified = isUserVerified(u);
+                        const uAv = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.nickname || u.uid, u);
+                        const hasSong = Boolean(u.note.music && u.note.music.previewUrl);
+                        return `
+                            <div onclick="openUserProfileModal('${escapeHTML(u.uid)}')" class="flex flex-col items-center shrink-0 cursor-pointer w-[74px] interactive-press relative">
+                                <div class="relative bg-[#1a1a28] border ${hasSong ? 'border-pink-500/55' : 'border-white/20'} text-white text-[9.5px] font-bold px-2.5 py-1.5 rounded-2xl mb-1.5 max-w-[78px] text-center shadow-lg note-bubble">
+                                    <div class="truncate">${hasSong ? '🎵 ' : ''}${escapeHTML(u.note.text || u.note.music?.title || '')}</div>
+                                    ${hasSong ? `<div class="text-[8px] text-pink-300 truncate">${escapeHTML(u.note.music.artist || '')}</div>` : ''}
+                                    <span class="absolute -bottom-1 right-3 w-2 h-2 rounded-full bg-[#1a1a28] border-b border-r border-white/20"></span>
+                                </div>
+                                <div class="w-14 h-14 rounded-full p-0.5 ${hasSong ? 'gradient-bg' : 'bg-white/25'} ${uVerified ? 'nxl-verified-avatar-ring' : ''}">
+                                    <div class="w-full h-full rounded-full overflow-hidden bg-gray-900">${renderAvatarImgHTML(uAv, u.privateGender, u.username || u.nickname || u.uid)}</div>
+                                </div>
+                                <span class="text-[10px] text-white mt-1 truncate w-full text-center font-bold">${escapeHTML(u.nickname || '')}</span>
+                            </div>
+                        `;
+                    }).join('');
+
+                notesTray.innerHTML = myNoteCard + othersHtml;
+            }
         }
 
         function renderLeaderboardFromUsers(usersArr) {
