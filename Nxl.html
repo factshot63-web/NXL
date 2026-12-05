@@ -27,7 +27,9 @@
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
             font-family: 'Cairo', sans-serif;
-            background-color: #060609;
+            background: radial-gradient(circle at 15% 10%, rgba(255, 42, 133, 0.08), transparent 40%),
+                        radial-gradient(circle at 85% 80%, rgba(255, 115, 0, 0.07), transparent 45%),
+                        #060609;
             color: #ffffff;
             padding-bottom: var(--safe-bottom);
             overflow: hidden;
@@ -57,67 +59,131 @@
         .note-bubble { animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
 
         @keyframes cardSlideUp {
-            0% { transform: translateY(8px); opacity: 0; }
-            100% { transform: translateY(0); opacity: 1; }
+            0% { transform: translateY(10px) scale(0.985); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
         }
-        .nxl-card-enter { animation: cardSlideUp 0.2s ease-out forwards; }
+        .nxl-card-enter { animation: cardSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-        /* بطاقات خفيفة سريعة التمرير بدون إجهاد GPU */
+        @keyframes tabLiquidEnter {
+            0% { opacity: 0; transform: translateY(8px) scale(0.985); filter: blur(4px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        .tab-liquid-enter { animation: tabLiquidEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        @keyframes heartBurst {
+            0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+            30% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; }
+            100% { transform: translate(-50%, -85%) scale(1.5); opacity: 0; }
+        }
+        .nxl-heart-burst {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            font-size: 54px;
+            pointer-events: none;
+            z-index: 30;
+            filter: drop-shadow(0 0 18px rgba(255, 42, 133, 0.75));
+            animation: heartBurst 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* تصميم Liquid Glass موحد وخفيف للأداء العالي */
         .liquid-glass {
-            background: rgba(16, 16, 24, 0.94);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-            transition: border-color 0.2s ease;
+            background: linear-gradient(160deg, rgba(28, 28, 42, 0.68) 0%, rgba(15, 15, 24, 0.84) 100%);
+            backdrop-filter: blur(16px) saturate(150%);
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow:
+                0 10px 26px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            transition: border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
         }
-        .liquid-glass:hover { border-color: rgba(255, 42, 133, 0.32); }
+        .liquid-glass:hover { border-color: rgba(255, 42, 133, 0.34); }
 
-        /* شريط التبويب السفلي - Liquid Glass عائم مطابق للصورة */
+        .nxl-header-glass {
+            background: linear-gradient(180deg, rgba(24, 24, 36, 0.74) 0%, rgba(12, 12, 20, 0.82) 100%);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        /* شريط التبويب السفلي - Liquid Glass مع عدسة عائمة متحركة مثل iOS 26 */
         .nxl-liquid-nav {
             position: fixed;
-            bottom: calc(12px + var(--safe-bottom));
+            bottom: calc(10px + var(--safe-bottom));
             left: 12px;
             right: 12px;
             max-width: 430px;
             margin: 0 auto;
             height: 64px;
-            padding: 5px 8px;
+            padding: 5px 6px;
             border-radius: 9999px;
             background: linear-gradient(
                 180deg,
-                rgba(42, 42, 56, 0.62) 0%,
+                rgba(46, 46, 62, 0.56) 0%,
                 rgba(20, 20, 30, 0.72) 100%
             );
-            backdrop-filter: blur(28px) saturate(190%);
-            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            backdrop-filter: blur(28px) saturate(195%);
+            -webkit-backdrop-filter: blur(28px) saturate(195%);
             border: 1px solid rgba(255, 255, 255, 0.22);
             box-shadow:
-                0 16px 36px rgba(0, 0, 0, 0.55),
+                0 18px 40px rgba(0, 0, 0, 0.6),
                 0 2px 10px rgba(0, 0, 0, 0.35),
-                inset 0 1.5px 1px rgba(255, 255, 255, 0.38),
-                inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.4),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.1);
             display: flex;
             align-items: center;
             justify-content: space-between;
             z-index: 40;
             transform: translateZ(0);
             will-change: transform;
-            overflow: hidden;
+            touch-action: none;
+            user-select: none;
         }
         .nxl-liquid-nav::before {
             content: "";
             position: absolute;
             inset: 0;
             border-radius: 9999px;
-            background: radial-gradient(
-                120% 60% at 50% 0%,
-                rgba(255, 255, 255, 0.16) 0%,
-                rgba(255, 255, 255, 0) 60%
-            );
+            background: radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 62%);
             pointer-events: none;
+            z-index: 0;
         }
+
+        /* العدسة الزجاجية العائمة المتحركة */
+        #nav-liquid-lens {
+            position: absolute;
+            top: 5px;
+            left: 0;
+            height: 52px;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 1;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.26) 0%,
+                rgba(255, 255, 255, 0.10) 55%,
+                rgba(255, 255, 255, 0.16) 100%
+            );
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            box-shadow:
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+                inset 0 -1.5px 2px rgba(255, 42, 133, 0.22),
+                0 6px 20px rgba(0, 0, 0, 0.35),
+                0 0 16px rgba(0, 245, 212, 0.12);
+            transition: transform 0.38s cubic-bezier(0.32, 1.35, 0.58, 1), width 0.28s ease;
+            will-change: transform, width;
+        }
+        #nav-liquid-lens.is-scrubbing {
+            transition: transform 0.05s linear, width 0.1s ease;
+            box-shadow:
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.7),
+                inset 0 -2px 4px rgba(0, 245, 212, 0.35),
+                0 10px 26px rgba(255, 42, 133, 0.28);
+        }
+
         .nav-btn {
             position: relative;
-            z-index: 1;
+            z-index: 2;
             flex: 1;
             height: 52px;
             border-radius: 9999px;
@@ -129,29 +195,16 @@
             color: rgba(255, 255, 255, 0.68);
             font-size: 10px;
             font-weight: 800;
-            transition: background 0.22s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.22s ease;
+            transition: color 0.2s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .nav-btn:active { transform: scale(0.94); }
+        .nav-btn:active { transform: scale(0.92); }
         .nav-btn.is-active {
-            background: linear-gradient(
-                180deg,
-                rgba(255, 255, 255, 0.22) 0%,
-                rgba(255, 255, 255, 0.10) 100%
-            );
-            box-shadow:
-                inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
-                0 4px 14px rgba(0, 0, 0, 0.28);
             color: #ffffff;
+            transform: scale(1.04);
         }
         .nav-btn.is-active svg {
             color: #ffffff;
-            filter: drop-shadow(0 0 6px rgba(255, 42, 133, 0.45));
-        }
-
-        .nxl-header-glass {
-            background: rgba(14, 14, 22, 0.78);
-            backdrop-filter: blur(20px) saturate(160%);
-            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            filter: drop-shadow(0 0 8px rgba(255, 42, 133, 0.5));
         }
 
         @keyframes crestAura {
@@ -190,24 +243,26 @@
             clip-path: path('M41.5 72 C41.5 72 4 47.5 4 22 C4 10 12.5 2 23.5 2 C31 2 37.5 6.8 41.5 12.5 C45.5 6.8 52 2 59.5 2 C70.5 2 79 10 79 22 C79 47.5 41.5 72 41.5 72 Z');
         }
 
-        .interactive-press:active { transform: scale(0.96); transition: transform 0.1s ease; }
+        .interactive-press:active { transform: scale(0.95); transition: transform 0.1s ease; }
         @keyframes pulseBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
         .pulse-heart { animation: pulseBeat 1.4s infinite ease-in-out; }
 
         body.hearts-bond-theme .liquid-glass {
-            border-color: rgba(255, 42, 133, 0.32);
-            box-shadow: 0 10px 26px rgba(255, 42, 133, 0.14);
+            border-color: rgba(255, 42, 133, 0.34);
+            box-shadow: 0 10px 26px rgba(255, 42, 133, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
         }
         .bond-hearts-banner {
-            background: linear-gradient(135deg, rgba(255, 42, 133, 0.18), rgba(244, 63, 94, 0.14), rgba(255, 115, 0, 0.14));
+            background: linear-gradient(135deg, rgba(255, 42, 133, 0.2), rgba(244, 63, 94, 0.15), rgba(255, 115, 0, 0.14));
             border: 1px solid rgba(255, 42, 133, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
         }
     </style>
 </head>
 <body class="select-none">
 
     <!-- تنبيه عام -->
-    <div id="nxl-toast" style="top: calc(4.75rem + var(--safe-top));" class="fixed left-1/2 -translate-x-1/2 z-[95] bg-[#12121a]/95 border border-[#ff2a85]/70 text-white text-[11px] font-bold px-4 py-2 rounded-full shadow-2xl hidden pointer-events-none text-center max-w-[90vw]"></div>
+    <div id="nxl-toast" style="top: calc(4.75rem + var(--safe-top));" class="fixed left-1/2 -translate-x-1/2 z-[95] liquid-glass border-[#ff2a85]/70 text-white text-[11px] font-bold px-4 py-2 rounded-full shadow-2xl hidden pointer-events-none text-center max-w-[90vw]"></div>
 
     <!-- شاشة تسجيل الدخول وإنشاء الحساب -->
     <div id="auth-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060609] px-6 safe-screen-top">
@@ -218,15 +273,15 @@
             <h1 class="text-xl font-bold mb-1">مرحباً بك في <span class="gradient-text">NXL Ultimate</span></h1>
             <p class="text-[11px] text-gray-400 mb-4">المنصة الاجتماعية التفاعلية المتكاملة</p>
 
-            <div class="grid grid-cols-2 gap-1.5 bg-[#0b0b12] p-1 rounded-2xl border border-gray-800 mb-4">
+            <div class="grid grid-cols-2 gap-1.5 bg-[#0b0b12]/80 p-1 rounded-2xl border border-white/10 mb-4">
                 <button type="button" id="mode-login-tab" class="py-2 rounded-xl text-xs font-bold gradient-bg text-white transition">تسجيل الدخول</button>
                 <button type="button" id="mode-signup-tab" class="py-2 rounded-xl text-xs font-bold text-gray-400 hover:text-white transition">إنشاء حساب</button>
             </div>
 
             <div class="space-y-3">
-                <input type="text" id="auth-email" autocomplete="username" placeholder="البريد الإلكتروني أو @username" class="w-full bg-[#12121a] text-xs rounded-xl px-4 py-3 text-white focus:outline-none border border-gray-700/60 focus:border-[#ff2a85] text-left">
-                <input type="text" id="auth-signup-username" autocomplete="off" placeholder="اسم المستخدم الإنجليزي (مثال: hommos)" class="w-full bg-[#12121a] text-xs rounded-xl px-4 py-3 text-white focus:outline-none border border-gray-700/60 focus:border-[#ff2a85] text-left hidden">
-                <input type="password" id="auth-password" autocomplete="current-password" placeholder="كلمة المرور (6 أحرف على الأقل)" class="w-full bg-[#12121a] text-xs rounded-xl px-4 py-3 text-white focus:outline-none border border-gray-700/60 focus:border-[#ff2a85] text-left">
+                <input type="text" id="auth-email" autocomplete="username" placeholder="البريد الإلكتروني أو @username" class="w-full bg-[#12121a]/80 text-xs rounded-xl px-4 py-3 text-white focus:outline-none border border-white/10 focus:border-[#ff2a85] text-left">
+                <input type="text" id="auth-signup-username" autocomplete="off" placeholder="اسم المستخدم الإنجليزي (مثال: hommos)" class="w-full bg-[#12121a]/80 text-xs rounded-xl px-4 py-3 text-white focus:outline-none border border-white/10 focus:border-[#ff2a85] text-left hidden">
+                <input type="password" id="auth-password" autocomplete="current-password" placeholder="كلمة المرور (6 أحرف على الأقل)" class="w-full bg-[#12121a]/80 text-xs rounded-xl px-4 py-3 text-white focus:outline-none border border-white/10 focus:border-[#ff2a85] text-left">
 
                 <button id="login-btn" class="w-full py-3 gradient-bg text-white font-bold text-xs rounded-xl interactive-press shadow-lg shadow-[#ff2a85]/20">دخول إلى حسابي ⚡</button>
                 <button id="signup-btn" class="w-full py-3 gradient-bg text-white font-bold text-xs rounded-xl interactive-press shadow-lg shadow-[#ff2a85]/20 hidden">إنشاء حساب جديد ✨</button>
@@ -236,7 +291,7 @@
     </div>
 
     <!-- شاشة إعداد الملف الشخصي -->
-    <div id="setup-profile-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060609]/95 backdrop-blur-md px-6 hidden safe-screen-top">
+    <div id="setup-profile-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060609]/90 backdrop-blur-md px-6 hidden safe-screen-top">
         <div class="max-w-sm w-full liquid-glass p-6 rounded-3xl border border-[#ff7300] shadow-2xl">
             <h2 class="text-lg font-bold mb-1 text-center">إعداد هويتك على NXL 🚀</h2>
             <p class="text-[11px] text-gray-400 text-center mb-4">اختار اسمك وشخصيتك عشان تبدأ رحلتك</p>
@@ -247,22 +302,22 @@
             </div>
 
             <div class="space-y-3">
-                <input type="text" id="setup-nickname" placeholder="اللقب الظاهر (مثل: حمص، Hero)" class="w-full bg-[#12121a] text-xs rounded-xl px-4 py-3 text-white border border-gray-700">
-                <input type="text" id="setup-username" placeholder="اسم المستخدم بالإنجليزية (مثل: hommos)" class="w-full bg-[#12121a] text-xs rounded-xl px-4 py-3 text-white border border-gray-700 text-left">
-                <select id="setup-private-gender" class="w-full bg-[#12121a] text-xs rounded-xl px-4 py-3 text-white border border-gray-700">
+                <input type="text" id="setup-nickname" placeholder="اللقب الظاهر (مثل: حمص، Hero)" class="w-full bg-[#12121a]/80 text-xs rounded-xl px-4 py-3 text-white border border-white/10">
+                <input type="text" id="setup-username" placeholder="اسم المستخدم بالإنجليزية (مثل: hommos)" class="w-full bg-[#12121a]/80 text-xs rounded-xl px-4 py-3 text-white border border-white/10 text-left">
+                <select id="setup-private-gender" class="w-full bg-[#12121a]/80 text-xs rounded-xl px-4 py-3 text-white border border-white/10">
                     <option value="male">ذكر</option>
                     <option value="female">أنثى</option>
                 </select>
-                <input type="text" id="setup-bio" placeholder="نبذة تعريفية عنك (Bio)..." class="w-full bg-[#12121a] text-xs rounded-xl px-4 py-3 text-white border border-gray-700">
+                <input type="text" id="setup-bio" placeholder="نبذة تعريفية عنك (Bio)..." class="w-full bg-[#12121a]/80 text-xs rounded-xl px-4 py-3 text-white border border-white/10">
                 <button id="save-profile-btn" class="w-full py-3 gradient-bg rounded-xl font-bold text-xs text-white interactive-press shadow-lg shadow-[#ff7300]/30 mt-2">حفظ والدخول للمنصة</button>
             </div>
         </div>
     </div>
 
     <!-- الهيدر العلوي -->
-    <header id="nxl-top-header" class="nxl-header-glass safe-top-bar pb-2.5 px-3 border-b border-pink-500/25 flex items-center justify-between gap-1.5 shrink-0 z-40 w-full relative">
+    <header id="nxl-top-header" class="nxl-header-glass safe-top-bar pb-2.5 px-3 border-b border-white/10 flex items-center justify-between gap-1.5 shrink-0 z-40 w-full relative">
         <div class="flex items-center gap-1.5 min-w-0">
-            <button type="button" id="open-settings-drawer-btn" onclick="window.openSettingsDrawer()" class="w-8 h-8 rounded-xl bg-[#12121a] border border-gray-700/80 flex items-center justify-center text-white text-sm font-black interactive-press shrink-0" title="الإعدادات والملف الشخصي">☰</button>
+            <button type="button" id="open-settings-drawer-btn" onclick="window.openSettingsDrawer()" class="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white text-sm font-black interactive-press shrink-0" title="الإعدادات والملف الشخصي">☰</button>
             <div class="w-7 h-7 rounded-full gradient-bg flex items-center justify-center font-black text-[10px] text-white shadow-md shrink-0">NXL</div>
             <div class="min-w-0">
                 <div class="flex items-center gap-1">
@@ -289,24 +344,24 @@
     </header>
 
     <!-- قائمة الإعدادات الجانبية -->
-    <div id="settings-drawer-backdrop" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex justify-start safe-screen-top" onclick="if(event.target===this) window.closeSettingsDrawer()">
-        <aside id="settings-drawer-panel" class="w-[90vw] max-w-sm h-full bg-[#0b0b12] border-l border-gray-800 p-4 overflow-y-auto custom-scrollbar space-y-3.5 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-gray-800 pb-2.5">
+    <div id="settings-drawer-backdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md hidden flex justify-start safe-screen-top" onclick="if(event.target===this) window.closeSettingsDrawer()">
+        <aside id="settings-drawer-panel" class="w-[90vw] max-w-sm h-full liquid-glass rounded-l-3xl border-l border-white/15 p-4 overflow-y-auto custom-scrollbar space-y-3.5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
                 <div>
                     <h3 class="text-sm font-black text-white">⚙️ مركز إعدادات NXL</h3>
                     <p class="text-[10px] text-gray-400" id="drawer-account-summary">إدارة الهوية، التوثيق، والمظهر</p>
                 </div>
-                <button type="button" onclick="window.closeSettingsDrawer()" class="w-8 h-8 rounded-xl bg-[#12121a] border border-gray-700 text-gray-300 hover:text-white text-lg font-bold flex items-center justify-center">&times;</button>
+                <button type="button" onclick="window.closeSettingsDrawer()" class="w-8 h-8 rounded-xl bg-white/10 border border-white/15 text-gray-300 hover:text-white text-lg font-bold flex items-center justify-center">&times;</button>
             </div>
 
-            <div class="grid grid-cols-3 gap-1.5 bg-[#12121a] p-1 rounded-2xl border border-gray-800">
+            <div class="grid grid-cols-3 gap-1.5 bg-black/30 p-1 rounded-2xl border border-white/10">
                 <button type="button" id="stab-account" onclick="window.switchSettingsSection('account')" class="py-1.5 rounded-xl text-[10px] font-black gradient-bg text-white">👤 الحساب</button>
                 <button type="button" id="stab-appearance" onclick="window.switchSettingsSection('appearance')" class="py-1.5 rounded-xl text-[10px] font-bold text-gray-400">🎨 المظهر</button>
                 <button type="button" id="stab-privacy" onclick="window.switchSettingsSection('privacy')" class="py-1.5 rounded-xl text-[10px] font-bold text-gray-400">🛡️ الخصوصية</button>
             </div>
 
             <div id="ssec-account" class="space-y-2.5">
-                <div class="bg-[#12121a] border border-gray-800 rounded-2xl p-2.5 flex justify-between items-center text-[10px]">
+                <div class="bg-black/30 border border-white/10 rounded-2xl p-2.5 flex justify-between items-center text-[10px]">
                     <span class="text-gray-400">رصيد العملات:</span>
                     <div class="flex items-center gap-2">
                         <span id="drawer-exp-pill" class="font-black text-amber-300">0 عملة</span>
@@ -314,7 +369,7 @@
                     </div>
                 </div>
 
-                <div class="bg-gradient-to-br from-teal-950/35 via-[#12121a] to-pink-950/35 border border-teal-400/40 rounded-2xl p-3 space-y-2">
+                <div class="bg-gradient-to-br from-teal-950/40 via-[#12121a]/70 to-pink-950/40 border border-teal-400/40 rounded-2xl p-3 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-teal-300">💠 توثيق NXL الماسي وميزة الصورة الخاصة</span>
                         <span id="drawer-verified-status-pill" class="text-[9px] px-2 py-0.5 rounded-full font-black bg-gray-800 text-gray-400">غير موثق</span>
@@ -322,7 +377,7 @@
                     <p class="text-[10px] text-gray-300 leading-relaxed">التوثيق يتم بعد مراجعة الطلب، ويمنح الحساب شارة <b class="text-teal-300">تاج نِكسِل الماسي</b> وميزة <b class="text-pink-300">رفع صورة شخصية خاصة</b> تظهر بدلاً من الأفاتار.</p>
 
                     <div id="drawer-verification-request-box" class="space-y-1.5 pt-0.5">
-                        <input type="text" id="drawer-verify-reason-input" placeholder="سبب طلب التوثيق (مثال: صانع محتوى / مجتمع نشط)..." class="w-full bg-[#060609] border border-gray-700 text-[10px] rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-400">
+                        <input type="text" id="drawer-verify-reason-input" placeholder="سبب طلب التوثيق (مثال: صانع محتوى / مجتمع نشط)..." class="w-full bg-black/40 border border-white/15 text-[10px] rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-400">
                         <button type="button" id="drawer-request-verify-btn" onclick="window.submitVerificationRequest('drawer')" class="w-full py-1.5 rounded-xl text-[10px] font-black bg-teal-500/20 text-teal-200 border border-teal-400/45 interactive-press">📩 إرسال طلب توثيق للمراجعة</button>
                     </div>
 
@@ -337,23 +392,23 @@
 
                 <div>
                     <label class="text-[10px] text-gray-400 block mb-1">اللقب الظاهر</label>
-                    <input type="text" id="settings-nickname" class="w-full bg-[#12121a] text-xs rounded-xl px-3 py-2.5 text-white border border-gray-700 focus:border-[#ff2a85] focus:outline-none">
+                    <input type="text" id="settings-nickname" class="w-full bg-black/35 text-xs rounded-xl px-3 py-2.5 text-white border border-white/15 focus:border-[#ff2a85] focus:outline-none">
                 </div>
                 <div>
                     <label class="text-[10px] text-gray-400 block mb-1">النبذة التعريفية (Bio)</label>
-                    <textarea id="settings-bio" rows="2" maxlength="120" class="w-full bg-[#12121a] text-xs rounded-xl px-3 py-2 text-white border border-gray-700 focus:border-[#ff2a85] focus:outline-none resize-none"></textarea>
+                    <textarea id="settings-bio" rows="2" maxlength="120" class="w-full bg-black/35 text-xs rounded-xl px-3 py-2 text-white border border-white/15 focus:border-[#ff2a85] focus:outline-none resize-none"></textarea>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="text-[10px] text-gray-400 block mb-1">النوع</label>
-                        <select id="settings-gender" class="w-full bg-[#12121a] text-xs rounded-xl px-3 py-2 text-white border border-gray-700">
+                        <select id="settings-gender" class="w-full bg-black/35 text-xs rounded-xl px-3 py-2 text-white border border-white/15">
                             <option value="male">ذكر</option>
                             <option value="female">أنثى</option>
                         </select>
                     </div>
                     <div>
                         <label class="text-[10px] text-gray-400 block mb-1">الحالة المزاجية</label>
-                        <select id="settings-status-mood" class="w-full bg-[#12121a] text-xs rounded-xl px-3 py-2 text-white border border-gray-700">
+                        <select id="settings-status-mood" class="w-full bg-black/35 text-xs rounded-xl px-3 py-2 text-white border border-white/15">
                             <option value="🟢 متاح الآن">🟢 متاح الآن</option>
                             <option value="🔥 في قمة الحماس">🔥 في قمة الحماس</option>
                             <option value="🎧 أستمع للموسيقى">🎧 أستمع للموسيقى</option>
@@ -362,26 +417,26 @@
                         </select>
                     </div>
                 </div>
-                <button type="button" onclick="window.regenerateMyAvatar()" class="w-full py-2 bg-[#12121a] border border-pink-500/35 rounded-xl text-[11px] font-bold text-pink-200 interactive-press">🎲 توليد أفاتار جديد تلقائياً</button>
+                <button type="button" onclick="window.regenerateMyAvatar()" class="w-full py-2 bg-white/5 border border-pink-500/35 rounded-xl text-[11px] font-bold text-pink-200 interactive-press">🎲 توليد أفاتار جديد تلقائياً</button>
             </div>
 
             <div id="ssec-appearance" class="hidden space-y-3">
                 <div>
                     <p class="text-[11px] font-bold text-orange-400 mb-2">🎨 ألوان وثيمات الواجهة</p>
                     <div class="grid grid-cols-5 gap-1.5">
-                        <button type="button" onclick="window.applyAccentTheme('#ff2a85', '#ff7300', 'neon')" class="p-2 rounded-xl bg-[#12121a] border border-pink-500/40 text-[9px] font-bold text-center interactive-press">
+                        <button type="button" onclick="window.applyAccentTheme('#ff2a85', '#ff7300', 'neon')" class="p-2 rounded-xl bg-black/35 border border-pink-500/40 text-[9px] font-bold text-center interactive-press">
                             <span class="block w-4 h-4 rounded-full mx-auto mb-1" style="background:linear-gradient(135deg,#ff2a85,#ff7300)"></span>نيون
                         </button>
-                        <button type="button" onclick="window.applyAccentTheme('#ff2a85', '#f43f5e', 'hearts')" class="p-2 rounded-xl bg-[#12121a] border border-rose-500/50 text-[9px] font-bold text-pink-200 text-center interactive-press">
+                        <button type="button" onclick="window.applyAccentTheme('#ff2a85', '#f43f5e', 'hearts')" class="p-2 rounded-xl bg-black/35 border border-rose-500/50 text-[9px] font-bold text-pink-200 text-center interactive-press">
                             <span class="block w-4 h-4 rounded-full mx-auto mb-1" style="background:linear-gradient(135deg,#ff2a85,#f43f5e)"></span>💘 قلوب
                         </button>
-                        <button type="button" onclick="window.applyAccentTheme('#06b6d4', '#3b82f6', 'cyber')" class="p-2 rounded-xl bg-[#12121a] border border-cyan-500/40 text-[9px] font-bold text-center interactive-press">
+                        <button type="button" onclick="window.applyAccentTheme('#06b6d4', '#3b82f6', 'cyber')" class="p-2 rounded-xl bg-black/35 border border-cyan-500/40 text-[9px] font-bold text-center interactive-press">
                             <span class="block w-4 h-4 rounded-full mx-auto mb-1" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)"></span>سايبر
                         </button>
-                        <button type="button" onclick="window.applyAccentTheme('#a855f7', '#ec4899', 'royal')" class="p-2 rounded-xl bg-[#12121a] border border-purple-500/40 text-[9px] font-bold text-center interactive-press">
+                        <button type="button" onclick="window.applyAccentTheme('#a855f7', '#ec4899', 'royal')" class="p-2 rounded-xl bg-black/35 border border-purple-500/40 text-[9px] font-bold text-center interactive-press">
                             <span class="block w-4 h-4 rounded-full mx-auto mb-1" style="background:linear-gradient(135deg,#a855f7,#ec4899)"></span>ملكي
                         </button>
-                        <button type="button" onclick="window.applyAccentTheme('#f59e0b', '#ef4444', 'gold')" class="p-2 rounded-xl bg-[#12121a] border border-amber-500/40 text-[9px] font-bold text-center interactive-press">
+                        <button type="button" onclick="window.applyAccentTheme('#f59e0b', '#ef4444', 'gold')" class="p-2 rounded-xl bg-black/35 border border-amber-500/40 text-[9px] font-bold text-center interactive-press">
                             <span class="block w-4 h-4 rounded-full mx-auto mb-1" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"></span>ذهبي
                         </button>
                     </div>
@@ -400,27 +455,27 @@
                 <div>
                     <p class="text-[11px] font-bold text-pink-300 mb-2">✍️ حجم خط المنشورات والمحادثات</p>
                     <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" onclick="window.setFontScale('sm')" class="py-2 rounded-xl bg-[#12121a] border border-gray-700 text-[10px] font-bold interactive-press">صغير</button>
-                        <button type="button" onclick="window.setFontScale('md')" class="py-2 rounded-xl bg-[#12121a] border border-pink-500/40 text-[10px] font-bold interactive-press">متوسط</button>
-                        <button type="button" onclick="window.setFontScale('lg')" class="py-2 rounded-xl bg-[#12121a] border border-gray-700 text-[10px] font-bold interactive-press">كبير</button>
+                        <button type="button" onclick="window.setFontScale('sm')" class="py-2 rounded-xl bg-black/35 border border-white/15 text-[10px] font-bold interactive-press">صغير</button>
+                        <button type="button" onclick="window.setFontScale('md')" class="py-2 rounded-xl bg-black/35 border border-pink-500/40 text-[10px] font-bold interactive-press">متوسط</button>
+                        <button type="button" onclick="window.setFontScale('lg')" class="py-2 rounded-xl bg-black/35 border border-white/15 text-[10px] font-bold interactive-press">كبير</button>
                     </div>
                 </div>
             </div>
 
             <div id="ssec-privacy" class="hidden space-y-2">
-                <label class="flex items-center justify-between bg-[#12121a] p-2.5 rounded-xl border border-gray-800 cursor-pointer">
+                <label class="flex items-center justify-between bg-black/35 p-2.5 rounded-xl border border-white/10 cursor-pointer">
                     <span class="text-[11px] text-gray-200">إظهار حالة الاتصال (Online)</span>
                     <input type="checkbox" id="settings-show-online" class="accent-pink-500 w-4 h-4" checked>
                 </label>
-                <label class="flex items-center justify-between bg-[#12121a] p-2.5 rounded-xl border border-gray-800 cursor-pointer">
+                <label class="flex items-center justify-between bg-black/35 p-2.5 rounded-xl border border-white/10 cursor-pointer">
                     <span class="text-[11px] text-gray-200">المؤثرات الصوتية</span>
                     <input type="checkbox" id="settings-sound-fx" class="accent-pink-500 w-4 h-4" checked>
                 </label>
-                <label class="flex items-center justify-between bg-[#12121a] p-2.5 rounded-xl border border-gray-800 cursor-pointer">
+                <label class="flex items-center justify-between bg-black/35 p-2.5 rounded-xl border border-white/10 cursor-pointer">
                     <span class="text-[11px] text-gray-200">استقبال الصراحة المجهولة 🎭</span>
                     <input type="checkbox" id="settings-allow-confessions" class="accent-pink-500 w-4 h-4" checked>
                 </label>
-                <button type="button" id="settings-reset-pass-btn" class="w-full py-2 bg-[#12121a] border border-gray-700 rounded-xl text-[11px] font-bold text-gray-300 interactive-press">🔑 تغيير كلمة المرور عبر البريد</button>
+                <button type="button" id="settings-reset-pass-btn" class="w-full py-2 bg-black/35 border border-white/15 rounded-xl text-[11px] font-bold text-gray-300 interactive-press">🔑 تغيير كلمة المرور عبر البريد</button>
                 <button type="button" id="drawer-logout-btn" class="w-full py-2 bg-red-500/15 border border-red-500/30 rounded-xl text-[11px] font-bold text-red-400 interactive-press">🚪 تسجيل الخروج</button>
             </div>
 
@@ -429,17 +484,17 @@
     </div>
 
     <!-- المحتوى الرئيسي للمنصة -->
-    <main class="flex-1 overflow-y-auto custom-scrollbar bg-[#060609] pb-28 relative w-full z-10">
+    <main id="nxl-main-container" class="flex-1 overflow-y-auto custom-scrollbar relative w-full z-10">
 
         <!-- 1. تبويب الرئيسية -->
-        <section id="tab-home" class="tab-content p-3 max-w-md mx-auto space-y-3">
-            <div class="liquid-glass p-2.5 rounded-2xl border border-gray-800 flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar">
+        <section id="tab-home" class="tab-content p-3 pb-28 max-w-md mx-auto space-y-3">
+            <div class="liquid-glass p-2.5 rounded-2xl flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar">
                 <span class="text-[10px] font-bold text-gray-400 shrink-0">مودك:</span>
                 <div class="flex gap-1.5 shrink-0">
-                    <button type="button" onclick="window.setQuickMood('🔥 في قمة الحماس')" class="text-[10px] bg-[#12121a] border border-gray-700 px-2.5 py-1 rounded-full text-orange-300 font-bold interactive-press">🔥 حماس</button>
-                    <button type="button" onclick="window.setQuickMood('🎧 أستمع للموسيقى')" class="text-[10px] bg-[#12121a] border border-gray-700 px-2.5 py-1 rounded-full text-pink-300 font-bold interactive-press">🎧 مزيكا</button>
-                    <button type="button" onclick="window.setQuickMood('🌙 وضع الهدوء')" class="text-[10px] bg-[#12121a] border border-gray-700 px-2.5 py-1 rounded-full text-cyan-300 font-bold interactive-press">🌙 رايق</button>
-                    <button type="button" onclick="window.setQuickMood('🟢 متاح الآن')" class="text-[10px] bg-[#12121a] border border-gray-700 px-2.5 py-1 rounded-full text-emerald-300 font-bold interactive-press">🟢 متاح</button>
+                    <button type="button" onclick="window.setQuickMood('🔥 في قمة الحماس')" class="text-[10px] bg-white/5 border border-white/10 px-2.5 py-1 rounded-full text-orange-300 font-bold interactive-press">🔥 حماس</button>
+                    <button type="button" onclick="window.setQuickMood('🎧 أستمع للموسيقى')" class="text-[10px] bg-white/5 border border-white/10 px-2.5 py-1 rounded-full text-pink-300 font-bold interactive-press">🎧 مزيكا</button>
+                    <button type="button" onclick="window.setQuickMood('🌙 وضع الهدوء')" class="text-[10px] bg-white/5 border border-white/10 px-2.5 py-1 rounded-full text-cyan-300 font-bold interactive-press">🌙 رايق</button>
+                    <button type="button" onclick="window.setQuickMood('🟢 متاح الآن')" class="text-[10px] bg-white/5 border border-white/10 px-2.5 py-1 rounded-full text-emerald-300 font-bold interactive-press">🟢 متاح</button>
                 </div>
             </div>
 
@@ -454,7 +509,7 @@
                 <button type="button" onclick="window.switchTab('games'); window.openGameZone('lovecard');" class="px-2.5 py-1 rounded-full gradient-bg text-white font-black shrink-0 interactive-press">الكارت</button>
             </div>
 
-            <div class="liquid-glass p-3 rounded-2xl border border-pink-500/35 space-y-2">
+            <div class="liquid-glass p-3 rounded-2xl border-pink-500/30 space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-black text-pink-300">💬 سؤال اليوم على NXL</span>
                     <button type="button" onclick="window.answerDailyPromptInFeed()" class="text-[10px] bg-pink-500/20 text-pink-200 border border-pink-400/30 px-2 py-0.5 rounded-full font-bold interactive-press">جاوب في منشور</button>
@@ -462,21 +517,21 @@
                 <p id="daily-community-prompt-text" class="text-xs font-bold text-white leading-relaxed">جاري تحميل سؤال اليوم...</p>
             </div>
 
-            <div class="liquid-glass p-3 rounded-2xl border border-amber-500/35 space-y-2">
+            <div class="liquid-glass p-3 rounded-2xl border-amber-500/30 space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-black text-amber-300">🎯 مهام اليوم الذكية (مكافأة مرة واحدة يومياً)</span>
                     <span id="daily-quests-progress-label" class="text-[10px] font-bold text-gray-300">0/3 مكتملة</span>
                 </div>
                 <div class="grid grid-cols-3 gap-1.5 text-[9px]">
-                    <div id="quest-item-post" class="bg-[#12121a] border border-gray-800 rounded-xl p-2 text-center">
+                    <div id="quest-item-post" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center">
                         <div class="font-bold text-white">✍️ أول منشور اليوم</div>
                         <div class="text-amber-300 font-black mt-0.5">+10 عملات</div>
                     </div>
-                    <div id="quest-item-engage" class="bg-[#12121a] border border-gray-800 rounded-xl p-2 text-center">
+                    <div id="quest-item-engage" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center">
                         <div class="font-bold text-white">💬 3 تفاعلات</div>
                         <div class="text-amber-300 font-black mt-0.5">+8 عملات</div>
                     </div>
-                    <div id="quest-item-confess" class="bg-[#12121a] border border-gray-800 rounded-xl p-2 text-center">
+                    <div id="quest-item-confess" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center">
                         <div class="font-bold text-white">🎭 مشاركة صراحة</div>
                         <div class="text-amber-300 font-black mt-0.5">+7 عملات</div>
                     </div>
@@ -484,21 +539,21 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2">
-                <div onclick="document.getElementById('nxl-ai-panel').classList.remove('hidden')" class="liquid-glass p-2 rounded-2xl border border-[#ff2a85]/40 flex items-center gap-1.5 cursor-pointer interactive-press">
+                <div onclick="document.getElementById('nxl-ai-panel').classList.remove('hidden')" class="liquid-glass p-2 rounded-2xl border-[#ff2a85]/40 flex items-center gap-1.5 cursor-pointer interactive-press">
                     <div class="w-7 h-7 rounded-full gradient-bg flex items-center justify-center font-black text-[9px] text-white shrink-0">AI</div>
                     <div class="min-w-0">
                         <h2 class="text-[10px] font-bold text-white truncate">مساعد NXL</h2>
                         <p class="text-[8px] text-gray-400 truncate">سياق + بحث ويب</p>
                     </div>
                 </div>
-                <div onclick="window.openConfessionsInbox()" class="liquid-glass p-2 rounded-2xl border border-purple-500/40 flex items-center gap-1.5 cursor-pointer interactive-press">
+                <div onclick="window.openConfessionsInbox()" class="liquid-glass p-2 rounded-2xl border-purple-500/40 flex items-center gap-1.5 cursor-pointer interactive-press">
                     <div class="w-7 h-7 rounded-full bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-xs shrink-0">🎭</div>
                     <div class="min-w-0">
                         <h2 class="text-[10px] font-bold text-purple-200 truncate">صراحة سرية</h2>
                         <p class="text-[8px] text-gray-400 truncate">رد وكشف هوية</p>
                     </div>
                 </div>
-                <div onclick="window.openActivityModal()" class="liquid-glass p-2 rounded-2xl border border-cyan-500/40 flex items-center gap-1.5 cursor-pointer interactive-press">
+                <div onclick="window.openActivityModal()" class="liquid-glass p-2 rounded-2xl border-cyan-500/40 flex items-center gap-1.5 cursor-pointer interactive-press">
                     <div class="w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-xs shrink-0">🔔</div>
                     <div class="min-w-0">
                         <h2 class="text-[10px] font-bold text-cyan-200 truncate">الطلبات</h2>
@@ -509,27 +564,27 @@
 
             <div id="stories-container" class="flex gap-3 overflow-x-auto pb-2 pt-1 custom-scrollbar hidden"></div>
 
-            <div class="liquid-glass p-3 rounded-2xl border border-gray-800 shadow-lg space-y-2">
-                <textarea id="post-input" maxlength="600" placeholder="شارك رأيك، اطرح سؤال نقاش، أو أنشئ استفتاء تفاعلي... (72 ساعة)" class="w-full bg-[#12121a] nxl-scalable-text text-white rounded-xl p-3 focus:outline-none resize-none h-16 border border-gray-800 focus:border-[#ff2a85]/50"></textarea>
+            <div class="liquid-glass p-3 rounded-2xl shadow-lg space-y-2">
+                <textarea id="post-input" maxlength="600" placeholder="شارك رأيك، اطرح سؤال نقاش، أو أنشئ استفتاء تفاعلي... (72 ساعة)" class="w-full bg-black/35 nxl-scalable-text text-white rounded-xl p-3 focus:outline-none resize-none h-16 border border-white/10 focus:border-[#ff2a85]/50"></textarea>
 
-                <div id="poll-creator-box" class="hidden bg-[#12121a] p-2.5 rounded-xl border border-pink-500/35 space-y-1.5">
+                <div id="poll-creator-box" class="hidden bg-black/35 p-2.5 rounded-xl border border-pink-500/35 space-y-1.5">
                     <div class="flex items-center justify-between text-[10px] text-pink-300 font-bold">
                         <span>📊 خيارات الاستفتاء (خياران على الأقل)</span>
                         <button type="button" onclick="window.togglePollCreator(false)" class="text-red-400 font-bold">إلغاء ✕</button>
                     </div>
-                    <input type="text" id="poll-opt-1" placeholder="الخيار الأول..." class="w-full bg-[#060609] text-[11px] rounded-lg px-2.5 py-1.5 text-white border border-gray-800 focus:outline-none">
-                    <input type="text" id="poll-opt-2" placeholder="الخيار الثاني..." class="w-full bg-[#060609] text-[11px] rounded-lg px-2.5 py-1.5 text-white border border-gray-800 focus:outline-none">
-                    <input type="text" id="poll-opt-3" placeholder="الخيار الثالث (اختياري)..." class="w-full bg-[#060609] text-[11px] rounded-lg px-2.5 py-1.5 text-white border border-gray-800 focus:outline-none">
+                    <input type="text" id="poll-opt-1" placeholder="الخيار الأول..." class="w-full bg-[#060609]/80 text-[11px] rounded-lg px-2.5 py-1.5 text-white border border-white/10 focus:outline-none">
+                    <input type="text" id="poll-opt-2" placeholder="الخيار الثاني..." class="w-full bg-[#060609]/80 text-[11px] rounded-lg px-2.5 py-1.5 text-white border border-white/10 focus:outline-none">
+                    <input type="text" id="poll-opt-3" placeholder="الخيار الثالث (اختياري)..." class="w-full bg-[#060609]/80 text-[11px] rounded-lg px-2.5 py-1.5 text-white border border-white/10 focus:outline-none">
                 </div>
 
                 <div class="flex justify-between items-center gap-1.5 flex-wrap">
                     <div class="flex items-center gap-1.5">
-                        <label class="cursor-pointer text-[10px] text-gray-300 bg-[#12121a] px-2.5 py-1.5 rounded-lg flex gap-1 hover:bg-gray-800 border border-gray-700 interactive-press">
+                        <label class="cursor-pointer text-[10px] text-gray-300 bg-white/5 px-2.5 py-1.5 rounded-lg flex gap-1 hover:bg-white/10 border border-white/15 interactive-press">
                             🖼️ صورة
                             <input type="file" id="post-file" accept="image/*" class="hidden">
                         </label>
-                        <button type="button" onclick="window.togglePollCreator()" class="text-[10px] text-pink-300 bg-pink-500/10 px-2.5 py-1.5 rounded-lg border border-pink-500/30 font-bold interactive-press">📊 استفتاء</button>
-                        <select id="post-mood-tag" class="bg-[#12121a] text-[10px] text-gray-300 px-2 py-1.5 rounded-lg border border-gray-700 focus:outline-none">
+                        <button type="button" onclick="window.togglePollCreator()" class="text-[10px] text-pink-300 bg-pink-500/15 px-2.5 py-1.5 rounded-lg border border-pink-500/30 font-bold interactive-press">📊 استفتاء</button>
+                        <select id="post-mood-tag" class="bg-white/5 text-[10px] text-gray-300 px-2 py-1.5 rounded-lg border border-white/15 focus:outline-none">
                             <option value="">بدون تصنيف</option>
                             <option value="🔥 نقاش حامي">🔥 نقاش حامي</option>
                             <option value="🎭 صراحة ومجتمع">🎭 صراحة ومجتمع</option>
@@ -538,51 +593,57 @@
                         </select>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span id="post-char-counter" class="text-[9px] text-gray-500 font-bold">0/600</span>
+                        <span id="post-char-counter" class="text-[9px] text-gray-400 font-bold">0/600</span>
                         <button id="submit-post-btn" class="gradient-bg text-[11px] font-bold text-white px-4 py-1.5 rounded-xl interactive-press shadow-md">نشر</button>
                     </div>
                 </div>
                 <div id="post-preview-container" class="mt-2 hidden relative w-max">
-                    <img id="post-img-preview" class="h-16 w-16 object-cover rounded-lg border border-gray-700">
+                    <img id="post-img-preview" class="h-16 w-16 object-cover rounded-lg border border-white/20">
                     <button id="cancel-post-img" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">×</button>
                 </div>
             </div>
 
             <div class="flex gap-2 text-[11px] justify-center">
-                <button id="filter-smart-btn" class="px-4 py-1.5 rounded-xl bg-[#ff2a85] text-white font-bold transition interactive-press shadow-md">✨ الأكثر تفاعلاً</button>
-                <button id="filter-recent-btn" class="px-4 py-1.5 rounded-xl bg-[#12121a] text-gray-400 font-bold transition interactive-press">🕒 الأحدث</button>
+                <button id="filter-smart-btn" class="px-4 py-1.5 rounded-full gradient-bg text-white font-bold transition interactive-press shadow-md">✨ الأكثر تفاعلاً</button>
+                <button id="filter-recent-btn" class="px-4 py-1.5 rounded-full liquid-glass text-gray-300 font-bold transition interactive-press">🕒 الأحدث</button>
             </div>
 
             <div id="home-posts-feed" class="space-y-3"></div>
         </section>
 
-        <!-- 2. تبويب الشات العام -->
-        <section id="tab-global" class="tab-content hidden h-full flex flex-col max-w-md mx-auto pb-[calc(5.5rem+var(--safe-bottom))]">
-            <div class="mx-3 mt-2.5 liquid-glass rounded-2xl px-3.5 py-2 border border-gray-800/90 flex items-center justify-between shrink-0">
+        <!-- 2. تبويب الشات العام (بدون فراغ تحت خانة الكتابة) -->
+        <section id="tab-global" class="tab-content hidden h-full flex flex-col max-w-md mx-auto pb-[calc(5.25rem+var(--safe-bottom))] relative">
+            <div class="mx-3 mt-2 liquid-glass rounded-2xl px-3.5 py-2 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-green-400"></span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span class="text-xs font-bold text-white">المجتمع العام المباشر</span>
                 </div>
-                <span class="text-[10px] text-[#ff7300] font-bold bg-[#ff7300]/10 px-2.5 py-0.5 rounded-full border border-[#ff7300]/25">تختفي بعد 24 ساعة</span>
+                <span class="text-[10px] text-[#ff7300] font-bold bg-[#ff7300]/15 px-2.5 py-0.5 rounded-full border border-[#ff7300]/30">تختفي بعد 24 ساعة</span>
             </div>
 
-            <div id="global-messages-box" class="flex-1 overflow-y-auto px-3 py-2.5 space-y-2.5 custom-scrollbar"></div>
+            <!-- شريط المتصلين الآن (ميزة جديدة) -->
+            <div id="global-online-strip" class="hidden mx-3 mt-1.5 liquid-glass rounded-2xl px-2.5 py-1.5 flex items-center gap-2 overflow-x-auto custom-scrollbar shrink-0"></div>
 
-            <div class="p-2.5 mx-2 mb-1 liquid-glass rounded-2xl border border-gray-800 flex flex-col shrink-0 shadow-xl">
-                <div id="global-reply-preview" class="hidden bg-[#12121a] px-3 py-1.5 rounded-xl mb-1.5 border border-purple-500/40 text-[10px] flex justify-between items-center">
+            <div id="global-messages-box" class="flex-1 overflow-y-auto px-3 py-2 space-y-2.5 custom-scrollbar"></div>
+
+            <!-- زر العودة السريعة لأسفل الشات العام (ميزة جديدة) -->
+            <button type="button" id="global-scroll-bottom-btn" onclick="window.scrollChatToBottom('global-messages-box')" class="hidden absolute left-4 bottom-[calc(9.75rem+var(--safe-bottom))] z-30 liquid-glass border-pink-400/50 text-white text-[10px] font-black px-3 py-1.5 rounded-full shadow-xl interactive-press">⬇️ أحدث الرسائل</button>
+
+            <div class="p-2 mx-3 mb-0.5 liquid-glass rounded-full flex flex-col shrink-0 shadow-xl">
+                <div id="global-reply-preview" class="hidden bg-black/40 px-3 py-1.5 rounded-xl mb-1.5 border border-purple-500/40 text-[10px] flex justify-between items-center">
                     <span id="global-reply-text" class="text-gray-300 truncate"></span>
                     <button onclick="cancelGlobalReply()" class="text-red-400 font-bold px-1">✕</button>
                 </div>
                 <div class="flex gap-2 items-center">
-                    <input type="text" id="global-msg-input" placeholder="اكتب رسالة للجميع..." class="flex-1 bg-[#12121a] nxl-scalable-text rounded-xl px-3.5 py-2.5 text-white focus:outline-none border border-gray-800 focus:border-[#ff2a85]/60">
-                    <button id="send-global-btn" class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center text-white font-bold interactive-press shadow-md shrink-0">🚀</button>
+                    <input type="text" id="global-msg-input" placeholder="اكتب رسالة للجميع..." class="flex-1 bg-transparent nxl-scalable-text rounded-full px-3.5 py-2 text-white focus:outline-none">
+                    <button id="send-global-btn" class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center text-white font-bold interactive-press shadow-md shrink-0">🚀</button>
                 </div>
             </div>
         </section>
 
         <!-- 3. تبويب الألعاب والأنشطة المنظمة -->
-        <section id="tab-games" class="tab-content hidden p-3 max-w-md mx-auto space-y-3">
-            <div class="liquid-glass p-3.5 rounded-2xl border border-pink-500/35 flex items-center justify-between">
+        <section id="tab-games" class="tab-content hidden p-3 pb-28 max-w-md mx-auto space-y-3">
+            <div class="liquid-glass p-3.5 rounded-2xl border-pink-500/35 flex items-center justify-between">
                 <div>
                     <h2 class="text-sm font-black text-white">🎮 صالة ألعاب وعقود NXL</h2>
                     <p class="text-[10px] text-gray-400">اختر النشاط لفتحه وإغلاقه بسهولة دون فوضى</p>
@@ -591,7 +652,7 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
-                <a href="https://factshot63-web.github.io/NXL/game" target="_blank" rel="noopener noreferrer" class="liquid-glass p-3.5 rounded-2xl border border-rose-500/60 bg-gradient-to-br from-pink-950/40 to-orange-950/30 text-right interactive-press hover:border-rose-400 space-y-1 block">
+                <a href="https://factshot63-web.github.io/NXL/game" target="_blank" rel="noopener noreferrer" class="liquid-glass p-3.5 rounded-2xl border-rose-500/60 bg-gradient-to-br from-pink-950/40 to-orange-950/30 text-right interactive-press hover:border-rose-400 space-y-1 block">
                     <div class="flex items-center justify-between">
                         <span class="text-2xl">🕹️</span>
                         <span class="text-[8px] gradient-bg text-white px-2 py-0.5 rounded-full font-black">مباشر</span>
@@ -600,7 +661,7 @@
                     <p class="text-[9px] text-pink-200">افتح صالة ألعاب NXL الأونلاين</p>
                 </a>
 
-                <button type="button" onclick="window.openGameZone('wedding')" class="liquid-glass p-3.5 rounded-2xl border border-amber-500/45 text-right interactive-press hover:border-amber-400 space-y-1">
+                <button type="button" onclick="window.openGameZone('wedding')" class="liquid-glass p-3.5 rounded-2xl border-amber-500/45 text-right interactive-press hover:border-amber-400 space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="text-2xl">💍</span>
                         <span class="text-[8px] bg-amber-500/20 text-amber-200 px-2 py-0.5 rounded-full font-black">رسمي</span>
@@ -609,7 +670,7 @@
                     <p class="text-[9px] text-gray-400">إمضاء وبصمة الطرفين + توثيق</p>
                 </button>
 
-                <button type="button" onclick="window.openGameZone('lovecard')" class="liquid-glass p-3.5 rounded-2xl border border-pink-500/45 text-right interactive-press hover:border-pink-400 space-y-1">
+                <button type="button" onclick="window.openGameZone('lovecard')" class="liquid-glass p-3.5 rounded-2xl border-pink-500/45 text-right interactive-press hover:border-pink-400 space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="text-2xl">💘</span>
                         <span class="text-[8px] bg-pink-500/20 text-pink-200 px-2 py-0.5 rounded-full font-black">تفاعلي</span>
@@ -618,7 +679,7 @@
                     <p class="text-[9px] text-gray-400">طلب ارتباط وثيم قلوب ومشاركة</p>
                 </button>
 
-                <button type="button" onclick="window.openReflexGameModal()" class="liquid-glass p-3.5 rounded-2xl border border-cyan-500/45 text-right interactive-press hover:border-cyan-400 space-y-1">
+                <button type="button" onclick="window.openReflexGameModal()" class="liquid-glass p-3.5 rounded-2xl border-cyan-500/45 text-right interactive-press hover:border-cyan-400 space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="text-2xl">⚡</span>
                         <span class="text-[8px] bg-cyan-500/20 text-cyan-200 px-2 py-0.5 rounded-full font-black">10 ثواني</span>
@@ -627,7 +688,7 @@
                     <p class="text-[9px] text-gray-400">حطم رقمك واجمع عملات</p>
                 </button>
 
-                <button type="button" onclick="window.openGameZone('quiz')" class="liquid-glass p-3.5 rounded-2xl border border-purple-500/45 text-right interactive-press hover:border-purple-400 space-y-1">
+                <button type="button" onclick="window.openGameZone('quiz')" class="liquid-glass p-3.5 rounded-2xl border-purple-500/45 text-right interactive-press hover:border-purple-400 space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="text-2xl">💞</span>
                         <span class="text-[8px] bg-purple-500/20 text-purple-200 px-2 py-0.5 rounded-full font-black">تحليل</span>
@@ -636,7 +697,7 @@
                     <p class="text-[9px] text-gray-400">اختبار التوافق وصندوق الأسرار</p>
                 </button>
 
-                <button type="button" onclick="window.openGameZone('leaderboard')" class="liquid-glass p-3.5 rounded-2xl border border-emerald-500/45 text-right interactive-press hover:border-emerald-400 space-y-1">
+                <button type="button" onclick="window.openGameZone('leaderboard')" class="liquid-glass p-3.5 rounded-2xl border-emerald-500/45 text-right interactive-press hover:border-emerald-400 space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="text-2xl">🏆</span>
                         <span class="text-[8px] bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded-full font-black">TOP 10</span>
@@ -647,16 +708,16 @@
             </div>
 
             <!-- 1. قسم عقد الجواز الإلكتروني -->
-            <div id="game-zone-wedding" class="game-zone-panel hidden liquid-glass p-4 rounded-3xl border border-amber-500/50 shadow-xl space-y-3">
-                <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+            <div id="game-zone-wedding" class="game-zone-panel hidden liquid-glass p-4 rounded-3xl border-amber-500/50 shadow-xl space-y-3">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <div>
                         <h2 class="text-sm font-black text-white flex items-center gap-1.5"><span>💍</span> عقد الجواز الإلكتروني <span class="gradient-text">NXL</span></h2>
                         <p class="text-[9px] text-gray-400">يوزرك واسمك تلقائياً • اقتراحات ذكية • إمضاء وبصمتين</p>
                     </div>
-                    <button type="button" onclick="window.closeAllGameZones()" class="w-7 h-7 rounded-xl bg-[#12121a] border border-gray-700 text-gray-300 text-sm font-bold">✕</button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="w-7 h-7 rounded-xl bg-white/10 border border-white/15 text-gray-300 text-sm font-bold">✕</button>
                 </div>
 
-                <div class="bg-[#12121a] p-3 rounded-2xl border border-amber-500/35 space-y-2.5">
+                <div class="bg-black/35 p-3 rounded-2xl border border-amber-500/35 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-amber-300">📜 بيانات طرفي العقد (ذكر وأنثى فقط)</span>
                         <button type="button" onclick="window.fillClauseFromAdminQuotes()" class="text-[10px] bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2 py-0.5 rounded-full font-bold interactive-press">✨ بند من الأدمن</button>
@@ -665,21 +726,21 @@
                     <div class="space-y-1">
                         <span class="text-[9px] text-sky-300 font-bold block">الطرف الأول (بيانات حسابك):</span>
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="text" id="wedding-first-name" placeholder="اسم الطرف الأول" class="bg-[#060609] border border-gray-700 text-xs rounded-xl px-3 py-2 text-white focus:outline-none focus:border-pink-500">
-                            <input type="text" id="wedding-first-user" readonly class="bg-[#060609]/60 border border-gray-800 text-xs rounded-xl px-3 py-2 text-gray-400 text-left cursor-not-allowed">
+                            <input type="text" id="wedding-first-name" placeholder="اسم الطرف الأول" class="bg-black/40 border border-white/15 text-xs rounded-xl px-3 py-2 text-white focus:outline-none focus:border-pink-500">
+                            <input type="text" id="wedding-first-user" readonly class="bg-black/25 border border-white/10 text-xs rounded-xl px-3 py-2 text-gray-400 text-left cursor-not-allowed">
                         </div>
                     </div>
 
                     <div class="space-y-1 relative">
                         <span class="text-[9px] text-pink-300 font-bold block">الطرف الثاني (اكتب اليوزر أو الاسم لاختياره من الاقتراحات):</span>
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="text" id="wedding-second-name" autocomplete="off" placeholder="اسم الطرف الثاني" class="bg-[#060609] border border-gray-700 text-xs rounded-xl px-3 py-2 text-white focus:outline-none focus:border-pink-500">
-                            <input type="text" id="wedding-second-user" autocomplete="off" placeholder="يوزر الطرف الثاني (@...)" class="bg-[#060609] border border-gray-700 text-xs rounded-xl px-3 py-2 text-white text-left focus:outline-none focus:border-pink-500">
+                            <input type="text" id="wedding-second-name" autocomplete="off" placeholder="اسم الطرف الثاني" class="bg-black/40 border border-white/15 text-xs rounded-xl px-3 py-2 text-white focus:outline-none focus:border-pink-500">
+                            <input type="text" id="wedding-second-user" autocomplete="off" placeholder="يوزر الطرف الثاني (@...)" class="bg-black/40 border border-white/15 text-xs rounded-xl px-3 py-2 text-white text-left focus:outline-none focus:border-pink-500">
                         </div>
-                        <div id="wedding-second-suggestions" class="hidden bg-[#0b0b12] border border-pink-500/40 rounded-xl max-h-36 overflow-y-auto custom-scrollbar divide-y divide-gray-800"></div>
+                        <div id="wedding-second-suggestions" class="hidden bg-[#0b0b12]/95 border border-pink-500/40 rounded-xl max-h-36 overflow-y-auto custom-scrollbar divide-y divide-gray-800"></div>
                     </div>
 
-                    <input type="text" id="wedding-clause-input" placeholder="بند العقد أو ميثاق الارتباط..." class="w-full bg-[#060609] border border-gray-700 text-xs rounded-xl px-3 py-2 text-white focus:outline-none focus:border-pink-500">
+                    <input type="text" id="wedding-clause-input" placeholder="بند العقد أو ميثاق الارتباط..." class="w-full bg-black/40 border border-white/15 text-xs rounded-xl px-3 py-2 text-white focus:outline-none focus:border-pink-500">
                     <button type="button" id="create-wedding-contract-btn" class="w-full py-2.5 bg-gradient-to-r from-amber-500 via-pink-600 to-[#ff2a85] rounded-xl text-xs font-black text-white interactive-press shadow-lg">💍 إرسال العقد للموافقة والتوثيق</button>
                 </div>
 
@@ -687,10 +748,10 @@
             </div>
 
             <!-- 2. قسم كارت الحب المشترك وثيم القلوب -->
-            <div id="game-zone-lovecard" class="game-zone-panel hidden liquid-glass p-4 rounded-3xl border border-pink-500/50 shadow-xl space-y-3">
-                <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+            <div id="game-zone-lovecard" class="game-zone-panel hidden liquid-glass p-4 rounded-3xl border-pink-500/50 shadow-xl space-y-3">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-pink-300">💘 كارت الحب وثيم القلوب</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="w-7 h-7 rounded-xl bg-[#12121a] border border-gray-700 text-gray-300 text-sm font-bold">✕</button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="w-7 h-7 rounded-xl bg-white/10 border border-white/15 text-gray-300 text-sm font-bold">✕</button>
                 </div>
 
                 <div class="bond-hearts-banner p-2.5 rounded-2xl flex items-center justify-between gap-2 text-[10px]">
@@ -698,7 +759,7 @@
                     <button type="button" onclick="window.toggleManualHeartsTheme()" id="toggle-hearts-theme-btn" class="px-2.5 py-1 rounded-xl gradient-bg text-white font-black interactive-press">تفعيل الثيم</button>
                 </div>
 
-                <div class="bg-[#12121a] p-2.5 rounded-2xl border border-gray-800 flex items-center justify-between">
+                <div class="bg-black/35 p-2.5 rounded-2xl border border-white/10 flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <img id="love-req-my-avatar" src="" class="w-9 h-9 rounded-full border border-pink-500/60 object-cover bg-gray-800">
                         <div>
@@ -711,11 +772,11 @@
 
                 <div class="space-y-1.5">
                     <label class="text-[10px] text-pink-200 font-bold block">ابحث أو اختار المستخدم الطرف الثاني لكارت الحب:</label>
-                    <input type="text" id="love-partner-search-input" placeholder="اكتب @username أو اسم المستخدم..." class="w-full bg-[#12121a] border border-gray-700 text-xs rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-pink-500">
+                    <input type="text" id="love-partner-search-input" placeholder="اكتب @username أو اسم المستخدم..." class="w-full bg-black/35 border border-white/15 text-xs rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-pink-500">
                     <div id="love-partner-results" class="space-y-1 max-h-32 overflow-y-auto custom-scrollbar"></div>
                 </div>
 
-                <div id="selected-love-partner-box" class="hidden bg-pink-950/30 border border-pink-500/40 rounded-2xl p-2.5 flex items-center justify-between">
+                <div id="selected-love-partner-box" class="hidden bg-pink-950/35 border border-pink-500/40 rounded-2xl p-2.5 flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <img id="selected-partner-avatar" src="" class="w-9 h-9 rounded-full border border-pink-400 object-cover bg-gray-800">
                         <div>
@@ -726,7 +787,7 @@
                     <button type="button" onclick="window.clearSelectedLovePartner()" class="text-[10px] text-red-400 font-bold">تغيير ✕</button>
                 </div>
 
-                <textarea id="love-card-custom-note" placeholder="رسالة إضافية لطلب كارت الحب (اختياري)..." class="w-full bg-[#12121a] border border-gray-700 text-xs rounded-xl px-3 py-2 text-white h-12 resize-none focus:outline-none focus:border-pink-500"></textarea>
+                <textarea id="love-card-custom-note" placeholder="رسالة إضافية لطلب كارت الحب (اختياري)..." class="w-full bg-black/35 border border-white/15 text-xs rounded-xl px-3 py-2 text-white h-12 resize-none focus:outline-none focus:border-pink-500"></textarea>
 
                 <button type="button" id="send-love-card-request-btn" class="w-full py-2.5 bg-gradient-to-r from-[#ff2a85] via-pink-600 to-[#ff7300] rounded-xl text-xs font-black text-white interactive-press shadow-lg shadow-pink-500/30">💌 إرسال طلب كارت الحب للمستخدم</button>
 
@@ -770,35 +831,35 @@
             </div>
 
             <!-- 3. قسم ألعاب الأسئلة والتوافق -->
-            <div id="game-zone-quiz" class="game-zone-panel hidden liquid-glass p-4 rounded-3xl border border-purple-500/50 shadow-xl space-y-3">
-                <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+            <div id="game-zone-quiz" class="game-zone-panel hidden liquid-glass p-4 rounded-3xl border-purple-500/50 shadow-xl space-y-3">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-purple-300">💞 اختبار التوافق وصندوق الأسرار</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="w-7 h-7 rounded-xl bg-[#12121a] border border-gray-700 text-gray-300 text-sm font-bold">✕</button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="w-7 h-7 rounded-xl bg-white/10 border border-white/15 text-gray-300 text-sm font-bold">✕</button>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
-                    <div onclick="startLoveQuizCard('compatibility')" class="bg-[#12121a] p-3 rounded-2xl border border-pink-500/40 text-center cursor-pointer interactive-press">
+                    <div onclick="startLoveQuizCard('compatibility')" class="bg-black/35 p-3 rounded-2xl border border-pink-500/40 text-center cursor-pointer interactive-press">
                         <div class="text-2xl mb-1">💖</div>
                         <h3 class="text-xs font-bold text-white mb-0.5">اختبار التوافق</h3>
                         <p class="text-[9px] text-gray-400">تحليل منطقي للإجابات</p>
                     </div>
-                    <div onclick="startLoveQuizCard('secrets')" class="bg-[#12121a] p-3 rounded-2xl border border-orange-500/40 text-center cursor-pointer interactive-press">
+                    <div onclick="startLoveQuizCard('secrets')" class="bg-black/35 p-3 rounded-2xl border border-orange-500/40 text-center cursor-pointer interactive-press">
                         <div class="text-2xl mb-1">💌</div>
                         <h3 class="text-xs font-bold text-white mb-0.5">صندوق الأسرار</h3>
                         <p class="text-[9px] text-gray-400">أسئلة صراحة وجريئة</p>
                     </div>
                 </div>
 
-                <div id="custom-love-game-box" class="bg-[#0b0b12] p-3.5 rounded-2xl border border-pink-500/40 text-center space-y-2.5">
+                <div id="custom-love-game-box" class="bg-black/30 p-3.5 rounded-2xl border border-pink-500/40 text-center space-y-2.5">
                     <h3 class="text-xs font-bold" id="love-game-title">💖 اختبار التوافق الموزون</h3>
                     <div id="game-questions-stage" class="space-y-2.5 text-right">
-                        <div class="bg-[#12121a] p-2.5 rounded-xl border border-gray-800">
+                        <div class="bg-black/35 p-2.5 rounded-xl border border-white/10">
                             <p class="text-xs font-bold text-pink-300 mb-1.5" id="q-title">السؤال: ما هي أكثر قيمة تجمعكما؟</p>
-                            <input type="text" id="q-answer-input" placeholder="اكتب إجابتك هنا..." class="w-full bg-[#060609] border border-gray-700 text-xs rounded-xl p-2 text-white">
+                            <input type="text" id="q-answer-input" placeholder="اكتب إجابتك هنا..." class="w-full bg-black/50 border border-white/15 text-xs rounded-xl p-2 text-white">
                         </div>
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="text" id="love-name1" placeholder="الطرف الأول..." class="w-full bg-[#12121a] border border-gray-700 text-xs rounded-xl p-2 text-white">
-                            <input type="text" id="love-name2" placeholder="الطرف الثاني..." class="w-full bg-[#12121a] border border-gray-700 text-xs rounded-xl p-2 text-white">
+                            <input type="text" id="love-name1" placeholder="الطرف الأول..." class="w-full bg-black/35 border border-white/15 text-xs rounded-xl p-2 text-white">
+                            <input type="text" id="love-name2" placeholder="الطرف الثاني..." class="w-full bg-black/35 border border-white/15 text-xs rounded-xl p-2 text-white">
                         </div>
                         <button onclick="proceedToCanvaCard()" class="w-full py-2.5 bg-gradient-to-r from-pink-600 to-[#ff2a85] rounded-xl text-xs font-bold text-white interactive-press">تحليل وتوليد الكارت ✨</button>
                     </div>
@@ -817,10 +878,10 @@
             </div>
 
             <!-- 4. قسم لوحة الشرف -->
-            <div id="game-zone-leaderboard" class="game-zone-panel hidden liquid-glass p-4 rounded-2xl border border-emerald-500/45 shadow-lg space-y-2">
-                <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+            <div id="game-zone-leaderboard" class="game-zone-panel hidden liquid-glass p-4 rounded-2xl border-emerald-500/45 shadow-lg space-y-2">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-bold flex items-center gap-1.5"><span class="text-lg">🏆</span> لوحة أساطير NXL (Top 10)</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="w-7 h-7 rounded-xl bg-[#12121a] border border-gray-700 text-gray-300 text-sm font-bold">✕</button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="w-7 h-7 rounded-xl bg-white/10 border border-white/15 text-gray-300 text-sm font-bold">✕</button>
                 </div>
                 <div id="leaderboard-list" class="space-y-1.5 text-xs">
                     <div class="text-center text-gray-500 py-3">جاري تحميل الأبطال...</div>
@@ -829,27 +890,30 @@
         </section>
 
         <!-- 4. تبويب الشاتات الخاصة -->
-        <section id="tab-chats" class="tab-content hidden p-3 max-w-md mx-auto space-y-2.5">
-            <div class="liquid-glass p-2.5 rounded-xl border border-[#ff2a85]/40 flex gap-2 items-center">
-                <div id="my-note-avatar" class="w-8 h-8 rounded-full bg-gray-800 border border-gray-700 shrink-0 overflow-hidden"></div>
-                <input type="text" id="my-note-input" placeholder="نوت سريعة (تختفي بعد 7 ساعات)..." class="flex-1 bg-[#12121a] text-xs rounded-lg px-3 py-2 text-white focus:outline-none border border-gray-800">
-                <button id="save-note-btn" class="gradient-bg text-white px-3 py-2 rounded-lg text-xs font-bold interactive-press">نشر</button>
+        <section id="tab-chats" class="tab-content hidden p-3 pb-28 max-w-md mx-auto space-y-2.5">
+            <!-- شريط المتصلين الآن السريع -->
+            <div id="chats-online-strip" class="hidden liquid-glass rounded-2xl px-2.5 py-2 flex items-center gap-2.5 overflow-x-auto custom-scrollbar"></div>
+
+            <div class="liquid-glass p-2.5 rounded-2xl border-[#ff2a85]/40 flex gap-2 items-center">
+                <div id="my-note-avatar" class="w-8 h-8 rounded-full bg-gray-800 border border-white/20 shrink-0 overflow-hidden"></div>
+                <input type="text" id="my-note-input" placeholder="نوت سريعة (تختفي بعد 7 ساعات)..." class="flex-1 bg-black/35 text-xs rounded-xl px-3 py-2 text-white focus:outline-none border border-white/10">
+                <button id="save-note-btn" class="gradient-bg text-white px-3 py-2 rounded-xl text-xs font-bold interactive-press">نشر</button>
             </div>
 
-            <div class="relative liquid-glass p-2.5 rounded-xl border border-gray-800 z-20">
+            <div class="relative liquid-glass p-2.5 rounded-2xl z-20">
                 <div class="flex gap-2">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">🔍</span>
-                    <input type="text" id="search-username-input" autocomplete="off" placeholder="ابحث عن صديق بالاسم أو اليوزر..." class="w-full bg-[#12121a] text-xs rounded-lg px-3 py-2.5 text-white focus:outline-none pl-8 border border-gray-700">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+                    <input type="text" id="search-username-input" autocomplete="off" placeholder="ابحث عن صديق بالاسم أو اليوزر..." class="w-full bg-black/35 text-xs rounded-xl px-3 py-2.5 text-white focus:outline-none pl-8 border border-white/10">
                 </div>
-                <div id="search-dropdown" class="absolute left-0 right-0 top-full mt-1 liquid-glass border border-gray-800 rounded-xl shadow-2xl overflow-hidden hidden max-h-44 overflow-y-auto"></div>
+                <div id="search-dropdown" class="absolute left-0 right-0 top-full mt-1 liquid-glass rounded-2xl shadow-2xl overflow-hidden hidden max-h-44 overflow-y-auto"></div>
             </div>
 
-            <div class="liquid-glass p-2 rounded-xl border border-gray-800/90 space-y-2">
-                <input type="text" id="chat-list-filter-input" placeholder="فلترة محادثاتك المحفوظة بالاسم أو آخر رسالة..." class="w-full bg-[#12121a] text-[11px] rounded-lg px-3 py-1.5 text-white border border-gray-800 focus:outline-none focus:border-pink-500/50">
+            <div class="liquid-glass p-2 rounded-2xl space-y-2">
+                <input type="text" id="chat-list-filter-input" placeholder="فلترة محادثاتك المحفوظة بالاسم أو آخر رسالة..." class="w-full bg-black/35 text-[11px] rounded-xl px-3 py-1.5 text-white border border-white/10 focus:outline-none focus:border-pink-500/50">
                 <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
-                    <button type="button" id="cfilter-all" onclick="window.setChatListMode('all')" class="py-1.5 rounded-lg gradient-bg text-white interactive-press">💬 الكل</button>
-                    <button type="button" id="cfilter-pinned" onclick="window.setChatListMode('pinned')" class="py-1.5 rounded-lg bg-[#12121a] text-gray-400 border border-gray-800 interactive-press">📌 المثبتة</button>
-                    <button type="button" id="cfilter-archived" onclick="window.setChatListMode('archived')" class="py-1.5 rounded-lg bg-[#12121a] text-gray-400 border border-gray-800 interactive-press">🗄️ الأرشيف</button>
+                    <button type="button" id="cfilter-all" onclick="window.setChatListMode('all')" class="py-1.5 rounded-xl gradient-bg text-white interactive-press">💬 الكل</button>
+                    <button type="button" id="cfilter-pinned" onclick="window.setChatListMode('pinned')" class="py-1.5 rounded-xl bg-white/5 text-gray-300 border border-white/10 interactive-press">📌 المثبتة</button>
+                    <button type="button" id="cfilter-archived" onclick="window.setChatListMode('archived')" class="py-1.5 rounded-xl bg-white/5 text-gray-300 border border-white/10 interactive-press">🗄️ الأرشيف</button>
                 </div>
             </div>
 
@@ -858,7 +922,7 @@
                 <span id="chats-pulse-summary" class="text-[10px] text-pink-300 font-bold"></span>
             </div>
 
-            <div onclick="document.getElementById('nxl-ai-panel').classList.remove('hidden')" class="liquid-glass p-2.5 rounded-xl border border-[#ff2a85]/50 flex items-center justify-between cursor-pointer hover:border-pink-500/70 transition interactive-press">
+            <div onclick="document.getElementById('nxl-ai-panel').classList.remove('hidden')" class="liquid-glass p-2.5 rounded-2xl border-[#ff2a85]/50 flex items-center justify-between cursor-pointer hover:border-pink-500/70 transition interactive-press">
                 <div class="flex items-center gap-2.5">
                     <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white font-black text-xs shrink-0 shadow-md">NXL</div>
                     <div>
@@ -877,8 +941,8 @@
         </section>
 
         <!-- 5. تبويب الملف الشخصي -->
-        <section id="tab-profile" class="tab-content hidden p-3 max-w-md mx-auto space-y-3">
-            <div class="liquid-glass p-5 rounded-3xl border border-gray-800 relative shadow-xl text-center">
+        <section id="tab-profile" class="tab-content hidden p-3 pb-28 max-w-md mx-auto space-y-3">
+            <div class="liquid-glass p-5 rounded-3xl relative shadow-xl text-center">
                 <button type="button" onclick="window.openSettingsDrawer()" class="absolute top-3 left-3 text-[10px] bg-white/10 text-white border border-white/15 px-2.5 py-1 rounded-lg font-bold interactive-press">☰ الإعدادات</button>
                 <span id="profile-status-pill" class="absolute top-3 right-3 text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-lg font-bold">🟢 متاح الآن</span>
 
@@ -894,14 +958,14 @@
                 <p id="profile-username-display" class="text-xs text-[#ff7300] font-bold mb-1">@username</p>
                 <p id="profile-bio-display" class="text-[11px] text-gray-300 italic mb-3 px-3"></p>
 
-                <div class="mb-3 bg-gradient-to-r from-teal-950/35 via-[#12121a] to-pink-950/35 border border-teal-400/35 rounded-2xl p-2.5 text-right space-y-2">
+                <div class="mb-3 bg-gradient-to-r from-teal-950/35 via-black/30 to-pink-950/35 border border-teal-400/35 rounded-2xl p-2.5 text-right space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-black text-teal-300">💠 توثيق NXL الماسي وميزة الصورة الخاصة</span>
                         <span id="profile-verify-status-label" class="text-[9px] px-2 py-0.5 rounded-full font-black bg-gray-800 text-gray-400">غير موثق</span>
                     </div>
 
                     <div id="profile-verification-request-box" class="space-y-1.5">
-                        <input type="text" id="profile-verify-reason-input" placeholder="اكتب سبب طلب التوثيق (مثال: محتوى أصلي / تفاعل مجتمعي)..." class="w-full bg-[#060609] border border-gray-700 text-[10px] rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-400">
+                        <input type="text" id="profile-verify-reason-input" placeholder="اكتب سبب طلب التوثيق (مثال: محتوى أصلي / تفاعل مجتمعي)..." class="w-full bg-black/40 border border-white/15 text-[10px] rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-400">
                         <button type="button" id="profile-request-verify-btn" onclick="window.submitVerificationRequest('profile')" class="w-full py-1.5 px-2.5 rounded-xl text-[10px] font-black bg-teal-500/20 text-teal-200 border border-teal-400/45 interactive-press">📩 تقديم طلب توثيق</button>
                     </div>
 
@@ -915,21 +979,21 @@
                 </div>
 
                 <div class="grid grid-cols-3 gap-1.5 mb-3 text-[10px]">
-                    <div class="bg-[#12121a] border border-gray-800 rounded-xl p-2">
+                    <div class="bg-black/30 border border-white/10 rounded-xl p-2">
                         <div id="profile-stat-posts" class="font-black text-pink-300 text-xs">0</div>
                         <div class="text-gray-400 text-[9px]">منشوراتي</div>
                     </div>
-                    <div class="bg-[#12121a] border border-gray-800 rounded-xl p-2">
+                    <div class="bg-black/30 border border-white/10 rounded-xl p-2">
                         <div id="profile-stat-confessions" class="font-black text-purple-300 text-xs">0</div>
                         <div class="text-gray-400 text-[9px]">رسائل صراحة</div>
                     </div>
-                    <div class="bg-[#12121a] border border-gray-800 rounded-xl p-2">
+                    <div class="bg-black/30 border border-white/10 rounded-xl p-2">
                         <div id="profile-stat-chats" class="font-black text-cyan-300 text-xs">0</div>
                         <div class="text-gray-400 text-[9px]">شاتات خاصة</div>
                     </div>
                 </div>
 
-                <div class="bg-[#12121a] border border-amber-500/35 p-3 rounded-2xl text-right space-y-2">
+                <div class="bg-black/30 border border-amber-500/35 p-3 rounded-2xl text-right space-y-2">
                     <div class="flex justify-between items-center text-xs">
                         <span class="font-bold text-pink-400" id="profile-rank-title">🌱 عضو جديد • Level 1</span>
                         <div class="flex items-center gap-2">
@@ -946,7 +1010,7 @@
                     </div>
                 </div>
 
-                <div class="mt-3 bg-[#12121a] border border-gray-800 p-3 rounded-2xl text-right space-y-2">
+                <div class="mt-3 bg-black/30 border border-white/10 p-3 rounded-2xl text-right space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-black text-amber-300">🏅 أوسمة الإنجاز</span>
                         <span id="badges-count-label" class="text-[10px] text-gray-400">0/4</span>
@@ -976,43 +1040,43 @@
     </main>
 
     <!-- مودال المحفظة المستقلة + سجل العمليات المنفصل -->
-    <div id="wallet-modal" class="fixed inset-0 bg-black/85 z-[75] flex items-center justify-center hidden px-4 backdrop-blur-md safe-screen-top" onclick="if(event.target===this) window.closeWalletModal()">
-        <div class="liquid-glass w-full max-w-sm rounded-3xl border border-amber-500/55 p-4 shadow-2xl relative space-y-3 max-h-[86vh] overflow-y-auto custom-scrollbar">
-            <div class="flex items-center justify-between border-b border-gray-800 pb-2.5">
+    <div id="wallet-modal" class="fixed inset-0 bg-black/80 z-[75] flex items-center justify-center hidden px-4 backdrop-blur-md safe-screen-top" onclick="if(event.target===this) window.closeWalletModal()">
+        <div class="liquid-glass nxl-card-enter w-full max-w-sm rounded-3xl border-amber-500/55 p-4 shadow-2xl relative space-y-3 max-h-[86vh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
                 <div>
                     <h2 class="text-sm font-black text-amber-300 flex items-center gap-1.5"><span>🪙</span> محفظة عملات NXL</h2>
                     <p id="wallet-rate-info" class="text-[10px] text-gray-400">سعر متوازن: 1000 عملة = 5 ج.م • عمولة التحويل: 10%</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <span id="wallet-balance-badge" class="text-[11px] bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-full font-black">0 عملة</span>
-                    <button type="button" onclick="window.closeWalletModal()" class="w-7 h-7 rounded-xl bg-[#12121a] border border-gray-700 text-gray-300 hover:text-white text-base font-bold flex items-center justify-center">&times;</button>
+                    <button type="button" onclick="window.closeWalletModal()" class="w-7 h-7 rounded-xl bg-white/10 border border-white/15 text-gray-300 hover:text-white text-base font-bold flex items-center justify-center">&times;</button>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 gap-2 bg-[#12121a] p-3 rounded-2xl border border-gray-800">
+            <div class="grid grid-cols-1 gap-2 bg-black/35 p-3 rounded-2xl border border-white/10">
                 <span class="text-[11px] font-bold text-white">💸 إرسال عملات لمستخدم آخر (قيمة قابلة للاستلام)</span>
-                <input type="text" id="transfer-target-username" placeholder="يوزرنيم المستلم (مثال: @ahmed)" class="w-full bg-[#060609] border border-gray-700 text-xs rounded-xl px-3 py-2 text-white text-left focus:outline-none focus:border-amber-400">
+                <input type="text" id="transfer-target-username" placeholder="يوزرنيم المستلم (مثال: @ahmed)" class="w-full bg-black/45 border border-white/15 text-xs rounded-xl px-3 py-2 text-white text-left focus:outline-none focus:border-amber-400">
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="number" id="transfer-amount-input" min="20" max="5000" placeholder="عدد العملات (20 - 5000)" class="w-full bg-[#060609] border border-gray-700 text-xs rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    <input type="number" id="transfer-amount-input" min="20" max="5000" placeholder="عدد العملات (20 - 5000)" class="w-full bg-black/45 border border-white/15 text-xs rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400">
                     <button type="button" id="send-coins-transfer-btn" class="py-2 gradient-bg rounded-xl text-xs font-black text-white interactive-press">إرسال الآن</button>
                 </div>
                 <p id="transfer-fee-preview" class="text-[10px] text-amber-300/90">أدخل المبلغ لحساب العمولة الصافية والوصول للمستلم.</p>
             </div>
 
-            <div class="bg-[#12121a] p-3 rounded-2xl border border-pink-500/30 space-y-2">
+            <div class="bg-black/35 p-3 rounded-2xl border border-pink-500/30 space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold text-pink-200">🏦 طلب سحب العملات عبر بادج إنستجرام</span>
                     <span class="text-[9px] text-gray-400">الحد الأدنى: 1000 عملة</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="number" id="withdraw-amount-input" min="1000" placeholder="الكمية (1000+)" class="w-full bg-[#060609] border border-gray-700 text-xs rounded-xl px-3 py-2 text-white focus:outline-none focus:border-pink-500">
-                    <input type="text" id="withdraw-ig-handle" placeholder="حسابك إنستجرام (@...)" class="w-full bg-[#060609] border border-gray-700 text-xs rounded-xl px-3 py-2 text-white text-left focus:outline-none focus:border-pink-500">
+                    <input type="number" id="withdraw-amount-input" min="1000" placeholder="الكمية (1000+)" class="w-full bg-black/45 border border-white/15 text-xs rounded-xl px-3 py-2 text-white focus:outline-none focus:border-pink-500">
+                    <input type="text" id="withdraw-ig-handle" placeholder="حسابك إنستجرام (@...)" class="w-full bg-black/45 border border-white/15 text-xs rounded-xl px-3 py-2 text-white text-left focus:outline-none focus:border-pink-500">
                 </div>
                 <button type="button" id="request-coins-withdraw-btn" class="w-full py-2 bg-pink-600/30 border border-pink-400/50 rounded-xl text-xs font-black text-pink-100 interactive-press">📲 إصدار طلب سحب وتجهيز رسالة البادج</button>
-                <div id="withdraw-receipt-box" class="hidden bg-[#060609] border border-emerald-500/40 rounded-xl p-2.5 text-[10px] text-emerald-200 space-y-1.5"></div>
+                <div id="withdraw-receipt-box" class="hidden bg-black/45 border border-emerald-500/40 rounded-xl p-2.5 text-[10px] text-emerald-200 space-y-1.5"></div>
             </div>
 
-            <div class="bg-[#12121a] p-3 rounded-2xl border border-gray-800 space-y-2">
+            <div class="bg-black/35 p-3 rounded-2xl border border-white/10 space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-black text-amber-200">📜 سجل عمليات المحفظة</span>
                     <button type="button" onclick="window.clearWalletLedgerHistory()" class="text-[9px] text-rose-300 bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 rounded-lg font-bold interactive-press">🧹 مسح السجل</button>
@@ -1022,19 +1086,19 @@
                 </div>
             </div>
 
-            <button type="button" onclick="window.closeWalletModal()" class="w-full py-2 bg-gray-800/80 border border-gray-700 rounded-xl text-xs font-bold text-gray-300 interactive-press">إغلاق المحفظة</button>
+            <button type="button" onclick="window.closeWalletModal()" class="w-full py-2 bg-white/10 border border-white/15 rounded-xl text-xs font-bold text-gray-200 interactive-press">إغلاق المحفظة</button>
         </div>
     </div>
 
-    <!-- مودال الطلبات والتنبيهات مع زر تنظيف الإشعارات -->
-    <div id="activity-modal" class="fixed inset-0 bg-black/85 z-[70] flex items-center justify-center hidden px-4 backdrop-blur-md safe-screen-top" onclick="if(event.target===this) document.getElementById('activity-modal').classList.add('hidden')">
-        <div class="liquid-glass w-full max-w-sm rounded-3xl border border-cyan-500/50 p-5 shadow-2xl relative max-h-[82vh] flex flex-col">
+    <!-- مودال الطلبات والتنبيهات -->
+    <div id="activity-modal" class="fixed inset-0 bg-black/80 z-[70] flex items-center justify-center hidden px-4 backdrop-blur-md safe-screen-top" onclick="if(event.target===this) document.getElementById('activity-modal').classList.add('hidden')">
+        <div class="liquid-glass nxl-card-enter w-full max-w-sm rounded-3xl border-cyan-500/50 p-5 shadow-2xl relative max-h-[82vh] flex flex-col">
             <button onclick="document.getElementById('activity-modal').classList.add('hidden')" class="absolute top-3 left-3 text-gray-400 hover:text-white text-xl">&times;</button>
             <h3 class="text-sm font-black text-cyan-300 mb-1 text-center">🔔 الطلبات والتنبيهات</h3>
             <p class="text-[10px] text-gray-400 mb-2 text-center">التفاعلات والطلبات لحظياً — كشف المجهول بـ 15 عملة</p>
             <div class="flex items-center justify-between mb-3 gap-2">
                 <button type="button" onclick="window.clearAllActivities()" class="flex-1 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 text-[10px] font-black interactive-press">🧹 تنظيف كل الإشعارات</button>
-                <button type="button" onclick="document.getElementById('activity-modal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-[10px] font-bold interactive-press">إغلاق</button>
+                <button type="button" onclick="document.getElementById('activity-modal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-white/10 text-gray-200 text-[10px] font-bold interactive-press">إغلاق</button>
             </div>
             <div id="activity-feed-list" class="flex-1 overflow-y-auto space-y-2 custom-scrollbar text-right text-xs">
                 <p class="text-center text-xs text-gray-500 py-6">لا توجد طلبات أو تنبيهات جديدة.</p>
@@ -1044,12 +1108,12 @@
 
     <!-- شاشة الشات الخاص ونبض الوفاء -->
     <div id="private-chat-window" class="fixed inset-0 z-50 bg-[#060609] flex flex-col hidden">
-        <header class="nxl-header-glass safe-top-bar pb-2 px-3 border-b border-gray-800 flex items-center justify-between shrink-0 gap-1.5">
+        <header class="nxl-header-glass safe-top-bar pb-2 px-3 border-b border-white/10 flex items-center justify-between shrink-0 gap-1.5">
             <div class="flex items-center gap-2 min-w-0 flex-1">
-                <button id="close-private-chat" class="bg-gray-800 text-white font-bold text-xs px-2 py-1 rounded-xl flex items-center interactive-press border border-gray-700 shrink-0">⬅️</button>
+                <button id="close-private-chat" class="bg-white/10 text-white font-bold text-xs px-2 py-1 rounded-xl flex items-center interactive-press border border-white/15 shrink-0">⬅️</button>
                 <div onclick="if(openChatTargetUid) openUserProfileModal(openChatTargetUid)" class="flex items-center gap-2 min-w-0 cursor-pointer">
                     <div class="relative shrink-0">
-                        <div id="private-target-avatar" class="w-8 h-8 rounded-full overflow-hidden bg-gray-800 border border-gray-700"></div>
+                        <div id="private-target-avatar" class="w-8 h-8 rounded-full overflow-hidden bg-gray-800 border border-white/20"></div>
                         <span id="private-target-online-dot" class="absolute bottom-0 right-0 w-2 h-2 bg-green-500 border border-[#060609] rounded-full hidden"></span>
                     </div>
                     <div class="min-w-0">
@@ -1063,39 +1127,51 @@
                 </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="window.togglePrivateChatSearchBar()" class="text-[11px] bg-gray-800/90 text-gray-200 border border-gray-700 w-7 h-7 rounded-xl font-bold interactive-press flex items-center justify-center" title="بحث داخل الشات">🔍</button>
+                <button type="button" onclick="window.togglePrivateChatSearchBar()" class="text-[11px] bg-white/10 text-gray-200 border border-white/15 w-7 h-7 rounded-xl font-bold interactive-press flex items-center justify-center" title="بحث داخل الشات">🔍</button>
                 <button type="button" id="send-heart-pulse-btn" onclick="window.sendInstantHeartPulse()" class="text-[11px] bg-rose-500/20 text-rose-200 border border-rose-400/40 w-7 h-7 rounded-xl font-bold interactive-press flex items-center justify-center" title="نبضة وفاء">❤️‍🔥</button>
                 <button type="button" onclick="window.summarizeCurrentPrivateChat()" class="text-[9px] bg-purple-500/20 text-purple-200 border border-purple-400/40 px-2 py-1 rounded-xl font-bold interactive-press">ملخص</button>
             </div>
         </header>
 
-        <div id="private-chat-search-bar" class="hidden px-3 py-1.5 bg-[#0b0b12] border-b border-gray-800 flex items-center gap-2 shrink-0">
-            <input type="text" id="private-chat-search-input" placeholder="ابحث عن كلمة داخل رسائل هذه المحادثة..." class="flex-1 bg-[#12121a] text-[11px] rounded-xl px-3 py-1.5 text-white border border-gray-700 focus:outline-none focus:border-pink-500">
+        <!-- بانر الرسالة المثبتة في الشات الخاص (ميزة جديدة) -->
+        <div id="private-pinned-banner" class="hidden px-3 py-1.5 liquid-glass border-x-0 border-t-0 border-b border-amber-400/35 flex items-center justify-between gap-2 text-[10px] shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-amber-300 font-black shrink-0">📌 مثبتة:</span>
+                <span id="private-pinned-text" class="text-gray-200 truncate"></span>
+            </div>
+            <button type="button" onclick="window.unpinPrivateMessage()" class="text-rose-300 font-bold px-1.5 shrink-0">✕</button>
+        </div>
+
+        <div id="private-chat-search-bar" class="hidden px-3 py-1.5 bg-[#0b0b12]/90 border-b border-white/10 flex items-center gap-2 shrink-0">
+            <input type="text" id="private-chat-search-input" placeholder="ابحث عن كلمة داخل رسائل هذه المحادثة..." class="flex-1 bg-black/40 text-[11px] rounded-xl px-3 py-1.5 text-white border border-white/15 focus:outline-none focus:border-pink-500">
             <button type="button" onclick="window.clearPrivateChatSearch()" class="text-[10px] text-gray-400 hover:text-white font-bold px-2">إلغاء</button>
         </div>
 
-        <div id="private-messages-box" class="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar bg-[#060609] flex flex-col"></div>
+        <div id="private-messages-box" class="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar bg-[#060609] flex flex-col relative"></div>
+
+        <!-- زر العودة للأسفل في الشات الخاص -->
+        <button type="button" id="private-scroll-bottom-btn" onclick="window.scrollChatToBottom('private-messages-box')" class="hidden fixed left-4 bottom-[calc(8.5rem+var(--safe-bottom))] z-30 liquid-glass border-pink-400/50 text-white text-[10px] font-black px-3 py-1.5 rounded-full shadow-xl interactive-press">⬇️ أحدث الرسائل</button>
 
         <div id="private-typing-indicator" class="hidden px-4 py-1 text-[10px] text-pink-300 font-bold bg-[#060609]">✍️ الطرف الآخر يكتب الآن...</div>
 
-        <div id="private-quick-phrases-bar" class="px-2.5 py-1.5 bg-[#0b0b12] border-t border-gray-800/70 flex gap-1.5 overflow-x-auto custom-scrollbar shrink-0 items-center">
-            <button type="button" onclick="window.insertChatEmoji('❤️')" class="text-xs bg-[#12121a] border border-gray-700 px-2 py-0.5 rounded-full interactive-press">❤️</button>
-            <button type="button" onclick="window.insertChatEmoji('😂')" class="text-xs bg-[#12121a] border border-gray-700 px-2 py-0.5 rounded-full interactive-press">😂</button>
-            <button type="button" onclick="window.insertChatEmoji('🔥')" class="text-xs bg-[#12121a] border border-gray-700 px-2 py-0.5 rounded-full interactive-press">🔥</button>
-            <button type="button" onclick="window.insertChatEmoji('😍')" class="text-xs bg-[#12121a] border border-gray-700 px-2 py-0.5 rounded-full interactive-press">😍</button>
-            <button type="button" onclick="window.insertChatEmoji('👍')" class="text-xs bg-[#12121a] border border-gray-700 px-2 py-0.5 rounded-full interactive-press">👍</button>
-            <button type="button" onclick="window.sendQuickPrivatePhrase('أهلاً بيك 👋')" class="text-[10px] bg-[#12121a] border border-gray-700 text-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">أهلاً بيك 👋</button>
-            <button type="button" onclick="window.sendQuickPrivatePhrase('تمام جداً ✅')" class="text-[10px] bg-[#12121a] border border-gray-700 text-emerald-200 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">تمام جداً ✅</button>
-            <button type="button" onclick="window.sendQuickPrivatePhrase('ثواني وراجع ⏳')" class="text-[10px] bg-[#12121a] border border-gray-700 text-amber-200 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">ثواني وراجع ⏳</button>
-            <button type="button" onclick="window.sendQuickPrivatePhrase('وحشتني ❤️')" class="text-[10px] bg-[#12121a] border border-gray-700 text-pink-200 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">وحشتني ❤️</button>
+        <div id="private-quick-phrases-bar" class="px-2.5 py-1.5 bg-[#0b0b12]/90 border-t border-white/10 flex gap-1.5 overflow-x-auto custom-scrollbar shrink-0 items-center">
+            <button type="button" onclick="window.insertChatEmoji('❤️')" class="text-xs bg-white/5 border border-white/10 px-2 py-0.5 rounded-full interactive-press">❤️</button>
+            <button type="button" onclick="window.insertChatEmoji('😂')" class="text-xs bg-white/5 border border-white/10 px-2 py-0.5 rounded-full interactive-press">😂</button>
+            <button type="button" onclick="window.insertChatEmoji('🔥')" class="text-xs bg-white/5 border border-white/10 px-2 py-0.5 rounded-full interactive-press">🔥</button>
+            <button type="button" onclick="window.insertChatEmoji('😍')" class="text-xs bg-white/5 border border-white/10 px-2 py-0.5 rounded-full interactive-press">😍</button>
+            <button type="button" onclick="window.insertChatEmoji('👍')" class="text-xs bg-white/5 border border-white/10 px-2 py-0.5 rounded-full interactive-press">👍</button>
+            <button type="button" onclick="window.sendQuickPrivatePhrase('أهلاً بيك 👋')" class="text-[10px] bg-white/5 border border-white/10 text-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">أهلاً بيك 👋</button>
+            <button type="button" onclick="window.sendQuickPrivatePhrase('تمام جداً ✅')" class="text-[10px] bg-white/5 border border-white/10 text-emerald-200 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">تمام جداً ✅</button>
+            <button type="button" onclick="window.sendQuickPrivatePhrase('ثواني وراجع ⏳')" class="text-[10px] bg-white/5 border border-white/10 text-amber-200 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">ثواني وراجع ⏳</button>
+            <button type="button" onclick="window.sendQuickPrivatePhrase('وحشتني ❤️')" class="text-[10px] bg-white/5 border border-white/10 text-pink-200 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">وحشتني ❤️</button>
         </div>
 
-        <div class="p-2.5 safe-bottom-bar liquid-glass border-t border-gray-800 flex flex-col shrink-0">
-            <div id="private-reply-preview" class="hidden bg-[#12121a] px-3 py-1.5 rounded-xl mb-1.5 border border-pink-500/40 text-[10px] flex justify-between items-center">
+        <div class="p-2.5 safe-bottom-bar liquid-glass border-t border-white/10 flex flex-col shrink-0">
+            <div id="private-reply-preview" class="hidden bg-black/40 px-3 py-1.5 rounded-xl mb-1.5 border border-pink-500/40 text-[10px] flex justify-between items-center">
                 <span id="private-reply-text" class="text-gray-300 truncate"></span>
                 <button onclick="cancelPrivateReply()" class="text-red-400 font-bold px-1">✕</button>
             </div>
-            <div id="private-img-preview-container" class="hidden relative bg-[#12121a] p-2 rounded-xl mb-2 border border-gray-800 w-max">
+            <div id="private-img-preview-container" class="hidden relative bg-black/40 p-2 rounded-xl mb-2 border border-white/15 w-max">
                 <img id="private-img-preview" class="h-14 w-14 object-cover rounded-lg">
                 <label class="text-[10px] text-orange-400 flex items-center gap-1 mt-1 cursor-pointer font-bold">
                     <input type="checkbox" id="view-once-check" class="accent-orange-500"> 👻 صورة تختفي (View Once)
@@ -1104,16 +1180,16 @@
             </div>
             <div class="flex gap-2 items-center">
                 <input type="file" id="private-img-input" accept="image/*" class="hidden">
-                <button id="private-img-btn" type="button" class="text-gray-400 hover:text-[#ff2a85] text-lg px-1 interactive-press">🖼️</button>
-                <input type="text" id="private-msg-input" placeholder="اكتب رسالة..." class="flex-1 bg-[#12121a] nxl-scalable-text rounded-xl px-3 py-2.5 text-white focus:outline-none border border-gray-800">
-                <button id="send-private-btn" type="button" class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center text-white font-bold interactive-press shadow-md">🚀</button>
+                <button id="private-img-btn" type="button" class="text-gray-300 hover:text-[#ff2a85] text-lg px-1 interactive-press">🖼️</button>
+                <input type="text" id="private-msg-input" placeholder="اكتب رسالة..." class="flex-1 bg-black/35 nxl-scalable-text rounded-full px-3.5 py-2.5 text-white focus:outline-none border border-white/15">
+                <button id="send-private-btn" type="button" class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center text-white font-bold interactive-press shadow-md">🚀</button>
             </div>
         </div>
     </div>
 
     <!-- مودال بطاقة "نبض الوفاء" -->
-    <div id="soul-pulse-modal" class="fixed inset-0 bg-black/85 z-[70] flex items-center justify-center hidden px-4 backdrop-blur-md">
-        <div class="liquid-glass w-full max-w-xs rounded-3xl border-2 border-pink-500/60 p-5 text-center shadow-2xl relative overflow-hidden">
+    <div id="soul-pulse-modal" class="fixed inset-0 bg-black/80 z-[70] flex items-center justify-center hidden px-4 backdrop-blur-md">
+        <div class="liquid-glass nxl-card-enter w-full max-w-xs rounded-3xl border-2 border-pink-500/60 p-5 text-center shadow-2xl relative overflow-hidden">
             <button onclick="document.getElementById('soul-pulse-modal').classList.add('hidden')" class="absolute top-3 left-3 text-gray-400 hover:text-white text-xl">&times;</button>
             <div class="text-[10px] font-black tracking-widest text-pink-400 mb-2">NXL SOULPULSE ❤️</div>
             <div class="w-16 h-16 mx-auto rounded-full bg-pink-500/20 border-2 border-pink-500 flex items-center justify-center text-3xl pulse-heart mb-2 shadow-lg shadow-pink-500/30">❤️</div>
@@ -1129,12 +1205,12 @@
     </div>
 
     <!-- مودال لعبة تحدي السرعة -->
-    <div id="reflex-game-modal" class="fixed inset-0 bg-black/85 z-[70] flex items-center justify-center hidden px-4 backdrop-blur-md">
-        <div class="liquid-glass w-full max-w-xs rounded-3xl border border-cyan-500/50 p-5 text-center shadow-2xl relative">
+    <div id="reflex-game-modal" class="fixed inset-0 bg-black/80 z-[70] flex items-center justify-center hidden px-4 backdrop-blur-md">
+        <div class="liquid-glass nxl-card-enter w-full max-w-xs rounded-3xl border-cyan-500/50 p-5 text-center shadow-2xl relative">
             <button onclick="document.getElementById('reflex-game-modal').classList.add('hidden')" class="absolute top-3 left-3 text-gray-400 hover:text-white text-xl">&times;</button>
             <h3 class="text-sm font-black text-cyan-300 mb-1">⚡ تحدي سرعة NXL (10 ثواني)</h3>
             <p class="text-[10px] text-gray-400 mb-3">اضغط على القلب بأقصى سرعة لتحطيم رقمك القياسي!</p>
-            <div class="flex justify-around bg-[#12121a] p-2 rounded-xl mb-3 text-xs font-bold">
+            <div class="flex justify-around bg-black/35 p-2 rounded-xl mb-3 text-xs font-bold border border-white/10">
                 <span>⏱️ الوقت: <b id="reflex-timer" class="text-amber-400">10</b>ث</span>
                 <span>🎯 النقاط: <b id="reflex-score" class="text-pink-400">0</b></span>
                 <span>🏅 الأفضل: <b id="reflex-best" class="text-cyan-300">0</b></span>
@@ -1145,8 +1221,8 @@
     </div>
 
     <!-- مودال صندوق الصراحة المجهولة -->
-    <div id="confessions-modal" class="fixed inset-0 bg-black/85 z-[70] flex items-center justify-center hidden px-4 backdrop-blur-md">
-        <div class="liquid-glass w-full max-w-sm rounded-3xl border border-purple-500/50 p-5 shadow-2xl relative max-h-[84vh] flex flex-col">
+    <div id="confessions-modal" class="fixed inset-0 bg-black/80 z-[70] flex items-center justify-center hidden px-4 backdrop-blur-md">
+        <div class="liquid-glass nxl-card-enter w-full max-w-sm rounded-3xl border-purple-500/50 p-5 shadow-2xl relative max-h-[84vh] flex flex-col">
             <button onclick="document.getElementById('confessions-modal').classList.add('hidden')" class="absolute top-3 left-3 text-gray-400 hover:text-white text-xl">&times;</button>
             <h3 class="text-sm font-black text-purple-300 mb-1 text-center">🎭 صندوق الصراحة المجهولة</h3>
             <p class="text-[10px] text-gray-400 mb-2 text-center">رد على الرسائل أو اكشف هوية المرسل ليظهر اسمه ويوزره ويفتح شات عادي</p>
@@ -1161,9 +1237,9 @@
     </div>
 
     <!-- مودال إدارة الرسالة المجهولة -->
-    <div id="confession-thread-modal" class="fixed inset-0 bg-black/90 z-[85] flex items-center justify-center hidden px-4 backdrop-blur-md">
-        <div class="liquid-glass w-full max-w-sm rounded-3xl border-2 border-purple-500/60 p-4 shadow-2xl relative max-h-[86vh] flex flex-col space-y-2.5">
-            <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+    <div id="confession-thread-modal" class="fixed inset-0 bg-black/85 z-[85] flex items-center justify-center hidden px-4 backdrop-blur-md">
+        <div class="liquid-glass nxl-card-enter w-full max-w-sm rounded-3xl border-2 border-purple-500/60 p-4 shadow-2xl relative max-h-[86vh] flex flex-col space-y-2.5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
                 <div>
                     <h3 id="cthread-title" class="text-xs font-black text-purple-200">🎭 رسالة صراحة مجهولة</h3>
                     <p id="cthread-reveal-status" class="text-[10px] text-amber-300 font-bold">الهوية مخفية حالياً</p>
@@ -1171,20 +1247,20 @@
                 <button onclick="window.closeConfessionThreadModal()" class="text-gray-400 hover:text-white text-xl">&times;</button>
             </div>
 
-            <div id="cthread-reveal-banner" class="bg-[#12121a] border border-purple-500/35 rounded-2xl p-2.5 text-center space-y-1.5"></div>
+            <div id="cthread-reveal-banner" class="bg-black/35 border border-purple-500/35 rounded-2xl p-2.5 text-center space-y-1.5"></div>
 
-            <div id="cthread-messages" class="flex-1 overflow-y-auto space-y-2 custom-scrollbar bg-[#060609]/60 p-2.5 rounded-2xl border border-gray-800/80 min-h-[140px] text-xs"></div>
+            <div id="cthread-messages" class="flex-1 overflow-y-auto space-y-2 custom-scrollbar bg-black/35 p-2.5 rounded-2xl border border-white/10 min-h-[140px] text-xs"></div>
 
             <div id="cthread-composer" class="flex gap-2 items-center">
-                <input type="text" id="cthread-reply-input" placeholder="اكتب ردك على الصراحة..." class="flex-1 bg-[#12121a] text-xs rounded-xl px-3 py-2.5 text-white border border-gray-700 focus:outline-none focus:border-purple-500">
+                <input type="text" id="cthread-reply-input" placeholder="اكتب ردك على الصراحة..." class="flex-1 bg-black/40 text-xs rounded-xl px-3 py-2.5 text-white border border-white/15 focus:outline-none focus:border-purple-500">
                 <button type="button" id="cthread-send-btn" class="px-3.5 py-2.5 gradient-bg rounded-xl text-xs font-black text-white interactive-press">إرسال</button>
             </div>
         </div>
     </div>
 
     <!-- مودال إرسال صراحة مجهولة لرابط مباشر -->
-    <div id="direct-confess-modal" class="fixed inset-0 bg-black/90 z-[80] flex items-center justify-center hidden px-4 backdrop-blur-md">
-        <div class="liquid-glass w-full max-w-sm rounded-3xl border-2 border-purple-500/60 p-5 shadow-2xl relative text-center space-y-3">
+    <div id="direct-confess-modal" class="fixed inset-0 bg-black/85 z-[80] flex items-center justify-center hidden px-4 backdrop-blur-md">
+        <div class="liquid-glass nxl-card-enter w-full max-w-sm rounded-3xl border-2 border-purple-500/60 p-5 shadow-2xl relative text-center space-y-3">
             <button onclick="document.getElementById('direct-confess-modal').classList.add('hidden')" class="absolute top-3 left-3 text-gray-400 hover:text-white text-xl">&times;</button>
             <div class="text-3xl">🎭</div>
             <h3 class="text-sm font-black text-white">ابعت صراحة مجهولة إلى <span id="direct-confess-target-name" class="text-purple-300">@user</span></h3>
@@ -1196,27 +1272,27 @@
                 <button type="button" onclick="window.applyConfessTemplate('نفسي أقولك حاجة من زمان وهي...')" class="text-[10px] bg-orange-500/15 text-orange-200 border border-orange-400/30 px-2.5 py-1 rounded-full interactive-press">💌 اعتراف</button>
             </div>
 
-            <textarea id="direct-confess-textarea" rows="3" placeholder="اكتب رسالتك المجهولة هنا..." class="w-full bg-[#12121a] text-xs rounded-xl p-3 text-white border border-gray-700 focus:border-purple-500 focus:outline-none resize-none"></textarea>
+            <textarea id="direct-confess-textarea" rows="3" placeholder="اكتب رسالتك المجهولة هنا..." class="w-full bg-black/40 text-xs rounded-xl p-3 text-white border border-white/15 focus:border-purple-500 focus:outline-none resize-none"></textarea>
             <button type="button" id="send-direct-confess-btn" class="w-full py-3 gradient-bg rounded-xl text-xs font-black text-white interactive-press shadow-lg">🚀 إرسال الصراحة بسرية</button>
         </div>
     </div>
 
     <!-- عارض صور المنشورات المكبّر -->
-    <div id="post-lightbox-modal" class="fixed inset-0 z-[75] bg-black/95 flex flex-col items-center justify-center hidden p-4" onclick="window.closePostLightbox()">
+    <div id="post-lightbox-modal" class="fixed inset-0 z-[75] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center hidden p-4" onclick="window.closePostLightbox()">
         <button id="close-post-lightbox" class="absolute top-6 left-6 text-white text-3xl font-bold">&times;</button>
-        <img id="post-lightbox-img" class="max-w-full max-h-[82vh] rounded-2xl border border-[#ff2a85]/40 shadow-2xl object-contain" onclick="event.stopPropagation()">
+        <img id="post-lightbox-img" class="max-w-full max-h-[82vh] rounded-2xl border border-[#ff2a85]/40 shadow-2xl object-contain nxl-card-enter" onclick="event.stopPropagation()">
     </div>
 
     <!-- عارض صور العرض الواحد -->
-    <div id="view-once-modal" class="fixed inset-0 z-[75] bg-black/95 flex flex-col items-center justify-center hidden p-4">
+    <div id="view-once-modal" class="fixed inset-0 z-[75] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center hidden p-4">
         <button id="close-view-once" class="absolute top-6 left-6 text-white text-3xl font-bold">&times;</button>
         <p class="text-orange-400 text-xs font-bold mb-3">👻 صورة تختفي فور إغلاقها!</p>
-        <img id="view-once-img" class="max-w-full max-h-[80vh] rounded-2xl border border-orange-500 shadow-2xl object-contain">
+        <img id="view-once-img" class="max-w-full max-h-[80vh] rounded-2xl border border-orange-500 shadow-2xl object-contain nxl-card-enter">
     </div>
 
     <!-- مودال معلومات المستخدم -->
     <div id="user-modal" class="fixed inset-0 bg-black/80 z-[65] flex items-center justify-center hidden px-4 backdrop-blur-md">
-        <div class="liquid-glass w-full max-w-xs rounded-3xl border border-gray-800 p-5 relative text-center shadow-2xl" id="user-modal-content">
+        <div class="liquid-glass nxl-card-enter w-full max-w-xs rounded-3xl p-5 relative text-center shadow-2xl" id="user-modal-content">
             <button id="close-modal-btn" class="absolute top-3 left-3 text-gray-400 hover:text-white text-xl">&times;</button>
             <div class="w-16 h-16 mx-auto mb-2.5 relative">
                 <div id="modal-avatar" class="w-full h-full rounded-full bg-gray-800 border-2 border-[#ff7300] overflow-hidden"></div>
@@ -1229,28 +1305,28 @@
             <p id="modal-username-txt" class="text-xs text-[#ff7300] mb-1 font-medium">@username</p>
             <span id="modal-mood-txt" class="inline-block text-[10px] text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-full mb-2">🟢 متاح الآن</span>
             <p id="modal-bio" class="text-[11px] text-gray-400 italic mb-3 px-2 line-clamp-3">لا توجد نبذة شخصية.</p>
-            <div class="bg-[#12121a] p-1.5 rounded-xl mb-3 text-[11px] text-[#ff2a85] font-bold" id="modal-points">0 عملة • LVL 1</div>
+            <div class="bg-black/35 p-1.5 rounded-xl mb-3 text-[11px] text-[#ff2a85] font-bold border border-white/10" id="modal-points">0 عملة • LVL 1</div>
             <div id="modal-note-area" class="hidden bg-white text-black p-2.5 rounded-xl text-[11px] font-bold mb-3 text-right shadow-md note-bubble"></div>
             <div class="space-y-2">
                 <button id="modal-chat-btn" class="w-full py-2.5 gradient-bg rounded-xl text-xs font-bold text-white interactive-press shadow-md">مراسلة خاصة 💬</button>
                 <button id="modal-love-req-btn" class="w-full py-2 bg-pink-600/25 border border-pink-400/40 rounded-xl text-[11px] font-bold text-pink-200 interactive-press">💘 طلب كارت حب معه</button>
-                <div id="modal-confess-box" class="pt-2 border-t border-gray-800 space-y-1.5">
-                    <input type="text" id="modal-confess-input" placeholder="ابعتله رسالة صراحة مجهولة 🎭..." class="w-full bg-[#12121a] text-[11px] rounded-xl px-3 py-2 text-white border border-gray-700 focus:outline-none">
+                <div id="modal-confess-box" class="pt-2 border-t border-white/10 space-y-1.5">
+                    <input type="text" id="modal-confess-input" placeholder="ابعتله رسالة صراحة مجهولة 🎭..." class="w-full bg-black/35 text-[11px] rounded-xl px-3 py-2 text-white border border-white/15 focus:outline-none">
                     <button id="modal-send-confess-btn" class="w-full py-2 bg-purple-600/30 border border-purple-400/40 rounded-xl text-[11px] font-bold text-purple-200 interactive-press">إرسال بدون اسم 🎭</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- زر المساعد الذكي -->
-    <button id="nxl-ai-btn" style="bottom: calc(86px + var(--safe-bottom));" class="fixed left-4 z-40 w-12 h-12 rounded-full gradient-bg flex items-center justify-center shadow-lg shadow-[#ff2a85]/40 transition interactive-press border-2 border-[#060609]">
+    <!-- زر المساعد الذكي (يختفي تلقائياً في تبويب الشات العام) -->
+    <button id="nxl-ai-btn" style="bottom: calc(86px + var(--safe-bottom));" class="fixed left-4 z-40 w-12 h-12 rounded-full gradient-bg flex items-center justify-center shadow-lg shadow-[#ff2a85]/40 transition interactive-press border-2 border-white/20">
         <span class="text-white font-black text-sm tracking-wider">NXL</span>
     </button>
 
     <!-- لوحة المساعد الذكي المتطور -->
     <div id="nxl-ai-panel" class="fixed inset-0 z-50 bg-[#060609]/80 backdrop-blur-md flex flex-col hidden transition-opacity">
-        <div class="mt-auto liquid-glass w-full max-w-md mx-auto h-[82vh] rounded-t-3xl border-t border-[#ff2a85] shadow-2xl flex flex-col overflow-hidden">
-            <header class="p-3.5 border-b border-gray-800 flex justify-between items-center shrink-0 bg-[#12121a]">
+        <div class="mt-auto liquid-glass nxl-card-enter w-full max-w-md mx-auto h-[82vh] rounded-t-3xl border-t border-[#ff2a85] shadow-2xl flex flex-col overflow-hidden">
+            <header class="p-3.5 border-b border-white/10 flex justify-between items-center shrink-0 bg-black/30">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-full gradient-bg flex items-center justify-center text-white font-black text-xs">NXL</div>
                     <div>
@@ -1259,36 +1335,37 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="window.clearAiContext()" class="text-[10px] bg-[#060609] text-gray-300 border border-gray-700 px-2 py-1 rounded-lg interactive-press">مسح السياق</button>
+                    <button type="button" onclick="window.clearAiContext()" class="text-[10px] bg-white/10 text-gray-200 border border-white/15 px-2 py-1 rounded-lg interactive-press">مسح السياق</button>
                     <button id="close-ai-btn" class="text-gray-400 hover:text-white text-2xl font-light">&times;</button>
                 </div>
             </header>
 
-            <div id="ai-messages-box" class="flex-1 overflow-y-auto p-3.5 space-y-3 custom-scrollbar bg-[#060609]">
+            <div id="ai-messages-box" class="flex-1 overflow-y-auto p-3.5 space-y-3 custom-scrollbar bg-[#060609]/60">
                 <div class="flex gap-2 w-full justify-start">
                     <div class="w-7 h-7 rounded-full gradient-bg flex items-center justify-center text-white text-[10px] font-bold shrink-0">NXL</div>
-                    <div class="p-2.5 text-xs rounded-2xl bg-[#12121a] border border-gray-800 text-white rounded-tl-none max-w-[85%] leading-relaxed">
+                    <div class="p-2.5 text-xs rounded-2xl liquid-glass text-white rounded-tl-none max-w-[85%] leading-relaxed">
                         أهلاً بك في NXL AI المتطور! أفهم سياق كلامك، ولو سألت عن معلومة غير موجودة عندي ببحث لك في الويب وألخصها وأرد عليك، وكمان أقدر أنشر نوت بعد تأكيدك أو أجهز كارت حب في المحادثة. 🚀
                     </div>
                 </div>
             </div>
 
-            <div class="flex gap-1.5 px-2.5 pt-2 bg-[#12121a] overflow-x-auto custom-scrollbar shrink-0">
-                <button type="button" onclick="window.sendQuickAiPrompt('ابحث لي عن الذكاء الاصطناعي التوليدي ولخصه')" class="text-[10px] bg-[#060609] text-cyan-300 border border-cyan-500/30 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">🌐 بحث وتلخيص</button>
-                <button type="button" onclick="window.sendQuickAiPrompt('انشر نوت')" class="text-[10px] bg-[#060609] text-orange-300 border border-orange-500/30 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">📝 انشر نوت</button>
-                <button type="button" onclick="window.sendQuickAiPrompt('عايز كارت حب')" class="text-[10px] bg-[#060609] text-rose-300 border border-rose-500/30 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">💘 كارت حب</button>
-                <button type="button" onclick="window.sendQuickAiPrompt('ما هي منصة NXL؟')" class="text-[10px] bg-[#060609] text-pink-300 border border-pink-500/30 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">✨ عن NXL</button>
+            <div class="flex gap-1.5 px-2.5 pt-2 bg-black/30 overflow-x-auto custom-scrollbar shrink-0">
+                <button type="button" onclick="window.sendQuickAiPrompt('ابحث لي عن الذكاء الاصطناعي التوليدي ولخصه')" class="text-[10px] bg-white/5 text-cyan-300 border border-cyan-500/30 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">🌐 بحث وتلخيص</button>
+                <button type="button" onclick="window.sendQuickAiPrompt('انشر نوت')" class="text-[10px] bg-white/5 text-orange-300 border border-orange-500/30 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">📝 انشر نوت</button>
+                <button type="button" onclick="window.sendQuickAiPrompt('عايز كارت حب')" class="text-[10px] bg-white/5 text-rose-300 border border-rose-500/30 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">💘 كارت حب</button>
+                <button type="button" onclick="window.sendQuickAiPrompt('ما هي منصة NXL؟')" class="text-[10px] bg-white/5 text-pink-300 border border-pink-500/30 px-2.5 py-1 rounded-full whitespace-nowrap interactive-press">✨ عن NXL</button>
             </div>
 
-            <div class="p-2.5 safe-bottom-bar bg-[#12121a] border-t border-gray-800 flex gap-2 items-center shrink-0">
-                <input type="text" id="ai-msg-input" placeholder="اسأل، اطلب تلخيصاً، أو اكتب طلبك..." class="flex-1 bg-[#060609] nxl-scalable-text rounded-xl px-3.5 py-3 text-white focus:outline-none border border-gray-800">
-                <button id="send-ai-btn" class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center text-white font-bold interactive-press shadow-md">✨</button>
+            <div class="p-2.5 safe-bottom-bar bg-black/35 border-t border-white/10 flex gap-2 items-center shrink-0">
+                <input type="text" id="ai-msg-input" placeholder="اسأل، اطلب تلخيصاً، أو اكتب طلبك..." class="flex-1 bg-black/40 nxl-scalable-text rounded-full px-4 py-2.5 text-white focus:outline-none border border-white/15">
+                <button id="send-ai-btn" class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center text-white font-bold interactive-press shadow-md">✨</button>
             </div>
         </div>
     </div>
 
-    <!-- شريط التنقل السفلي - Liquid Glass -->
-    <nav class="nxl-liquid-nav" aria-label="التنقل الرئيسي">
+    <!-- شريط التنقل السفلي - Liquid Glass مع عدسة عائمة متحركة -->
+    <nav id="nxl-bottom-nav" class="nxl-liquid-nav" aria-label="التنقل الرئيسي">
+        <div id="nav-liquid-lens"></div>
         <button type="button" id="nav-home-btn" data-tab="home" onclick="switchTab('home', this)" class="nav-btn is-active">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
             <span>الرئيسية</span>
@@ -1350,7 +1427,122 @@
         const db = getDatabase(app);
         setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-        /* ==================== 2. حالة الجلسة والمستمعين ==================== */
+        /* ==================== 2. محرك شريط التبويب والعدسة العائمة (iOS 26 Liquid Glass) ==================== */
+        function triggerHaptic(ms = 10) {
+            try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+        }
+
+        function positionNavLens(btnEl, immediate = false) {
+            const nav = document.getElementById('nxl-bottom-nav');
+            const lens = document.getElementById('nav-liquid-lens');
+            if (!nav || !lens || !btnEl) return;
+            const navRect = nav.getBoundingClientRect();
+            const btnRect = btnEl.getBoundingClientRect();
+            const offsetLeft = btnRect.left - navRect.left;
+            if (immediate) lens.style.transition = 'none';
+            lens.style.width = `${btnRect.width}px`;
+            lens.style.transform = `translate3d(${offsetLeft}px, 0, 0)`;
+            if (immediate) {
+                lens.offsetHeight;
+                lens.style.transition = '';
+            }
+        }
+
+        (function initLiquidNavScrubbing() {
+            const nav = document.getElementById('nxl-bottom-nav');
+            const lens = document.getElementById('nav-liquid-lens');
+            if (!nav || !lens) return;
+            let isPointerDown = false;
+            let didDrag = false;
+            let startX = 0;
+
+            nav.addEventListener('pointerdown', (e) => {
+                isPointerDown = true;
+                didDrag = false;
+                startX = e.clientX;
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isPointerDown) return;
+                if (Math.abs(e.clientX - startX) > 6) {
+                    didDrag = true;
+                    lens.classList.add('is-scrubbing');
+                }
+                if (!didDrag) return;
+                const navRect = nav.getBoundingClientRect();
+                const lensW = lens.offsetWidth || 72;
+                const clampedX = Math.max(6, Math.min(navRect.width - lensW - 6, e.clientX - navRect.left - lensW / 2));
+                lens.style.transform = `translate3d(${clampedX}px, 0, 0) scale(1.06)`;
+            });
+
+            window.addEventListener('pointerup', (e) => {
+                if (!isPointerDown) return;
+                isPointerDown = false;
+                lens.classList.remove('is-scrubbing');
+                if (didDrag) {
+                    const buttons = Array.from(nav.querySelectorAll('.nav-btn'));
+                    let closest = buttons[0];
+                    let minDist = Infinity;
+                    buttons.forEach(btn => {
+                        const r = btn.getBoundingClientRect();
+                        const center = r.left + r.width / 2;
+                        const d = Math.abs(e.clientX - center);
+                        if (d < minDist) { minDist = d; closest = btn; }
+                    });
+                    if (closest?.dataset.tab) window.switchTab(closest.dataset.tab, closest);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                const activeBtn = nav.querySelector('.nav-btn.is-active');
+                if (activeBtn) positionNavLens(activeBtn, true);
+            });
+            requestAnimationFrame(() => {
+                const activeBtn = nav.querySelector('.nav-btn.is-active');
+                if (activeBtn) positionNavLens(activeBtn, true);
+            });
+        })();
+
+        /* ==================== 3. تأثير احتفالي خفيف (Confetti) ==================== */
+        function launchCelebrationSparkles() {
+            const canvas = document.createElement('canvas');
+            canvas.className = 'fixed inset-0 pointer-events-none z-[99]';
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            document.body.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+            const colors = ['#ff2a85', '#ff7300', '#00f5d4', '#ffb703', '#ffffff'];
+            const pieces = Array.from({ length: 42 }, () => ({
+                x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+                y: canvas.height * 0.42,
+                vx: (Math.random() - 0.5) * 10,
+                vy: -Math.random() * 9 - 3,
+                size: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                alpha: 1
+            }));
+            let frame = 0;
+            function tick() {
+                frame++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.35;
+                    p.alpha = Math.max(0, 1 - frame / 55);
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                if (frame < 55) requestAnimationFrame(tick);
+                else canvas.remove();
+            }
+            requestAnimationFrame(tick);
+        }
+
+        /* ==================== 4. حالة الجلسة والمستمعين ==================== */
         let activeSessionUid = null;
         let currentUser = null;
         let userData = null;
@@ -1412,6 +1604,8 @@
             if (sInp) sInp.value = '';
             document.getElementById('private-chat-search-bar')?.classList.add('hidden');
             document.getElementById('private-typing-indicator')?.classList.add('hidden');
+            document.getElementById('private-pinned-banner')?.classList.add('hidden');
+            document.getElementById('private-scroll-bottom-btn')?.classList.add('hidden');
         }
 
         function buildCanonicalChatId(uidA, uidB) {
@@ -1471,7 +1665,7 @@
             "إيه الحاجة البسيطة اللي بتحسن مودك فوراً؟"
         ];
 
-        /* ==================== 3. مكتبة الأفاتارات ==================== */
+        /* ==================== 5. مكتبة الأفاتارات ==================== */
         function fallbackAvatarDataUri(gender = 'male', seed = 'NXL') {
             const g = normalizePrivateGender(gender);
             const clean = String(seed || 'NXL').trim().replace(/^@/, '') || 'NXL';
@@ -1506,7 +1700,7 @@
             return `<img src="${escapeHTML(safeSrc)}" data-fb="${escapeHTML(fbSrc)}" onerror="if(this.src!==this.dataset.fb){this.src=this.dataset.fb;}" class="w-full h-full object-cover ${extraClasses}" loading="lazy" decoding="async">`;
         }
 
-        /* ==================== 4. التوثيق والصورة الخاصة ==================== */
+        /* ==================== 6. التوثيق والصورة الخاصة ==================== */
         function isUserVerified(u) {
             return Boolean(u && (u.isVerified === true || u.verified === true));
         }
@@ -1631,7 +1825,7 @@
             if (counter) counter.innerText = `${(e.target.value || '').length}/600`;
         });
 
-        /* ==================== 5. النوع وثيم القلوب ==================== */
+        /* ==================== 7. النوع وثيم القلوب ==================== */
         function normalizePrivateGender(val) {
             const g = String(val || "").trim().toLowerCase();
             if (g === "female" || g === "f" || g === "أنثى" || g === "انثي" || g === "بنت") return "female";
@@ -1836,7 +2030,7 @@
             showToast('✍️ تم تحديث حجم الخط');
         };
 
-        /* ==================== 6. السلسلة والمهام والمحفظة المنفصلة ==================== */
+        /* ==================== 8. السلسلة والمهام والمحفظة المنفصلة ==================== */
         let walletLedgerItems = [];
 
         function getTodayDateKey() {
@@ -1894,7 +2088,7 @@
                 const sign = delta > 0 ? `+${delta}` : `${delta}`;
                 const colorCls = delta >= 0 ? 'text-emerald-300' : 'text-rose-300';
                 return `
-                    <div class="flex items-center justify-between bg-[#060609] px-2.5 py-1.5 rounded-xl border border-gray-800/80">
+                    <div class="flex items-center justify-between bg-black/40 px-2.5 py-1.5 rounded-xl border border-white/10">
                         <span class="text-gray-200 truncate">${escapeHTML(item.note || item.type || 'عملية')}</span>
                         <span class="font-black ${colorCls} shrink-0 mr-2">${sign} عملة</span>
                     </div>
@@ -1939,9 +2133,15 @@
         async function awardStructuredExp(amount, reasonLabel = "", ledgerType = 'reward') {
             if (!currentUser || !Number.isFinite(Number(amount)) || Number(amount) <= 0) return;
             const addVal = Math.min(50, Math.round(Number(amount)));
+            const oldLevel = getLevelInfo(userData?.points).level;
             await runTransaction(ref(db, `users/${currentUser.uid}/points`), (curr) => (Number(curr) || 0) + addVal).catch(() => {});
             await recordCoinLedger(currentUser.uid, ledgerType, addVal, { note: reasonLabel || 'مكافأة نشاط' });
             if (reasonLabel) showToast(`${reasonLabel} (+${addVal} عملة)`);
+            const newLevel = getLevelInfo((Number(userData?.points) || 0) + addVal).level;
+            if (newLevel > oldLevel) {
+                launchCelebrationSparkles();
+                showToast(`🎉 مبروك! وصلت إلى المستوى ${newLevel}`);
+            }
         }
 
         async function spendExpPoints(cost, ledgerType = 'spend', note = '') {
@@ -2033,6 +2233,7 @@
             await update(giftRef, { claimed: true, claimedAt: Date.now() });
             await runTransaction(ref(db, `users/${currentUser.uid}/points`), (curr) => (Number(curr) || 0) + coinsToAdd);
             await update(ref(db, `activities/${currentUser.uid}/${actId}`), { claimed: true });
+            launchCelebrationSparkles();
             showToast(`🎉 تم إضافة +${coinsToAdd} عملة إلى محفظتك!`);
         };
 
@@ -2085,18 +2286,23 @@
 
             if (questKey === 'post' && !q.postDone) {
                 await update(ref(db, `users/${currentUser.uid}/dailyQuests`), { date: today, postDone: true });
+                launchCelebrationSparkles();
                 await awardStructuredExp(coinReward, `🎯 مهمة اليوم: ${label}`, 'quest_post');
             } else if (questKey === 'confess' && !q.confessShared) {
                 await update(ref(db, `users/${currentUser.uid}/dailyQuests`), { date: today, confessShared: true });
+                launchCelebrationSparkles();
                 await awardStructuredExp(coinReward, `🎯 مهمة اليوم: ${label}`, 'quest_confess');
             } else if (questKey === 'engage' && (q.engageCount || 0) < 3) {
                 const nextCount = (q.engageCount || 0) + 1;
                 await update(ref(db, `users/${currentUser.uid}/dailyQuests`), { date: today, engageCount: nextCount });
-                if (nextCount === 3) await awardStructuredExp(coinReward, `🎯 مهمة مكتملة: ${label}`, 'quest_engage');
+                if (nextCount === 3) {
+                    launchCelebrationSparkles();
+                    await awardStructuredExp(coinReward, `🎯 مهمة مكتملة: ${label}`, 'quest_engage');
+                }
             }
         }
 
-        /* ==================== 7. الإشعارات والطلبات ==================== */
+        /* ==================== 9. الإشعارات والطلبات ==================== */
         async function pushUserActivity(targetUid, actionType, detail, extraPayload = {}) {
             if (!targetUid || !currentUser || targetUid === currentUser.uid) return;
             try {
@@ -2197,7 +2403,7 @@
                     }
 
                     return `
-                        <div class="bg-[#12121a] p-2.5 rounded-2xl border border-gray-800 flex items-center justify-between gap-2 nxl-card-enter">
+                        <div class="bg-black/35 p-2.5 rounded-2xl border border-white/10 flex items-center justify-between gap-2 nxl-card-enter">
                             <div class="flex items-center gap-2 min-w-0 flex-1">
                                 <img src="${escapeHTML(avatarSrc)}" class="w-8 h-8 rounded-full bg-gray-800 object-cover shrink-0">
                                 <div class="min-w-0 flex-1">
@@ -2232,7 +2438,7 @@
             registerSessionListener(unsub);
         }
 
-        /* ==================== 8. عقد الجواز الإلكتروني ==================== */
+        /* ==================== 10. عقد الجواز الإلكتروني ==================== */
         window.fillClauseFromAdminQuotes = () => {
             const q = pickNextLoveQuote();
             const inp = document.getElementById('wedding-clause-input');
@@ -2378,6 +2584,7 @@
                 secondFingerprint: `FP-${currentUser.uid.slice(0, 6).toUpperCase()}`,
                 secondApprovedAt: Date.now()
             });
+            launchCelebrationSparkles();
             showToast('✅ تمت موافقتك وتفعيل الإمضاء الاحترافي والبصمتين');
         };
 
@@ -2505,7 +2712,7 @@
                     else if (bothApproved) statusBadge = '<span class="text-cyan-300 font-bold">✍️ اكتمل التوقيع وبانتظار الإدارة</span>';
 
                     return `
-                        <div class="bg-[#0b0b12] border ${fullySealed ? 'border-emerald-400/55' : 'border-amber-500/35'} rounded-2xl p-3.5 space-y-2.5 text-right shadow-lg nxl-card-enter">
+                        <div class="bg-black/35 border ${fullySealed ? 'border-emerald-400/55' : 'border-amber-500/35'} rounded-2xl p-3.5 space-y-2.5 text-right shadow-lg nxl-card-enter">
                             <div class="flex items-center justify-between text-[10px]">
                                 <span class="font-black text-amber-300">💍 عقد ${escapeHTML(c.contractCode || 'NXL')}</span>
                                 ${statusBadge}
@@ -2513,8 +2720,8 @@
                             <p class="text-xs font-black text-white text-center">${escapeHTML(c.firstName)} <span class="text-sky-300">${escapeHTML(c.firstUser)}</span> 💞 ${escapeHTML(c.secondName)} <span class="text-pink-300">${escapeHTML(c.secondUser)}</span></p>
                             <p class="text-[11px] text-gray-300 leading-relaxed text-center">«${escapeHTML(c.clause || '')}»</p>
 
-                            <div class="grid grid-cols-2 gap-2 bg-[#12121a] rounded-2xl p-2.5 border border-gray-800 text-center">
-                                <div class="border-l border-gray-800 pl-2">
+                            <div class="grid grid-cols-2 gap-2 bg-black/40 rounded-2xl p-2.5 border border-white/10 text-center">
+                                <div class="border-l border-white/10 pl-2">
                                     <div class="text-[9px] text-sky-300 font-bold">إمضاء وبصمة الطرف الأول</div>
                                     <div class="signature-font text-base text-emerald-300 mt-0.5">${escapeHTML(c.firstSignature || c.firstName)}</div>
                                     <div class="text-[11px] text-sky-400 mt-0.5">🫆 ${escapeHTML(c.firstFingerprint || 'FP-1')}</div>
@@ -2531,7 +2738,7 @@
                             <div class="grid grid-cols-2 gap-1.5 pt-1">
                                 ${!c.secondApproved && isSecondParty
                                     ? `<button type="button" data-wed-approve="${escapeHTML(c.id)}" class="wed-approve-btn py-1.5 bg-pink-600/30 border border-pink-400/50 rounded-xl text-[10px] font-black text-pink-100 interactive-press">✍️ موافقة وبصمة</button>`
-                                    : `<div class="py-1.5 ${c.secondApproved ? 'bg-emerald-500/10 text-emerald-300' : 'bg-gray-800/50 text-gray-400'} rounded-xl text-[10px] font-bold text-center">${c.secondApproved ? '✅ تم التوقيع' : '⏳ بانتظار الطرف الثاني'}</div>`}
+                                    : `<div class="py-1.5 ${c.secondApproved ? 'bg-emerald-500/10 text-emerald-300' : 'bg-white/5 text-gray-400'} rounded-xl text-[10px] font-bold text-center">${c.secondApproved ? '✅ تم التوقيع' : '⏳ بانتظار الطرف الثاني'}</div>`}
 
                                 <button type="button" data-wed-share="${escapeHTML(c.id)}" class="wed-share-btn py-1.5 gradient-bg rounded-xl text-[10px] font-black text-white interactive-press">📲 صورة العقد</button>
                             </div>
@@ -2545,7 +2752,7 @@
             registerSessionListener(unsub);
         }
 
-        /* ==================== 9. كارت الحب وطلبات الارتباط ==================== */
+        /* ==================== 11. كارت الحب وطلبات الارتباط ==================== */
         window.clearSelectedLovePartner = () => {
             selectedLovePartner = null;
             document.getElementById('selected-love-partner-box')?.classList.add('hidden');
@@ -2574,7 +2781,7 @@
                 resBox.innerHTML = matches.map(u => {
                     const av = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.nickname || u.uid, u);
                     return `
-                        <button type="button" data-love-pick="${escapeHTML(u.uid)}" class="love-pick-btn w-full flex items-center justify-between p-2 rounded-xl bg-[#12121a] border border-gray-800 hover:border-pink-500/50 text-right interactive-press">
+                        <button type="button" data-love-pick="${escapeHTML(u.uid)}" class="love-pick-btn w-full flex items-center justify-between p-2 rounded-xl bg-black/35 border border-white/10 hover:border-pink-500/50 text-right interactive-press">
                             <div class="flex items-center gap-2 min-w-0">
                                 <img src="${escapeHTML(av)}" class="w-7 h-7 rounded-full object-cover bg-gray-800">
                                 <div class="truncate">
@@ -2661,6 +2868,7 @@
                     { forceVisible: true, kind: 'love_approved', requestId }
                 );
                 evaluateCoupleHeartsTheme();
+                launchCelebrationSparkles();
                 showToast('💖 تمت الموافقة على كارت الحب!');
             } else {
                 showToast('تم رفض طلب كارت الحب');
@@ -2698,7 +2906,7 @@
                     else if (r.status === 'declined') badge = '<span class="text-red-400">✕ مرفوض</span>';
 
                     return `
-                        <div class="bg-[#12121a] border border-pink-500/25 rounded-2xl p-2.5 space-y-1.5 text-[10px]">
+                        <div class="bg-black/35 border border-pink-500/25 rounded-2xl p-2.5 space-y-1.5 text-[10px]">
                             <div class="flex items-center justify-between font-bold">
                                 <span class="text-white">💘 مع ${escapeHTML(otherLabel)}</span>
                                 ${badge}
@@ -2937,9 +3145,9 @@
             const elEngage = document.getElementById('quest-item-engage');
             const elConfess = document.getElementById('quest-item-confess');
 
-            if (elPost) elPost.className = `rounded-xl p-2 text-center border ${postOk ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-[#12121a] border-gray-800'}`;
-            if (elEngage) elEngage.className = `rounded-xl p-2 text-center border ${engageOk ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-[#12121a] border-gray-800'}`;
-            if (elConfess) elConfess.className = `rounded-xl p-2 text-center border ${confessOk ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-[#12121a] border-gray-800'}`;
+            if (elPost) elPost.className = `rounded-xl p-2 text-center border ${postOk ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-black/30 border-white/10'}`;
+            if (elEngage) elEngage.className = `rounded-xl p-2 text-center border ${engageOk ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-black/30 border-white/10'}`;
+            if (elConfess) elConfess.className = `rounded-xl p-2 text-center border ${confessOk ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-black/30 border-white/10'}`;
         }
 
         function showToast(msg) {
@@ -2951,7 +3159,7 @@
             toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
-        /* ==================== 10. الصراحة المجهولة ==================== */
+        /* ==================== 12. الصراحة المجهولة ==================== */
         async function checkDirectConfessQuery() {
             if (directConfessChecked) return;
             directConfessChecked = true;
@@ -3007,7 +3215,7 @@
             } catch (err) { showToast(`⚠️ ${firebaseErrorMessage(err)}`); }
         });
 
-        /* ==================== 11. المصادقة وحساب المستخدم ==================== */
+        /* ==================== 13. المصادقة وحساب المستخدم ==================== */
         const modeLoginTab = document.getElementById('mode-login-tab');
         const modeSignupTab = document.getElementById('mode-signup-tab');
         const loginBtn = document.getElementById('login-btn');
@@ -3387,7 +3595,7 @@
                 .catch(err => showToast(`⚠️ ${firebaseErrorMessage(err)}`));
         });
 
-        /* ==================== 12. تهيئة واجهة المستخدم ==================== */
+        /* ==================== 14. تهيئة واجهة المستخدم ==================== */
         function initAppUI() {
             if (!userData) return;
 
@@ -3517,7 +3725,7 @@
             const unlockedCount = list.filter(b => b.unlocked).length;
             if (countLbl) countLbl.innerText = `${unlockedCount}/${list.length}`;
             grid.innerHTML = list.map(b => `
-                <div class="p-2 rounded-xl border ${b.unlocked ? 'bg-amber-500/15 border-amber-400/45 text-white' : 'bg-[#060609] border-gray-800/80 text-gray-500'} flex items-center justify-between gap-1">
+                <div class="p-2 rounded-xl border ${b.unlocked ? 'bg-amber-500/15 border-amber-400/45 text-white' : 'bg-black/30 border-white/10 text-gray-500'} flex items-center justify-between gap-1">
                     <span class="font-bold truncate">${escapeHTML(b.name)}</span>
                     <span class="text-[8px] shrink-0">${b.unlocked ? '✓' : escapeHTML(b.desc)}</span>
                 </div>
@@ -3525,17 +3733,33 @@
         }
 
         window.switchTab = (tabId, btnEl) => {
+            triggerHaptic(8);
             window.activeTabId = tabId;
-            document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('.tab-content').forEach(s => {
+                s.classList.add('hidden');
+                s.classList.remove('tab-liquid-enter');
+            });
             const targetSec = document.getElementById(`tab-${tabId}`);
             if (targetSec) {
                 targetSec.classList.remove('hidden');
-                targetSec.parentElement.scrollTop = 0;
+                targetSec.classList.add('tab-liquid-enter');
+                const mainEl = document.getElementById('nxl-main-container');
+                if (mainEl) mainEl.scrollTop = 0;
             }
             const targetBtn = btnEl || document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('is-active'));
-            if (targetBtn) targetBtn.classList.add('is-active');
-            if (tabId === 'global') document.getElementById('global-unread-dot')?.classList.add('hidden');
+            if (targetBtn) {
+                targetBtn.classList.add('is-active');
+                positionNavLens(targetBtn, false);
+            }
+            // إخفاء زر المساعد الذكي عند دخول الشات العام
+            document.getElementById('nxl-ai-btn')?.classList.toggle('hidden', tabId === 'global');
+
+            if (tabId === 'global') {
+                document.getElementById('global-unread-dot')?.classList.add('hidden');
+                const box = document.getElementById('global-messages-box');
+                if (box) requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+            }
             if (tabId === 'games') populateMyWeddingFields();
         };
 
@@ -3544,18 +3768,18 @@
             return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        /* ==================== 13. المنشورات والستوري ==================== */
+        /* ==================== 15. المنشورات والستوري والتفاعلات المتعددة ==================== */
         let currentFeedFilter = 'smart';
         document.getElementById('filter-smart-btn').addEventListener('click', () => {
             currentFeedFilter = 'smart';
-            document.getElementById('filter-smart-btn').className = 'px-4 py-1.5 rounded-xl bg-[#ff2a85] text-white font-bold transition interactive-press shadow-md';
-            document.getElementById('filter-recent-btn').className = 'px-4 py-1.5 rounded-xl bg-[#12121a] text-gray-400 font-bold transition interactive-press';
+            document.getElementById('filter-smart-btn').className = 'px-4 py-1.5 rounded-full gradient-bg text-white font-bold transition interactive-press shadow-md';
+            document.getElementById('filter-recent-btn').className = 'px-4 py-1.5 rounded-full liquid-glass text-gray-300 font-bold transition interactive-press';
             renderPostsFeed(cachedPosts);
         });
         document.getElementById('filter-recent-btn').addEventListener('click', () => {
             currentFeedFilter = 'recent';
-            document.getElementById('filter-recent-btn').className = 'px-4 py-1.5 rounded-xl bg-[#ff2a85] text-white font-bold transition interactive-press shadow-md';
-            document.getElementById('filter-smart-btn').className = 'px-4 py-1.5 rounded-xl bg-[#12121a] text-gray-400 font-bold transition interactive-press';
+            document.getElementById('filter-recent-btn').className = 'px-4 py-1.5 rounded-full gradient-bg text-white font-bold transition interactive-press shadow-md';
+            document.getElementById('filter-smart-btn').className = 'px-4 py-1.5 rounded-full liquid-glass text-gray-300 font-bold transition interactive-press';
             renderPostsFeed(cachedPosts);
         });
 
@@ -3612,6 +3836,7 @@
                     imageUrl: globalPostImageBase64,
                     timestamp: Date.now(),
                     likes: {},
+                    reactions: {},
                     comments: {}
                 });
 
@@ -3652,6 +3877,41 @@
             registerSessionListener(unsub);
         }
 
+        function spawnPostHeartBurst(articleEl) {
+            if (!articleEl) return;
+            const h = document.createElement('div');
+            h.className = 'nxl-heart-burst';
+            h.innerText = '❤️';
+            articleEl.appendChild(h);
+            setTimeout(() => h.remove(), 700);
+        }
+
+        window.reactToPost = async (postId, emoji) => {
+            if (!currentUser || !postId || !emoji) return;
+            triggerHaptic(10);
+            const rRef = ref(db, `posts/${postId}/reactions/${currentUser.uid}`);
+            const snap = await get(rRef);
+            if (snap.exists() && snap.val() === emoji) {
+                await remove(rRef).catch(() => {});
+            } else {
+                await set(rRef, emoji).catch(() => {});
+                await completeDailyQuest('engage', 8, '3 تفاعلات أو أصوات');
+                const postSnap = await get(child(ref(db), `posts/${postId}`));
+                if (postSnap.exists()) {
+                    await pushUserActivity(postSnap.val().userId, `تفاعل بـ ${emoji} على منشورك`, postSnap.val().text || 'منشور على NXL');
+                }
+            }
+        };
+
+        document.getElementById('home-posts-feed')?.addEventListener('dblclick', (e) => {
+            const article = e.target.closest('article[data-post-id]');
+            if (!article) return;
+            const postId = article.dataset.postId;
+            spawnPostHeartBurst(article);
+            triggerHaptic(14);
+            window.togglePostLike(postId, true);
+        });
+
         function renderPostsFeed(postsArr) {
             const feedEl = document.getElementById('home-posts-feed');
             if (!feedEl) return;
@@ -3661,15 +3921,19 @@
             }
             const sorted = [...postsArr].sort((a, b) => {
                 if (currentFeedFilter === 'recent') return (b.timestamp || 0) - (a.timestamp || 0);
-                const sA = Object.keys(a.likes || {}).length * 3 + Object.keys(a.comments || {}).length * 5 + Object.keys(a.poll?.votes || {}).length * 2;
-                const sB = Object.keys(b.likes || {}).length * 3 + Object.keys(b.comments || {}).length * 5 + Object.keys(b.poll?.votes || {}).length * 2;
+                const sA = Object.keys(a.likes || {}).length * 3 + Object.keys(a.reactions || {}).length * 3 + Object.keys(a.comments || {}).length * 5 + Object.keys(a.poll?.votes || {}).length * 2;
+                const sB = Object.keys(b.likes || {}).length * 3 + Object.keys(b.reactions || {}).length * 3 + Object.keys(b.comments || {}).length * 5 + Object.keys(b.poll?.votes || {}).length * 2;
                 return sB !== sA ? sB - sA : (b.timestamp || 0) - (a.timestamp || 0);
             });
+
+            const reactionChoices = ['🔥', '😂', '😍', '👏'];
 
             feedEl.innerHTML = sorted.map(p => {
                 const likesMap = p.likes || {};
                 const isLiked = currentUser && Boolean(likesMap[currentUser.uid]);
                 const likeCount = Object.keys(likesMap).length;
+                const reactionsMap = p.reactions || {};
+                const myReaction = currentUser ? reactionsMap[currentUser.uid] : null;
                 const commentsArr = Object.entries(p.comments || {}).map(([k, v]) => ({ id: k, ...v }));
                 const isOwner = currentUser && p.userId === currentUser.uid;
                 const liveAuthor = allKnownUsersCache.find(u => u.uid === p.userId);
@@ -3680,7 +3944,7 @@
                 let imgHTML = '';
                 if (p.imageUrl) {
                     postImageRegistry[p.id] = p.imageUrl;
-                    imgHTML = `<div class="mt-2.5"><img src="${escapeHTML(p.imageUrl)}" loading="lazy" decoding="async" class="w-full h-52 object-cover rounded-2xl border border-gray-800 cursor-pointer" onclick="window.openPostLightbox('${escapeHTML(p.id)}')"></div>`;
+                    imgHTML = `<div class="mt-2.5"><img src="${escapeHTML(p.imageUrl)}" loading="lazy" decoding="async" class="w-full h-52 object-cover rounded-2xl border border-white/10 cursor-pointer" onclick="window.openPostLightbox('${escapeHTML(p.id)}')"></div>`;
                 }
 
                 let pollHTML = '';
@@ -3689,7 +3953,7 @@
                     const totalVotes = Object.keys(votes).length;
                     const myVote = currentUser ? votes[currentUser.uid] : undefined;
                     pollHTML = `
-                        <div class="mt-2.5 bg-[#0b0b12] border border-pink-500/30 rounded-2xl p-2.5 space-y-1.5">
+                        <div class="mt-2.5 bg-black/35 border border-pink-500/30 rounded-2xl p-2.5 space-y-1.5">
                             <div class="flex items-center justify-between text-[10px] text-pink-300 font-bold">
                                 <span>📊 ${escapeHTML(p.poll.question || 'استفتاء')}</span>
                                 <span>${totalVotes} صوت</span>
@@ -3699,7 +3963,7 @@
                                 const pct = totalVotes > 0 ? Math.round((cnt / totalVotes) * 100) : 0;
                                 const picked = Number(myVote) === idx;
                                 return `
-                                    <button type="button" onclick="window.votePollOption('${escapeHTML(p.id)}', ${idx})" class="w-full text-right rounded-xl p-2 border transition relative overflow-hidden interactive-press ${picked ? 'border-pink-400 bg-pink-500/20' : 'border-gray-800 bg-[#12121a] hover:border-gray-700'}">
+                                    <button type="button" onclick="window.votePollOption('${escapeHTML(p.id)}', ${idx})" class="w-full text-right rounded-xl p-2 border transition relative overflow-hidden interactive-press ${picked ? 'border-pink-400 bg-pink-500/20' : 'border-white/10 bg-black/30 hover:border-white/25'}">
                                         <div class="flex items-center justify-between text-[11px] font-bold text-white relative z-10">
                                             <span>${escapeHTML(opt)} ${picked ? '✓' : ''}</span>
                                             <span class="text-pink-300 text-[10px]">${pct}% (${cnt})</span>
@@ -3711,9 +3975,19 @@
                     `;
                 }
 
+                const reactionsBarHTML = `
+                    <div class="flex items-center gap-1 mt-2 flex-wrap">
+                        ${reactionChoices.map(emo => {
+                            const cnt = Object.values(reactionsMap).filter(v => v === emo).length;
+                            const active = myReaction === emo;
+                            return `<button type="button" onclick="window.reactToPost('${escapeHTML(p.id)}', '${emo}')" class="text-[10px] px-2 py-0.5 rounded-full border transition interactive-press ${active ? 'bg-pink-500/25 border-pink-400/60 text-white' : 'bg-white/5 border-white/10 text-gray-300'}">${emo}${cnt > 0 ? ` ${cnt}` : ''}</button>`;
+                        }).join('')}
+                    </div>
+                `;
+
                 const isCommentsExpanded = Boolean(expandedPostComments[p.id]);
                 return `
-                    <article class="liquid-glass p-3.5 rounded-2xl border border-gray-800 nxl-card-enter">
+                    <article data-post-id="${escapeHTML(p.id)}" class="liquid-glass p-3.5 rounded-2xl nxl-card-enter relative overflow-hidden">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="openUserProfileModal('${escapeHTML(p.userId)}')">
                                 <div class="w-9 h-9 rounded-full overflow-hidden bg-gray-800 border border-[#ff2a85]/50 shrink-0 ${postVerified ? 'nxl-verified-avatar-ring' : ''}">
@@ -3725,7 +3999,7 @@
                                         ${postBadge}
                                         ${p.moodTag ? `<span class="text-[9px] bg-pink-500/15 text-pink-200 border border-pink-500/30 px-2 py-0.5 rounded-full font-bold">${escapeHTML(p.moodTag)}</span>` : ''}
                                     </div>
-                                    <p class="text-[10px] text-gray-500">@${escapeHTML(p.username || '')} • ${escapeHTML(formatRelativeTime(p.timestamp))}</p>
+                                    <p class="text-[10px] text-gray-400">@${escapeHTML(p.username || '')} • ${escapeHTML(formatRelativeTime(p.timestamp))}</p>
                                 </div>
                             </div>
                             ${isOwner ? `<button type="button" onclick="window.deletePost('${escapeHTML(p.id)}')" class="text-[11px] text-red-400 hover:text-red-300 font-bold px-2 py-1 rounded-lg bg-red-500/10 interactive-press">حذف</button>` : ''}
@@ -3733,31 +4007,32 @@
                         ${p.text ? `<p class="mt-2.5 nxl-scalable-text text-gray-100 leading-relaxed whitespace-pre-line break-words">${escapeHTML(p.text)}</p>` : ''}
                         ${imgHTML}
                         ${pollHTML}
-                        <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-800/80 text-xs">
-                            <button type="button" onclick="window.togglePostLike('${escapeHTML(p.id)}')" class="flex items-center gap-1.5 font-bold interactive-press ${isLiked ? 'text-[#ff2a85]' : 'text-gray-400 hover:text-white'}">
+                        ${reactionsBarHTML}
+                        <div class="flex items-center justify-between mt-2.5 pt-2.5 border-t border-white/10 text-xs">
+                            <button type="button" onclick="window.togglePostLike('${escapeHTML(p.id)}')" class="flex items-center gap-1.5 font-bold interactive-press ${isLiked ? 'text-[#ff2a85]' : 'text-gray-300 hover:text-white'}">
                                 <span>${isLiked ? '❤️' : '🤍'}</span>
                                 <span>${likeCount}</span>
                             </button>
-                            <button type="button" onclick="window.togglePostComments('${escapeHTML(p.id)}')" class="flex items-center gap-1.5 text-gray-400 hover:text-white font-bold interactive-press">
+                            <button type="button" onclick="window.togglePostComments('${escapeHTML(p.id)}')" class="flex items-center gap-1.5 text-gray-300 hover:text-white font-bold interactive-press">
                                 <span>💬</span>
                                 <span>تعليقات (${commentsArr.length})</span>
                             </button>
-                            <button type="button" onclick="window.sharePostText('${escapeHTML(p.id)}')" class="flex items-center gap-1 text-gray-400 hover:text-cyan-300 font-bold interactive-press">
+                            <button type="button" onclick="window.sharePostText('${escapeHTML(p.id)}')" class="flex items-center gap-1 text-gray-300 hover:text-cyan-300 font-bold interactive-press">
                                 <span>↗️</span>
                                 <span>مشاركة</span>
                             </button>
                         </div>
-                        <div id="comments-box-${escapeHTML(p.id)}" class="${isCommentsExpanded ? '' : 'hidden'} mt-2.5 pt-2.5 border-t border-gray-800/60 space-y-2">
+                        <div id="comments-box-${escapeHTML(p.id)}" class="${isCommentsExpanded ? '' : 'hidden'} mt-2.5 pt-2.5 border-t border-white/10 space-y-2">
                             <div class="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar">
                                 ${commentsArr.map(c => `
-                                    <div class="bg-[#12121a] p-2 rounded-xl text-[11px]">
+                                    <div class="bg-black/35 p-2 rounded-xl text-[11px] border border-white/5">
                                         <span class="font-bold text-[#ff7300]">${escapeHTML(c.nickname || 'مستخدم')}:</span>
                                         <span class="text-gray-200 mr-1">${escapeHTML(c.text || '')}</span>
                                     </div>
                                 `).join('') || '<p class="text-[10px] text-gray-500">لا توجد تعليقات بعد.</p>'}
                             </div>
                             <div class="flex gap-1.5">
-                                <input type="text" id="comment-input-${escapeHTML(p.id)}" placeholder="اكتب تعليقاً..." class="flex-1 bg-[#12121a] text-xs rounded-xl px-3 py-2 text-white border border-gray-800 focus:outline-none">
+                                <input type="text" id="comment-input-${escapeHTML(p.id)}" placeholder="اكتب تعليقاً..." class="flex-1 bg-black/35 text-xs rounded-xl px-3 py-2 text-white border border-white/10 focus:outline-none">
                                 <button type="button" onclick="window.addPostComment('${escapeHTML(p.id)}')" class="gradient-bg text-white text-xs font-bold px-3 rounded-xl interactive-press">إرسال</button>
                             </div>
                         </div>
@@ -3771,13 +4046,14 @@
             document.getElementById(`comments-box-${postId}`)?.classList.toggle('hidden', !expandedPostComments[postId]);
         };
 
-        window.togglePostLike = async (postId) => {
+        window.togglePostLike = async (postId, onlyAdd = false) => {
             if (!currentUser || !postId) return;
             const likeRef = ref(db, `posts/${postId}/likes/${currentUser.uid}`);
             const snap = await get(likeRef);
             if (snap.exists()) {
-                await remove(likeRef);
+                if (!onlyAdd) await remove(likeRef);
             } else {
+                triggerHaptic(10);
                 await set(likeRef, true);
                 await completeDailyQuest('engage', 8, '3 تفاعلات أو أصوات');
                 const postSnap = await get(child(ref(db), `posts/${postId}`));
@@ -3838,11 +4114,29 @@
             }
             gridEl.innerHTML = myImgPosts.map(p => {
                 postImageRegistry[p.id] = p.imageUrl;
-                return `<div class="aspect-square rounded-xl overflow-hidden bg-[#12121a] border border-gray-800 cursor-pointer" onclick="window.openPostLightbox('${escapeHTML(p.id)}')"><img src="${escapeHTML(p.imageUrl)}" loading="lazy" decoding="async" class="w-full h-full object-cover"></div>`;
+                return `<div class="aspect-square rounded-xl overflow-hidden bg-black/40 border border-white/10 cursor-pointer" onclick="window.openPostLightbox('${escapeHTML(p.id)}')"><img src="${escapeHTML(p.imageUrl)}" loading="lazy" decoding="async" class="w-full h-full object-cover"></div>`;
             }).join('');
         }
 
-        /* ==================== 14. الشات العام ==================== */
+        /* ==================== 16. الشات العام + التمرير الذكي ==================== */
+        window.scrollChatToBottom = (boxId) => {
+            const box = document.getElementById(boxId);
+            if (!box) return;
+            box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+        };
+
+        function bindScrollBottomVisibility(boxId, btnId) {
+            const box = document.getElementById(boxId);
+            const btn = document.getElementById(btnId);
+            if (!box || !btn) return;
+            box.addEventListener('scroll', () => {
+                const distanceFromBottom = box.scrollHeight - box.scrollTop - box.clientHeight;
+                btn.classList.toggle('hidden', distanceFromBottom < 140);
+            }, { passive: true });
+        }
+        bindScrollBottomVisibility('global-messages-box', 'global-scroll-bottom-btn');
+        bindScrollBottomVisibility('private-messages-box', 'private-scroll-bottom-btn');
+
         document.getElementById('send-global-btn').addEventListener('click', sendGlobalMessage);
         document.getElementById('global-msg-input').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') { e.preventDefault(); sendGlobalMessage(); }
@@ -3931,8 +4225,8 @@
                     const replyBox = m.replyTo ? `<div class="bg-black/30 border-r-2 border-[#ff7300] px-2 py-1 rounded mb-1 text-[10px] text-gray-300">↩ ${escapeHTML(m.replyTo.nickname)}: ${escapeHTML(m.replyTo.text)}</div>` : '';
                     return `
                         <div class="flex gap-2 ${isMe ? 'justify-end' : 'justify-start'} nxl-card-enter">
-                            ${!isMe ? `<div data-uid="${escapeHTML(m.userId)}" class="open-user-trigger w-8 h-8 rounded-full overflow-hidden bg-gray-800 shrink-0 cursor-pointer border border-gray-700 ${senderVerified ? 'nxl-verified-avatar-ring' : ''}">${renderAvatarImgHTML(senderAvatar, m.privateGender, m.username || m.nickname || m.userId)}</div>` : ''}
-                            <div class="max-w-[78%] rounded-2xl px-3 py-2 text-xs ${isMe ? 'gradient-bg text-white rounded-br-none' : 'bg-[#12121a] border border-gray-800 text-gray-100 rounded-bl-none'}">
+                            ${!isMe ? `<div data-uid="${escapeHTML(m.userId)}" class="open-user-trigger w-8 h-8 rounded-full overflow-hidden bg-gray-800 shrink-0 cursor-pointer border border-white/15 ${senderVerified ? 'nxl-verified-avatar-ring' : ''}">${renderAvatarImgHTML(senderAvatar, m.privateGender, m.username || m.nickname || m.userId)}</div>` : ''}
+                            <div class="max-w-[78%] rounded-2xl px-3 py-2 text-xs ${isMe ? 'gradient-bg text-white rounded-br-none shadow-md' : 'liquid-glass text-gray-100 rounded-bl-none'}">
                                 ${!isMe ? `<div data-uid="${escapeHTML(m.userId)}" class="open-user-trigger flex items-center gap-1 text-[10px] font-bold text-[#ff7300] mb-0.5 cursor-pointer flex-wrap"><span>${escapeHTML(m.nickname || 'مستخدم')}</span>${senderBadge}</div>` : ''}
                                 ${replyBox}
                                 <p class="nxl-scalable-text leading-relaxed break-words">${escapeHTML(m.text || '')}</p>
@@ -3949,7 +4243,7 @@
             registerSessionListener(unsub);
         }
 
-        /* ==================== 15. النوت والستوري ولوحة الشرف (مستمع موحد خفيف) ==================== */
+        /* ==================== 17. النوت والستوري ولوحة الشرف وشريط المتصلين (مستمع موحد) ==================== */
         document.getElementById('save-note-btn').addEventListener('click', saveMyNote);
         document.getElementById('my-note-input')?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') { e.preventDefault(); saveMyNote(); }
@@ -3973,6 +4267,29 @@
                 note: { text: cleanText, timestamp: Date.now() }
             });
             await awardStructuredExp(2, "", 'note_publish');
+        }
+
+        function renderOnlinePresenceStrips(usersArr) {
+            const onlineUsers = usersArr.filter(u => u.uid !== currentUser?.uid && u.showOnline !== false && u.isOnline === true).slice(0, 15);
+            const html = onlineUsers.length
+                ? `<span class="text-[9px] font-black text-emerald-300 shrink-0">🟢 متصلون (${onlineUsers.length}):</span>` +
+                  onlineUsers.map(u => {
+                      const av = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.nickname || u.uid, u);
+                      return `
+                          <button type="button" onclick="openUserProfileModal('${escapeHTML(u.uid)}')" class="flex items-center gap-1 bg-white/5 border border-white/10 rounded-full pl-2 pr-1 py-0.5 shrink-0 interactive-press">
+                              <span class="w-5 h-5 rounded-full overflow-hidden bg-gray-800 relative">${renderAvatarImgHTML(av, u.privateGender, u.username || u.uid)}</span>
+                              <span class="text-[10px] font-bold text-white max-w-[64px] truncate">${escapeHTML(u.nickname)}</span>
+                          </button>
+                      `;
+                  }).join('')
+                : '';
+
+            ['global-online-strip', 'chats-online-strip'].forEach(stripId => {
+                const el = document.getElementById(stripId);
+                if (!el) return;
+                el.classList.toggle('hidden', !onlineUsers.length);
+                if (onlineUsers.length) el.innerHTML = html;
+            });
         }
 
         function renderStoriesFromUsers(usersArr) {
@@ -4010,7 +4327,7 @@
                 const uVerified = isUserVerified(u);
                 const uAv = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.nickname || u.uid, u);
                 return `
-                    <div onclick="openUserProfileModal('${escapeHTML(u.uid)}')" class="bg-[#12121a] p-2 rounded-xl border border-gray-800/80 flex items-center justify-between cursor-pointer hover:border-pink-500/40 transition">
+                    <div onclick="openUserProfileModal('${escapeHTML(u.uid)}')" class="bg-black/35 p-2 rounded-xl border border-white/10 flex items-center justify-between cursor-pointer hover:border-pink-500/40 transition">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="w-5 text-center">${rankBadge}</span>
                             <div class="w-7 h-7 rounded-full overflow-hidden bg-gray-800 shrink-0 ${uVerified ? 'nxl-verified-avatar-ring' : ''}">${renderAvatarImgHTML(uAv, u.privateGender, u.username || u.nickname || u.uid)}</div>
@@ -4033,6 +4350,7 @@
                 }
                 allKnownUsersCache = arr.filter(u => u.username);
                 renderStoriesFromUsers(arr);
+                renderOnlinePresenceStrips(allKnownUsersCache);
                 renderLeaderboardFromUsers(allKnownUsersCache);
                 evaluateCoupleHeartsTheme();
                 if (rawPrivateChatsCache.length > 0) renderFilteredPrivateChats();
@@ -4040,7 +4358,7 @@
             registerSessionListener(unsub);
         }
 
-        /* ==================== 16. الشاتات الخاصة والصراحة والنبض ==================== */
+        /* ==================== 18. الشاتات الخاصة والصراحة والنبض ==================== */
         const searchInp = document.getElementById('search-username-input');
         const searchDrop = document.getElementById('search-dropdown');
         searchInp.addEventListener('input', () => {
@@ -4058,7 +4376,7 @@
                 const uVerified = isUserVerified(u);
                 const uAv = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.nickname || u.uid, u);
                 return `
-                    <div onclick="openUserProfileModal('${escapeHTML(u.uid)}'); document.getElementById('search-dropdown').classList.add('hidden');" class="p-2.5 hover:bg-white/5 flex items-center justify-between cursor-pointer border-b border-gray-800/60 last:border-b-0">
+                    <div onclick="openUserProfileModal('${escapeHTML(u.uid)}'); document.getElementById('search-dropdown').classList.add('hidden');" class="p-2.5 hover:bg-white/5 flex items-center justify-between cursor-pointer border-b border-white/10 last:border-b-0">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <div class="w-9 h-9 rounded-full overflow-hidden bg-gray-800 shrink-0 ${uVerified ? 'nxl-verified-avatar-ring' : ''}">${renderAvatarImgHTML(uAv, u.privateGender, u.username || u.nickname || u.uid)}</div>
                             <div class="truncate">
@@ -4079,8 +4397,8 @@
                 const btn = document.getElementById(`cfilter-${k}`);
                 if (!btn) return;
                 btn.className = k === chatListMode
-                    ? 'py-1.5 rounded-lg gradient-bg text-white interactive-press'
-                    : 'py-1.5 rounded-lg bg-[#12121a] text-gray-400 border border-gray-800 interactive-press';
+                    ? 'py-1.5 rounded-xl gradient-bg text-white interactive-press'
+                    : 'py-1.5 rounded-xl bg-white/5 text-gray-300 border border-white/10 interactive-press';
             });
             renderFilteredPrivateChats();
         };
@@ -4117,9 +4435,9 @@
                 if (!currentUser) return;
                 const uid = delBtn.dataset.uid;
                 const chatId = buildCanonicalChatId(currentUser.uid, uid);
-                await Promise.all([
-                    remove(ref(db, `users/${currentUser.uid}/chats/${uid}`)).catch(() => {}),
-                    remove(ref(db, `private_chats/${chatId}`)).catch(() => {})
+                await Promise.allSettled([
+                    remove(ref(db, `users/${currentUser.uid}/chats/${uid}`)),
+                    remove(ref(db, `private_chats/${chatId}`))
                 ]);
                 if (openChatTargetUid === uid) document.getElementById('close-private-chat')?.click();
                 showToast('🗑️ تم حذف المحادثة بنجاح');
@@ -4173,7 +4491,7 @@
                 const isLastMine = c.lastSenderUid === currentUser?.uid;
 
                 return `
-                    <div data-uid="${escapeHTML(c.targetUid)}" data-nick="${escapeHTML(tNick)}" class="chat-thread-row liquid-glass p-2.5 rounded-xl border ${isPinned ? 'border-amber-400/45 bg-amber-950/10' : 'border-gray-800/80'} flex items-center justify-between gap-2 cursor-pointer hover:border-pink-500/40 transition interactive-press">
+                    <div data-uid="${escapeHTML(c.targetUid)}" data-nick="${escapeHTML(tNick)}" class="chat-thread-row liquid-glass p-2.5 rounded-2xl ${isPinned ? 'border-amber-400/45 bg-amber-950/15' : ''} flex items-center justify-between gap-2 cursor-pointer hover:border-pink-500/40 transition interactive-press">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <div class="relative w-10 h-10 rounded-full bg-gray-800 shrink-0 ${tVerified ? 'nxl-verified-avatar-ring' : ''}">
                                 <div class="w-full h-full rounded-full overflow-hidden">${renderAvatarImgHTML(tAv, liveU?.privateGender || c.targetGender, tUname || tNick || c.targetUid)}</div>
@@ -4189,8 +4507,8 @@
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             ${unread > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full gradient-bg text-white text-[9px] font-black flex items-center justify-center">${unread}</span>` : ''}
-                            <button type="button" data-uid="${escapeHTML(c.targetUid)}" data-pinned="${isPinned ? '1' : '0'}" class="chat-pin-btn text-[10px] px-1.5 py-1 rounded-lg bg-[#12121a] border border-gray-700/80 text-amber-300" title="${isPinned ? 'إلغاء التثبيت' : 'تثبيت'}">${isPinned ? '📍' : '📌'}</button>
-                            <button type="button" data-uid="${escapeHTML(c.targetUid)}" data-archived="${isArchived ? '1' : '0'}" class="chat-archive-btn text-[10px] px-1.5 py-1 rounded-lg bg-[#12121a] border border-gray-700/80 text-cyan-300" title="${isArchived ? 'استعادة' : 'أرشفة'}">${isArchived ? '📤' : '🗄️'}</button>
+                            <button type="button" data-uid="${escapeHTML(c.targetUid)}" data-pinned="${isPinned ? '1' : '0'}" class="chat-pin-btn text-[10px] px-1.5 py-1 rounded-lg bg-white/5 border border-white/10 text-amber-300" title="${isPinned ? 'إلغاء التثبيت' : 'تثبيت'}">${isPinned ? '📍' : '📌'}</button>
+                            <button type="button" data-uid="${escapeHTML(c.targetUid)}" data-archived="${isArchived ? '1' : '0'}" class="chat-archive-btn text-[10px] px-1.5 py-1 rounded-lg bg-white/5 border border-white/10 text-cyan-300" title="${isArchived ? 'استعادة' : 'أرشفة'}">${isArchived ? '📤' : '🗄️'}</button>
                             <button type="button" data-uid="${escapeHTML(c.targetUid)}" class="chat-delete-btn text-[10px] px-1.5 py-1 rounded-lg bg-rose-950/50 border border-rose-500/30 text-rose-300" title="حذف المحادثة">🗑️</button>
                         </div>
                     </div>
@@ -4270,7 +4588,7 @@
                         const sBadge = renderVerifiedBadgeHTML(senderObj);
                         const sAv = resolveSafeAvatar(senderObj?.avatarUrl || it.senderAvatar, senderObj?.privateGender, it.senderUsername || it.senderNickname || it.senderUid, senderObj);
                         return `
-                            <div onclick="window.openConfessionThreadModal('${escapeHTML(currentUser.uid)}', '${escapeHTML(it.id)}')" class="liquid-glass p-2.5 rounded-xl border border-purple-500/45 flex items-center justify-between cursor-pointer hover:border-purple-400 transition interactive-press">
+                            <div onclick="window.openConfessionThreadModal('${escapeHTML(currentUser.uid)}', '${escapeHTML(it.id)}')" class="liquid-glass p-2.5 rounded-2xl border-purple-500/45 flex items-center justify-between cursor-pointer hover:border-purple-400 transition interactive-press">
                                 <div class="flex items-center gap-2.5 min-w-0">
                                     <div class="w-9 h-9 rounded-full overflow-hidden bg-gray-800 shrink-0 ${sVerified ? 'nxl-verified-avatar-ring' : ''}">${renderAvatarImgHTML(sAv, senderObj?.privateGender, it.senderUsername || it.senderNickname || it.senderUid)}</div>
                                     <div class="min-w-0">
@@ -4296,7 +4614,7 @@
                         ? `${it.senderNickname || 'مستخدم'} (@${it.senderUsername || ''})`
                         : '🎭 مجهول الهوية';
                     return `
-                        <div class="bg-[#12121a] p-3 rounded-2xl border border-purple-500/25 space-y-2">
+                        <div class="bg-black/35 p-3 rounded-2xl border border-purple-500/25 space-y-2">
                             <div class="flex justify-between items-center text-[10px]">
                                 <span class="font-bold ${isRevealed ? 'text-emerald-300' : 'text-purple-300'}">${escapeHTML(senderLabel)}</span>
                                 <span class="text-gray-500">${escapeHTML(formatRelativeTime(it.lastActivity || it.timestamp))}</span>
@@ -4364,7 +4682,7 @@
 
                 if (msgsEl) {
                     const rows = [
-                        `<div class="bg-[#12121a] border border-purple-500/30 rounded-2xl p-2.5 text-white"><div class="text-[9px] text-purple-300 font-bold mb-0.5">${isRevealed ? escapeHTML(`${d.senderNickname || 'مستخدم'} (@${d.senderUsername || ''})`) : '🎭 مجهول'}</div><p class="leading-relaxed">${escapeHTML(d.text || '')}</p></div>`
+                        `<div class="bg-black/40 border border-purple-500/30 rounded-2xl p-2.5 text-white"><div class="text-[9px] text-purple-300 font-bold mb-0.5">${isRevealed ? escapeHTML(`${d.senderNickname || 'مستخدم'} (@${d.senderUsername || ''})`) : '🎭 مجهول'}</div><p class="leading-relaxed">${escapeHTML(d.text || '')}</p></div>`
                     ];
                     if (d.ownerReply) {
                         rows.push(`<div class="gradient-bg rounded-2xl p-2.5 text-white mr-6"><div class="text-[9px] text-white/80 font-bold mb-0.5">رد صاحب الصندوق</div><p class="leading-relaxed">${escapeHTML(d.ownerReply)}</p></div>`);
@@ -4427,7 +4745,25 @@
             showToast('🔗 تم نسخ رابط الصراحة الخاص بك!');
         };
 
-        /* ==================== الشات الخاص ونبض الوفاء ==================== */
+        /* ==================== الشات الخاص ونبض الوفاء + تثبيت الرسائل ==================== */
+        window.pinPrivateMessage = async (msgId) => {
+            if (!openChatId || !msgId) return;
+            const found = latestPrivateMessagesList.find(m => m.id === msgId);
+            if (!found) return;
+            const pinText = (found.text || (found.imageUrl ? '📷 صورة' : '')).slice(0, 90);
+            await update(ref(db, `chats_meta/${openChatId}`), {
+                pinnedMessage: { id: msgId, text: pinText, senderName: found.senderName || '', pinnedAt: Date.now() }
+            }).catch(() => {});
+            showToast('📌 تم تثبيت الرسالة أعلى المحادثة');
+        };
+
+        window.unpinPrivateMessage = async () => {
+            if (!openChatId) return;
+            await remove(ref(db, `chats_meta/${openChatId}/pinnedMessage`)).catch(() => {});
+            document.getElementById('private-pinned-banner')?.classList.add('hidden');
+            showToast('تم إلغاء تثبيت الرسالة');
+        };
+
         window.openPrivateChat = async (targetUid, targetName) => {
             if (!currentUser || !targetUid || targetUid === currentUser.uid) return;
             cleanupPrivateChatListeners();
@@ -4473,12 +4809,24 @@
             activeChatMetaUnsub = onValue(ref(db, `chats_meta/${chatId}`), async (snap) => {
                 if (openChatId !== chatId) return;
                 const badge = document.getElementById('soul-pulse-badge');
+                const pinBanner = document.getElementById('private-pinned-banner');
+                const pinTextEl = document.getElementById('private-pinned-text');
+
                 if (!snap.exists()) {
                     currentSoulPulseDays = 1;
                     if (badge) { badge.classList.remove('hidden'); badge.innerText = '❤️ 1ي'; }
+                    pinBanner?.classList.add('hidden');
                     return;
                 }
                 const meta = snap.val();
+
+                if (meta.pinnedMessage?.text && pinBanner && pinTextEl) {
+                    pinTextEl.innerText = meta.pinnedMessage.text;
+                    pinBanner.classList.remove('hidden');
+                } else {
+                    pinBanner?.classList.add('hidden');
+                }
+
                 let count = Number(meta.pulseCount) || 1;
                 const lastSender = meta.lastSenderUid;
                 const lastDate = meta.lastPulseDate || getTodayDateKey();
@@ -4524,6 +4872,11 @@
             const replyBtn = e.target.closest('.priv-reply-btn');
             if (replyBtn) {
                 window.setPrivateReply(replyBtn.dataset.msgId, replyBtn.dataset.msgNick || 'مستخدم', replyBtn.dataset.msgText || '');
+                return;
+            }
+            const pinBtn = e.target.closest('.priv-pin-btn');
+            if (pinBtn) {
+                window.pinPrivateMessage(pinBtn.dataset.msgId);
                 return;
             }
             const copyBtn = e.target.closest('.priv-copy-btn');
@@ -4579,7 +4932,7 @@
 
                 return `
                     <div class="flex ${isMe ? 'justify-end' : 'justify-start'} nxl-card-enter">
-                        <div class="max-w-[80%] rounded-2xl px-3 py-2 text-xs ${isMe ? 'gradient-bg text-white rounded-br-none' : 'bg-[#12121a] border border-gray-800 text-gray-100 rounded-bl-none'}">
+                        <div class="max-w-[80%] rounded-2xl px-3 py-2 text-xs ${isMe ? 'gradient-bg text-white rounded-br-none shadow-md' : 'liquid-glass text-gray-100 rounded-bl-none'}">
                             ${replyHTML}
                             ${mediaHTML}
                             ${cleanText ? `<p class="nxl-scalable-text leading-relaxed break-words ${mediaHTML ? 'mt-1' : ''}">${cleanText}</p>` : ''}
@@ -4587,6 +4940,7 @@
                                 <span class="flex items-center gap-1">${escapeHTML(timeStr)} ${statusTick}</span>
                                 <span class="flex items-center gap-2">
                                     <button type="button" data-msg-id="${escapeHTML(m.id)}" data-msg-nick="${escapeHTML(m.senderName || (isMe ? 'أنت' : openChatTargetName))}" data-msg-text="${escapeHTML(replyPreviewSnippet)}" class="priv-reply-btn underline font-bold">رد</button>
+                                    <button type="button" data-msg-id="${escapeHTML(m.id)}" class="priv-pin-btn underline">تثبيت</button>
                                     ${cleanText ? `<button type="button" data-msg-id="${escapeHTML(m.id)}" class="priv-copy-btn underline">نسخ</button>` : ''}
                                     ${isMe ? `<button type="button" data-msg-id="${escapeHTML(m.id)}" class="priv-del-btn underline text-rose-100">حذف</button>` : ''}
                                 </span>
@@ -4668,6 +5022,7 @@
             if (btn) btn.disabled = true;
             try {
                 await pushPrivateMessagePayload("❤️‍🔥 نبضة وفاء متصلة!", "", false, true);
+                triggerHaptic(15);
                 showToast('❤️‍🔥 تم إرسال نبضة الوفاء');
             } catch (err) {
                 showToast(`⚠️ تعذر إرسال النبضة: ${firebaseErrorMessage(err)}`);
@@ -4769,7 +5124,7 @@
             const targetObj = allKnownUsersCache.find(u => u.uid === targetUid);
             const targetAv = resolveSafeAvatar(targetObj?.avatarUrl, targetObj?.privateGender, targetObj?.username || targetName || targetUid, targetObj);
 
-            await Promise.all([
+            await Promise.allSettled([
                 update(ref(db, `users/${currentUser.uid}/chats/${targetUid}`), {
                     targetUid,
                     targetNickname: targetName,
@@ -4915,7 +5270,7 @@
             showToast('📣 تم نشر بطاقة نبض الوفاء في المنشورات!');
         };
 
-        /* ==================== 17. مودال معلومات المستخدم ==================== */
+        /* ==================== 19. مودال معلومات المستخدم ==================== */
         window.openUserProfileModal = async (uid) => {
             if (!uid) return;
             const snap = await get(child(ref(db), `users/${uid}`));
@@ -4992,7 +5347,7 @@
         };
         document.getElementById('close-modal-btn').addEventListener('click', () => document.getElementById('user-modal').classList.add('hidden'));
 
-        /* ==================== 18. الألعاب ==================== */
+        /* ==================== 20. الألعاب ==================== */
         let reflexScore = 0, reflexBest = 0, reflexTimeLeft = 10, reflexTimerId = null, reflexActive = false;
         window.openReflexGameModal = () => {
             reflexBest = Math.max(reflexBest, Number(userData?.bestReflexScore) || 0);
@@ -5018,6 +5373,7 @@
                     if (isNewBest) {
                         reflexBest = reflexScore;
                         document.getElementById('reflex-best').innerText = reflexBest;
+                        launchCelebrationSparkles();
                         if (currentUser) await update(ref(db, `users/${currentUser.uid}`), { bestReflexScore: reflexBest }).catch(() => {});
                     }
                     await awardStructuredExp(earnedCoins, `⚡ تحدي السرعة (${reflexScore} نقطة${isNewBest ? ' - رقم جديد!' : ''})`, 'reflex_game');
@@ -5026,6 +5382,7 @@
         };
         window.tapReflexTarget = () => {
             if (!reflexActive) return showToast('💡 اضغط "ابدأ الجولة" أولاً');
+            triggerHaptic(6);
             reflexScore++;
             document.getElementById('reflex-score').innerText = reflexScore;
         };
@@ -5173,7 +5530,7 @@
             showToast('📣 تم نشر كارت الحب في المنشورات!');
         };
 
-        /* ==================== 19. المساعد الذكي المتطور ==================== */
+        /* ==================== 21. المساعد الذكي المتطور ==================== */
         document.getElementById('nxl-ai-btn').addEventListener('click', () => document.getElementById('nxl-ai-panel').classList.remove('hidden'));
         document.getElementById('close-ai-btn').addEventListener('click', () => document.getElementById('nxl-ai-panel').classList.add('hidden'));
         document.getElementById('send-ai-btn').addEventListener('click', () => handleAiMessage());
@@ -5187,7 +5544,7 @@
                 box.innerHTML = `
                     <div class="flex gap-2 w-full justify-start">
                         <div class="w-7 h-7 rounded-full gradient-bg flex items-center justify-center text-white text-[10px] font-bold shrink-0">NXL</div>
-                        <div class="p-2.5 text-xs rounded-2xl bg-[#12121a] border border-gray-800 text-white rounded-tl-none max-w-[85%] leading-relaxed">
+                        <div class="p-2.5 text-xs rounded-2xl liquid-glass text-white rounded-tl-none max-w-[85%] leading-relaxed">
                             تم مسح سياق المحادثة وبدء سياق جديد. كيف أساعدك الآن؟ ⚡
                         </div>
                     </div>
@@ -5215,7 +5572,7 @@
                 div.appendChild(av);
             }
             const bubble = document.createElement('div');
-            bubble.className = `p-2.5 text-xs rounded-2xl max-w-[85%] leading-relaxed whitespace-pre-line ${isUser ? 'gradient-bg text-white rounded-br-none' : 'bg-[#12121a] border border-gray-800 text-white rounded-tl-none'}`;
+            bubble.className = `p-2.5 text-xs rounded-2xl max-w-[85%] leading-relaxed whitespace-pre-line ${isUser ? 'gradient-bg text-white rounded-br-none' : 'liquid-glass text-white rounded-tl-none'}`;
             bubble.innerText = text;
             div.appendChild(bubble);
             box.appendChild(div);
