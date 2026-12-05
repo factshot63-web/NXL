@@ -5893,6 +5893,11 @@
             appendAiBubble(webSummary, 'ai');
             aiConversationHistory.push({ role: 'ai', text: webSummary });
         }
+       if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+} 
     </script>
 </body>
 </html>
