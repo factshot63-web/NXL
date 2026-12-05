@@ -95,6 +95,50 @@
             animation: heartBurst 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
+        /* ==================== أنيميشن اللوجو المتحرك أثناء الرفع والانتظار ==================== */
+        @keyframes nxlOrbitSpin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.06); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        @keyframes nxlOrbitReverse {
+            0% { transform: rotate(360deg) scale(1.04); }
+            50% { transform: rotate(180deg) scale(0.96); }
+            100% { transform: rotate(0deg) scale(1.04); }
+        }
+        @keyframes nxlLogoMorph {
+            0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 12px rgba(255, 42, 133, 0.6)); }
+            50% { transform: scale(1.1) rotate(6deg); filter: drop-shadow(0 0 22px rgba(0, 245, 212, 0.85)); }
+        }
+        .nxl-loader-ring-1 {
+            border: 2.5px solid transparent;
+            border-top-color: #00f5d4;
+            border-right-color: #ff2a85;
+            animation: nxlOrbitSpin 1.3s linear infinite;
+        }
+        .nxl-loader-ring-2 {
+            border: 2px solid transparent;
+            border-bottom-color: #ff7300;
+            border-left-color: #00f5d4;
+            animation: nxlOrbitReverse 1.8s linear infinite;
+        }
+        .nxl-loader-core {
+            animation: nxlLogoMorph 1.6s ease-in-out infinite;
+        }
+
+        /* حماية صور العرض الواحد */
+        .view-once-protected {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            pointer-events: none;
+            transition: filter 0.12s ease, transform 0.15s ease;
+        }
+        .view-once-blurred {
+            filter: blur(30px) brightness(0.45);
+            transform: scale(0.97);
+        }
+
         /* ==================== خامات Liquid Glass للبطاقات والأزرار ==================== */
         .liquid-glass {
             background: linear-gradient(160deg, rgba(34, 34, 50, 0.62) 0%, rgba(16, 16, 26, 0.78) 100%);
@@ -109,7 +153,6 @@
         }
         .liquid-glass:hover { border-color: rgba(255, 42, 133, 0.36); }
 
-        /* كبسولة/زر Liquid Glass موحد لكل أزرار التطبيق مثل الفيديو */
         .lg-pill, .lg-circle {
             position: relative;
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
@@ -132,7 +175,6 @@
                 0 0 14px rgba(255, 42, 133, 0.25);
         }
 
-        /* مجموعة أزرار كبسولية متصلة مثل هيدر iOS 26 في الفيديو */
         .lg-capsule-group {
             display: inline-flex;
             align-items: center;
@@ -155,7 +197,6 @@
             box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.10), 0 8px 24px rgba(0, 0, 0, 0.42);
         }
 
-        /* شريط التبويب السفلي - Liquid Glass مع عدسة عائمة متحركة */
         .nxl-liquid-nav {
             position: fixed;
             bottom: calc(10px + var(--safe-bottom));
@@ -290,14 +331,26 @@
 </head>
 <body class="select-none">
 
+    <!-- شاشة التحميل والرفع المتحركة باللوجو الجديد -->
+    <div id="nxl-global-loader" class="fixed inset-0 z-[100] bg-[#060609]/80 backdrop-blur-xl hidden flex flex-col items-center justify-center gap-3 pointer-events-auto">
+        <div class="relative w-24 h-24 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full nxl-loader-ring-1"></div>
+            <div class="absolute inset-2 rounded-full nxl-loader-ring-2"></div>
+            <div class="w-16 h-16 rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] shadow-2xl nxl-loader-core flex items-center justify-center">
+                <img src="image.png" alt="NXL" class="w-full h-full object-cover">
+            </div>
+        </div>
+        <p id="nxl-loader-text" class="text-xs font-black text-white tracking-wide lg-pill px-4 py-1.5">جاري المعالجة...</p>
+    </div>
+
     <!-- تنبيه عام -->
     <div id="nxl-toast" style="top: calc(4.75rem + var(--safe-top));" class="fixed left-1/2 -translate-x-1/2 z-[95] lg-pill px-4 py-2 text-white text-[11px] font-bold shadow-2xl hidden pointer-events-none text-center max-w-[90vw]"></div>
 
     <!-- شاشة تسجيل الدخول وإنشاء الحساب -->
     <div id="auth-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060609] px-6 safe-screen-top">
         <div class="text-center max-w-sm w-full liquid-glass p-7 rounded-3xl lg-sheet-enter">
-            <div class="w-16 h-16 mx-auto rounded-full gradient-bg flex items-center justify-center mb-3 shadow-xl shadow-[#ff2a85]/40">
-                <span class="text-xl font-black tracking-wider text-white">NXL</span>
+            <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] mb-3 shadow-xl shadow-[#ff2a85]/35 flex items-center justify-center">
+                <img src="image.png" alt="NXL" class="w-full h-full object-cover">
             </div>
             <h1 class="text-xl font-bold mb-1">مرحباً بك في <span class="gradient-text">NXL Ultimate</span></h1>
             <p class="text-[11px] text-gray-400 mb-4">المنصة الاجتماعية التفاعلية المتكاملة</p>
@@ -343,12 +396,14 @@
         </div>
     </div>
 
-    <!-- الهيدر العلوي بأزرار وكبسولات Liquid Glass مثل الفيديو -->
+    <!-- الهيدر العلوي -->
     <header id="nxl-top-header" class="nxl-header-glass safe-top-bar pb-2.5 px-3 border-b border-white/10 flex items-center justify-between gap-1.5 shrink-0 z-40 w-full relative">
         <div class="flex items-center gap-2 min-w-0">
             <button type="button" id="open-settings-drawer-btn" onclick="window.openSettingsDrawer()" class="lg-circle w-9 h-9 text-white text-sm font-black shrink-0" title="الإعدادات والملف الشخصي">☰</button>
             <div class="lg-pill px-2.5 py-1 flex items-center gap-1.5 min-w-0">
-                <div class="w-6 h-6 rounded-full gradient-bg flex items-center justify-center font-black text-[9px] text-white shadow-md shrink-0">NXL</div>
+                <div class="w-6 h-6 rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] shadow-md shrink-0">
+                    <img src="image.png" alt="NXL" class="w-full h-full object-cover">
+                </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1">
                         <span class="text-[10px] font-extrabold text-white">NXL</span>
@@ -362,6 +417,9 @@
         </div>
 
         <div class="lg-capsule-group shrink-0">
+            <button type="button" onclick="window.openProfileRadarModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-pink-200 hover:bg-white/10 text-xs font-bold relative transition" title="رادار البروفايل">
+                👁️ <span id="radar-unread-dot" class="hidden absolute top-1 right-1 w-2 h-2 bg-pink-500 rounded-full"></span>
+            </button>
             <button type="button" onclick="window.openActivityModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-cyan-200 hover:bg-white/10 text-xs font-bold relative transition" title="الطلبات والتنبيهات">
                 🔔 <span id="activity-unread-dot" class="hidden absolute top-1 right-1 w-2 h-2 bg-cyan-400 rounded-full"></span>
             </button>
@@ -520,7 +578,6 @@
 
         <!-- 1. تبويب الرئيسية -->
         <section id="tab-home" class="tab-content p-3 pb-28 max-w-md mx-auto space-y-3">
-            <!-- شريط بحث المنشورات الفوري (ميزة جديدة) -->
             <div class="liquid-glass px-3 py-1.5 rounded-full flex items-center gap-2">
                 <span class="text-xs text-gray-400">🔍</span>
                 <input type="text" id="feed-search-input" placeholder="ابحث في المنشورات بالاسم أو الكلمة..." class="flex-1 bg-transparent text-[11px] text-white focus:outline-none">
@@ -579,10 +636,12 @@
 
             <div class="grid grid-cols-3 gap-2">
                 <button type="button" onclick="document.getElementById('nxl-ai-panel').classList.remove('hidden')" class="liquid-glass p-2 rounded-2xl border-[#ff2a85]/40 flex items-center gap-1.5 text-right interactive-press">
-                    <div class="w-7 h-7 rounded-full gradient-bg flex items-center justify-center font-black text-[9px] text-white shrink-0">AI</div>
+                    <div class="w-7 h-7 rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] shrink-0">
+                        <img src="image.png" alt="AI" class="w-full h-full object-cover">
+                    </div>
                     <div class="min-w-0">
                         <h2 class="text-[10px] font-bold text-white truncate">مساعد NXL</h2>
-                        <p class="text-[8px] text-gray-400 truncate">سياق + بحث ويب</p>
+                        <p class="text-[8px] text-gray-400 truncate">دعم + بحث ذكي</p>
                     </div>
                 </button>
                 <button type="button" onclick="window.openConfessionsInbox()" class="liquid-glass p-2 rounded-2xl border-purple-500/40 flex items-center gap-1.5 text-right interactive-press">
@@ -592,11 +651,11 @@
                         <p class="text-[8px] text-gray-400 truncate">رد وكشف هوية</p>
                     </div>
                 </button>
-                <button type="button" onclick="window.openActivityModal()" class="liquid-glass p-2 rounded-2xl border-cyan-500/40 flex items-center gap-1.5 text-right interactive-press">
-                    <div class="w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-xs shrink-0">🔔</div>
+                <button type="button" onclick="window.openProfileRadarModal()" class="liquid-glass p-2 rounded-2xl border-pink-500/40 flex items-center gap-1.5 text-right interactive-press">
+                    <div class="w-7 h-7 rounded-full bg-pink-500/20 border border-pink-400/50 flex items-center justify-center text-xs shrink-0">👁️</div>
                     <div class="min-w-0">
-                        <h2 class="text-[10px] font-bold text-cyan-200 truncate">الطلبات</h2>
-                        <p class="text-[8px] text-gray-400 truncate">عقود وكروت</p>
+                        <h2 class="text-[10px] font-bold text-pink-200 truncate">رادار الزوار</h2>
+                        <p class="text-[8px] text-gray-400 truncate">مين زار ملفك؟</p>
                     </div>
                 </button>
             </div>
@@ -651,7 +710,7 @@
             <div id="home-posts-feed" class="space-y-3"></div>
         </section>
 
-        <!-- 2. تبويب الشات العام (بدون فراغ تحت خانة الكتابة) -->
+        <!-- 2. تبويب الشات العام -->
         <section id="tab-global" class="tab-content hidden h-full flex flex-col max-w-md mx-auto pb-[calc(5.25rem+var(--safe-bottom))] relative">
             <div class="mx-3 mt-2 liquid-glass rounded-full px-3.5 py-2 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
@@ -665,7 +724,6 @@
 
             <div id="global-messages-box" class="flex-1 overflow-y-auto px-3 py-2 space-y-2.5 custom-scrollbar"></div>
 
-            <!-- مؤشر الكتابة في الشات العام (ميزة جديدة) -->
             <div id="global-typing-indicator" class="hidden px-4 py-1 text-[10px] text-pink-300 font-bold shrink-0"></div>
 
             <button type="button" id="global-scroll-bottom-btn" onclick="window.scrollChatToBottom('global-messages-box')" class="hidden absolute left-4 bottom-[calc(9.75rem+var(--safe-bottom))] z-30 lg-pill border-pink-400/50 text-white text-[10px] font-black px-3 py-1.5 shadow-xl">⬇️ أحدث الرسائل</button>
@@ -682,7 +740,7 @@
             </div>
         </section>
 
-        <!-- 3. تبويب الألعاب والأنشطة المنظمة -->
+        <!-- 3. تبويب الألعاب -->
         <section id="tab-games" class="tab-content hidden p-3 pb-28 max-w-md mx-auto space-y-3">
             <div class="liquid-glass p-3.5 rounded-2xl border-pink-500/35 flex items-center justify-between">
                 <div>
@@ -788,7 +846,7 @@
                 <div id="wedding-contracts-feed" class="space-y-2.5"></div>
             </div>
 
-            <!-- 2. قسم كارت الحب المشترك وثيم القلوب -->
+            <!-- 2. قسم كارت الحب -->
             <div id="game-zone-lovecard" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-pink-500/50 shadow-xl space-y-3">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-pink-300">💘 كارت الحب وثيم القلوب</h2>
@@ -918,7 +976,7 @@
                 </div>
             </div>
 
-            <!-- 4. قسم لوحة الشرف -->
+            <!-- 4. لوحة الشرف -->
             <div id="game-zone-leaderboard" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-emerald-500/45 shadow-lg space-y-2">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-bold flex items-center gap-1.5"><span class="text-lg">🏆</span> لوحة أساطير NXL (Top 10)</h2>
@@ -964,10 +1022,12 @@
 
             <div onclick="document.getElementById('nxl-ai-panel').classList.remove('hidden')" class="liquid-glass p-2.5 rounded-3xl border-[#ff2a85]/50 flex items-center justify-between cursor-pointer hover:border-pink-500/70 transition interactive-press">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white font-black text-xs shrink-0 shadow-md">NXL</div>
+                    <div class="w-10 h-10 rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] shrink-0 shadow-md">
+                        <img src="image.png" alt="NXL AI" class="w-full h-full object-cover">
+                    </div>
                     <div>
-                        <h4 class="font-bold text-white text-xs">NXL AI (المساعد الذكي المتطور)</h4>
-                        <p class="text-[9px] text-[#ff7300] font-semibold">فهم سياق + بحث ويب وتلخيص + نوت وكروت ⚡</p>
+                        <h4 class="font-bold text-white text-xs">مساعد ودعم NXL الذكي</h4>
+                        <p class="text-[9px] text-[#ff7300] font-semibold">يشرح كل ميزات التطبيق + بحث ويب + نوت وكروت ⚡</p>
                     </div>
                 </div>
                 <span class="lg-pill text-[10px] text-pink-200 px-3 py-1 font-bold">دردشة AI 🤖</span>
@@ -997,6 +1057,16 @@
                 </div>
                 <p id="profile-username-display" class="text-xs text-[#ff7300] font-bold mb-1">@username</p>
                 <p id="profile-bio-display" class="text-[11px] text-gray-300 italic mb-3 px-3"></p>
+
+                <!-- بطاقة المعجب السري ورادار البروفايل (ميزة جديدة) -->
+                <div class="mb-3 bg-gradient-to-r from-pink-950/40 via-black/30 to-purple-950/40 border border-pink-400/40 rounded-2xl p-3 text-right space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-black text-pink-200">👁️ رادار البروفايل والمعجب السري</span>
+                        <span id="profile-radar-count-badge" class="text-[9px] px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-200 font-black">0 زيارة</span>
+                    </div>
+                    <p id="secret-admirer-summary" class="text-[10px] text-gray-300 leading-relaxed">جاري تحليل زيارات ملفك الشخصي...</p>
+                    <button type="button" onclick="window.openProfileRadarModal()" class="w-full py-1.5 lg-pill text-[10px] font-black text-pink-100">🕵️ فتح رادار الزوار وكشف المعجب السري</button>
+                </div>
 
                 <div class="mb-3 bg-gradient-to-r from-teal-950/35 via-black/30 to-pink-950/35 border border-teal-400/35 rounded-2xl p-2.5 text-right space-y-2">
                     <div class="flex items-center justify-between gap-2">
@@ -1079,7 +1149,19 @@
         </section>
     </main>
 
-    <!-- قائمة الإجراءات السريعة Liquid Glass (ميزة جديدة) -->
+    <!-- مودال رادار البروفايل والمعجب السري (ميزة جديدة) -->
+    <div id="profile-radar-modal" class="fixed inset-0 bg-black/80 z-[72] flex items-center justify-center hidden px-4 backdrop-blur-md safe-screen-top" onclick="if(event.target===this) document.getElementById('profile-radar-modal').classList.add('hidden')">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-pink-500/50 p-5 shadow-2xl relative max-h-[82vh] flex flex-col">
+            <button onclick="document.getElementById('profile-radar-modal').classList.add('hidden')" class="lg-circle w-7 h-7 absolute top-3 left-3 text-gray-200 text-lg">&times;</button>
+            <h3 class="text-sm font-black text-pink-300 mb-1 text-center">👁️ رادار البروفايل والمعجب السري</h3>
+            <p class="text-[10px] text-gray-400 mb-3 text-center">تعرف على عدد الزيارات ومدة المشاهدة — واكشف هوية الزائر بـ 15 عملة</p>
+            <div id="profile-radar-list" class="flex-1 overflow-y-auto space-y-2 custom-scrollbar text-right text-xs">
+                <p class="text-center text-xs text-gray-500 py-6">لا توجد زيارات مسجلة بعد.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- قائمة الإجراءات السريعة Liquid Glass -->
     <div id="quick-actions-sheet" class="fixed inset-0 z-[88] bg-black/70 backdrop-blur-md hidden flex items-end justify-center p-3 safe-bottom-bar" onclick="if(event.target===this) window.closeQuickActionsSheet()">
         <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl p-3.5 space-y-2">
             <div class="text-center text-xs font-black text-white pb-1 border-b border-white/10" id="quick-actions-title">خيارات سريعة</div>
@@ -1088,7 +1170,7 @@
         </div>
     </div>
 
-    <!-- مودال المحفظة المستقلة + سجل العمليات المنفصل -->
+    <!-- مودال المحفظة المستقلة -->
     <div id="wallet-modal" class="fixed inset-0 bg-black/80 z-[75] flex items-center justify-center hidden px-4 backdrop-blur-md safe-screen-top" onclick="if(event.target===this) window.closeWalletModal()">
         <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-amber-500/55 p-4 shadow-2xl relative space-y-3 max-h-[86vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
@@ -1144,7 +1226,7 @@
         <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-cyan-500/50 p-5 shadow-2xl relative max-h-[82vh] flex flex-col">
             <button onclick="document.getElementById('activity-modal').classList.add('hidden')" class="lg-circle w-7 h-7 absolute top-3 left-3 text-gray-200 text-lg">&times;</button>
             <h3 class="text-sm font-black text-cyan-300 mb-1 text-center">🔔 الطلبات والتنبيهات</h3>
-            <p class="text-[10px] text-gray-400 mb-2 text-center">التفاعلات والطلبات لحظياً — كشف المجهول بـ 15 عملة</p>
+            <p class="text-[10px] text-gray-400 mb-2 text-center">التفاعلات، النسخ، والطلبات لحظياً — كشف المجهول بـ 15 عملة</p>
             <div class="flex items-center justify-between mb-3 gap-2">
                 <button type="button" onclick="window.clearAllActivities()" class="flex-1 py-1.5 lg-pill text-rose-200 text-[10px] font-black">🧹 تنظيف كل الإشعارات</button>
                 <button type="button" onclick="document.getElementById('activity-modal').classList.add('hidden')" class="px-3.5 py-1.5 lg-pill text-gray-200 text-[10px] font-bold">إغلاق</button>
@@ -1155,7 +1237,7 @@
         </div>
     </div>
 
-    <!-- شاشة الشات الخاص ونبض الوفاء بأزرار وكبسولات Liquid Glass مثل الفيديو -->
+    <!-- شاشة الشات الخاص -->
     <div id="private-chat-window" class="fixed inset-0 z-50 bg-[#060609] flex flex-col hidden">
         <header class="nxl-header-glass safe-top-bar pb-2 px-3 border-b border-white/10 flex items-center justify-between shrink-0 gap-1.5">
             <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -1190,6 +1272,8 @@
             <button type="button" onclick="window.unpinPrivateMessage()" class="lg-circle w-5 h-5 text-rose-300 font-bold shrink-0">✕</button>
         </div>
 
+        <div id="private-retract-alert" class="hidden px-3 py-1.5 bg-amber-500/15 border-b border-amber-400/35 text-amber-200 text-[10px] font-bold text-center shrink-0"></div>
+
         <div id="private-chat-search-bar" class="hidden px-3 py-1.5 bg-[#0b0b12]/90 border-b border-white/10 flex items-center gap-2 shrink-0">
             <input type="text" id="private-chat-search-input" placeholder="ابحث عن كلمة داخل رسائل هذه المحادثة..." class="flex-1 bg-black/40 text-[11px] rounded-full px-3.5 py-1.5 text-white border border-white/15 focus:outline-none focus:border-pink-500">
             <button type="button" onclick="window.clearPrivateChatSearch()" class="lg-pill px-2.5 py-1 text-[10px] text-gray-200 font-bold">إلغاء</button>
@@ -1221,7 +1305,7 @@
             <div id="private-img-preview-container" class="hidden relative bg-black/40 p-2 rounded-2xl mb-2 border border-white/15 w-max">
                 <img id="private-img-preview" class="h-14 w-14 object-cover rounded-xl">
                 <label class="text-[10px] text-orange-400 flex items-center gap-1 mt-1 cursor-pointer font-bold">
-                    <input type="checkbox" id="view-once-check" class="accent-orange-500"> 👻 صورة تختفي (View Once)
+                    <input type="checkbox" id="view-once-check" class="accent-orange-500"> 👻 صورة تختفي (حماية بالضغط المطول)
                 </label>
                 <button id="cancel-private-img" class="lg-circle absolute -top-2 -right-2 bg-red-500 text-white w-5 h-5 text-xs">×</button>
             </div>
@@ -1330,11 +1414,19 @@
         <img id="post-lightbox-img" class="max-w-full max-h-[82vh] rounded-3xl border border-[#ff2a85]/40 shadow-2xl object-contain lg-sheet-enter" onclick="event.stopPropagation()">
     </div>
 
-    <!-- عارض صور العرض الواحد -->
-    <div id="view-once-modal" class="fixed inset-0 z-[75] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center hidden p-4">
-        <button id="close-view-once" class="lg-circle w-9 h-9 absolute top-6 left-6 text-white text-2xl font-bold">&times;</button>
-        <p class="text-orange-400 text-xs font-bold mb-3">👻 صورة تختفي فور إغلاقها!</p>
-        <img id="view-once-img" class="max-w-full max-h-[80vh] rounded-3xl border border-orange-500 shadow-2xl object-contain lg-sheet-enter">
+    <!-- عارض صور العرض الواحد المحمي بالضغط المطول + العلامة المائية -->
+    <div id="view-once-modal" class="fixed inset-0 z-[78] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center hidden p-4 select-none">
+        <button id="close-view-once" class="lg-circle w-9 h-9 absolute top-6 left-6 text-white text-2xl font-bold z-30">&times;</button>
+        <p class="text-orange-300 text-xs font-black mb-1 text-center">👻 صورة سرية للعرض الواحد — محمية</p>
+        <p class="text-gray-400 text-[10px] mb-3 text-center">اضغط مطولاً على الصورة للمشاهدة • تتحول لضباب فور رفع إصبعك أو مغادرة الشاشة</p>
+        <div id="view-once-hold-zone" class="relative max-w-full max-h-[72vh] rounded-3xl overflow-hidden border-2 border-orange-500/70 shadow-2xl touch-none cursor-pointer">
+            <img id="view-once-img" draggable="false" class="max-w-full max-h-[72vh] object-contain view-once-protected view-once-blurred">
+            <div id="view-once-watermark" class="absolute inset-0 pointer-events-none flex items-center justify-center opacity-25 text-white text-xs font-black tracking-widest -rotate-12 select-none"></div>
+            <div id="view-once-hold-hint" class="absolute inset-0 flex flex-col items-center justify-center bg-black/35 pointer-events-none text-center px-4">
+                <span class="text-3xl mb-1">👆</span>
+                <span class="text-xs font-black text-white lg-pill px-4 py-1.5">اضغط مطولاً لعرض الصورة</span>
+            </div>
+        </div>
     </div>
 
     <!-- مودال معلومات المستخدم -->
@@ -1365,20 +1457,22 @@
         </div>
     </div>
 
-    <!-- زر المساعد الذكي (يختفي تلقائياً في تبويب الشات العام) -->
-    <button id="nxl-ai-btn" style="bottom: calc(86px + var(--safe-bottom));" class="fixed left-4 z-40 w-12 h-12 rounded-full gradient-bg flex items-center justify-center shadow-lg shadow-[#ff2a85]/40 transition border border-white/30">
-        <span class="text-white font-black text-sm tracking-wider">NXL</span>
+    <!-- زر المساعد الذكي باللوجو الجديد (يختفي في تبويب الشات العام) -->
+    <button id="nxl-ai-btn" style="bottom: calc(86px + var(--safe-bottom));" class="fixed left-4 z-40 w-12 h-12 rounded-full overflow-hidden bg-[#0a0a12] flex items-center justify-center shadow-lg shadow-[#ff2a85]/40 transition border border-white/30">
+        <img src="image.png" alt="NXL AI" class="w-full h-full object-cover">
     </button>
 
-    <!-- لوحة المساعد الذكي المتطور -->
+    <!-- لوحة المساعد الذكي والدعم الفني -->
     <div id="nxl-ai-panel" class="fixed inset-0 z-50 bg-[#060609]/80 backdrop-blur-md flex flex-col hidden transition-opacity">
         <div class="mt-auto liquid-glass lg-sheet-enter w-full max-w-md mx-auto h-[82vh] rounded-t-3xl border-t border-[#ff2a85] shadow-2xl flex flex-col overflow-hidden">
             <header class="p-3.5 border-b border-white/10 flex justify-between items-center shrink-0 bg-black/30">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-full gradient-bg flex items-center justify-center text-white font-black text-xs">NXL</div>
+                    <div class="w-9 h-9 rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] shrink-0">
+                        <img src="image.png" alt="NXL AI" class="w-full h-full object-cover">
+                    </div>
                     <div>
-                        <h3 class="text-xs font-bold text-white">NXL AI المتطور</h3>
-                        <p class="text-[9px] text-[#ff2a85] font-semibold">سياق متصل + بحث ويب وتلخيص + نوت وكروت ⚡</p>
+                        <h3 class="text-xs font-bold text-white">مساعد ودعم NXL الذكي</h3>
+                        <p class="text-[9px] text-[#ff2a85] font-semibold">عارف كل تفاصيل التطبيق + بحث ويب + نوت وكروت ⚡</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -1389,28 +1483,31 @@
 
             <div id="ai-messages-box" class="flex-1 overflow-y-auto p-3.5 space-y-3 custom-scrollbar bg-[#060609]/60">
                 <div class="flex gap-2 w-full justify-start">
-                    <div class="w-7 h-7 rounded-full gradient-bg flex items-center justify-center text-white text-[10px] font-bold shrink-0">NXL</div>
+                    <div class="w-7 h-7 rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] shrink-0">
+                        <img src="image.png" alt="NXL" class="w-full h-full object-cover">
+                    </div>
                     <div class="p-2.5 text-xs rounded-2xl liquid-glass text-white rounded-tl-none max-w-[85%] leading-relaxed">
-                        أهلاً بك في NXL AI المتطور! أفهم سياق كلامك، ولو سألت عن معلومة غير موجودة عندي ببحث لك في الويب وألخصها وأرد عليك، وكمان أقدر أنشر نوت بعد تأكيدك أو أجهز كارت حب في المحادثة. 🚀
+                        أهلاً بك في مساعد ودعم **NXL Ultimate**! أنا عارف كل ميزة في التطبيق وأقدر أشرحلك أي حاجة خطوة بخطوة (التوثيق، رادار البروفايل، المحفظة والسحب، الصراحة، نبض الوفاء، أو تثبيت التطبيق)، وكمان أبحثلك في الويب أو أنشرلك نوت. 🚀
                     </div>
                 </div>
             </div>
 
             <div class="flex gap-1.5 px-2.5 pt-2 bg-black/30 overflow-x-auto custom-scrollbar shrink-0">
-                <button type="button" onclick="window.sendQuickAiPrompt('ابحث لي عن الذكاء الاصطناعي التوليدي ولخصه')" class="lg-pill text-[10px] text-cyan-200 px-2.5 py-1 whitespace-nowrap">🌐 بحث وتلخيص</button>
+                <button type="button" onclick="window.sendQuickAiPrompt('إزاي أوثق حسابي؟')" class="lg-pill text-[10px] text-teal-200 px-2.5 py-1 whitespace-nowrap">💠 التوثيق</button>
+                <button type="button" onclick="window.sendQuickAiPrompt('إزاي أستخدم المحفظة والسحب؟')" class="lg-pill text-[10px] text-amber-200 px-2.5 py-1 whitespace-nowrap">🪙 المحفظة</button>
+                <button type="button" onclick="window.sendQuickAiPrompt('إيه هو رادار البروفايل؟')" class="lg-pill text-[10px] text-pink-200 px-2.5 py-1 whitespace-nowrap">👁️ الرادار</button>
+                <button type="button" onclick="window.sendQuickAiPrompt('إزاي أثبت التطبيق؟')" class="lg-pill text-[10px] text-cyan-200 px-2.5 py-1 whitespace-nowrap">📲 التثبيت</button>
                 <button type="button" onclick="window.sendQuickAiPrompt('انشر نوت')" class="lg-pill text-[10px] text-orange-200 px-2.5 py-1 whitespace-nowrap">📝 انشر نوت</button>
-                <button type="button" onclick="window.sendQuickAiPrompt('عايز كارت حب')" class="lg-pill text-[10px] text-rose-200 px-2.5 py-1 whitespace-nowrap">💘 كارت حب</button>
-                <button type="button" onclick="window.sendQuickAiPrompt('ما هي منصة NXL؟')" class="lg-pill text-[10px] text-pink-200 px-2.5 py-1 whitespace-nowrap">✨ عن NXL</button>
             </div>
 
             <div class="p-2.5 safe-bottom-bar bg-black/35 border-t border-white/10 flex gap-2 items-center shrink-0">
-                <input type="text" id="ai-msg-input" placeholder="اسأل، اطلب تلخيصاً، أو اكتب طلبك..." class="flex-1 bg-black/40 nxl-scalable-text rounded-full px-4 py-2.5 text-white focus:outline-none border border-white/15">
+                <input type="text" id="ai-msg-input" placeholder="اسأل عن أي ميزة في التطبيق أو اطلب بحث..." class="flex-1 bg-black/40 nxl-scalable-text rounded-full px-4 py-2.5 text-white focus:outline-none border border-white/15">
                 <button id="send-ai-btn" class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center text-white font-bold">✨</button>
             </div>
         </div>
     </div>
 
-    <!-- شريط التنقل السفلي - Liquid Glass مع عدسة عائمة متحركة -->
+    <!-- شريط التنقل السفلي -->
     <nav id="nxl-bottom-nav" class="nxl-liquid-nav" aria-label="التنقل الرئيسي">
         <div id="nav-liquid-lens"></div>
         <button type="button" id="nav-home-btn" data-tab="home" onclick="switchTab('home', this)" class="nav-btn is-active">
@@ -1474,7 +1571,18 @@
         const db = getDatabase(app);
         setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-        /* ==================== 2. محرك شريط التبويب والعدسة العائمة (iOS 26 Liquid Glass) ==================== */
+        /* ==================== شاشة التحميل المتحركة باللوجو ==================== */
+        window.showNxlLoader = (msg = "جاري المعالجة...") => {
+            const el = document.getElementById('nxl-global-loader');
+            const txt = document.getElementById('nxl-loader-text');
+            if (txt) txt.innerText = msg;
+            el?.classList.remove('hidden');
+        };
+        window.hideNxlLoader = () => {
+            document.getElementById('nxl-global-loader')?.classList.add('hidden');
+        };
+
+        /* ==================== 2. محرك شريط التبويب والعدسة العائمة ==================== */
         function triggerHaptic(ms = 10) {
             try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
         }
@@ -1550,7 +1658,7 @@
             });
         })();
 
-        /* ==================== 3. تأثير احتفالي خفيف (Confetti) ==================== */
+        /* ==================== 3. تأثير احتفالي ==================== */
         function launchCelebrationSparkles() {
             const canvas = document.createElement('canvas');
             canvas.className = 'fixed inset-0 pointer-events-none z-[99]';
@@ -1619,6 +1727,7 @@
             weddingContractsList = [];
             rawPrivateChatsCache = [];
             walletLedgerItems = [];
+            profileRadarList = [];
             selectedLovePartner = null;
             selectedWeddingPartner = null;
             aiPendingState = null;
@@ -1630,8 +1739,15 @@
         let activeChatMetaUnsub = null;
         let activeChatTargetUserUnsub = null;
         let activeChatTypingUnsub = null;
+        let activeChatPresenceUnsub = null;
         let typingClearTimer = null;
         let globalTypingTimer = null;
+        let maxTypedLenInDraft = 0;
+        let didNotifyTargetPresence = false;
+        let targetIsInMyChatNow = false;
+        let latestTargetStatusLabel = 'محادثة محفوظة';
+        let retractBannerTimer = null;
+        let lastSeenRetractTs = 0;
         let latestPrivateMessagesList = [];
         let privateChatSearchTerm = '';
 
@@ -1640,19 +1756,25 @@
             if (activeChatMetaUnsub) { try { activeChatMetaUnsub(); } catch (_) {} activeChatMetaUnsub = null; }
             if (activeChatTargetUserUnsub) { try { activeChatTargetUserUnsub(); } catch (_) {} activeChatTargetUserUnsub = null; }
             if (activeChatTypingUnsub) { try { activeChatTypingUnsub(); } catch (_) {} activeChatTypingUnsub = null; }
+            if (activeChatPresenceUnsub) { try { activeChatPresenceUnsub(); } catch (_) {} activeChatPresenceUnsub = null; }
             clearTimeout(typingClearTimer);
+            clearTimeout(retractBannerTimer);
             if (currentUser && openChatId) {
                 remove(ref(db, `chats_typing/${openChatId}/${currentUser.uid}`)).catch(() => {});
+                remove(ref(db, `chats_presence/${openChatId}/${currentUser.uid}`)).catch(() => {});
             }
             latestPrivateMessagesList = [];
             privateChatSearchTerm = '';
             replyingPrivateMsg = null;
+            maxTypedLenInDraft = 0;
+            targetIsInMyChatNow = false;
             document.getElementById('private-reply-preview')?.classList.add('hidden');
             const sInp = document.getElementById('private-chat-search-input');
             if (sInp) sInp.value = '';
             document.getElementById('private-chat-search-bar')?.classList.add('hidden');
             document.getElementById('private-typing-indicator')?.classList.add('hidden');
             document.getElementById('private-pinned-banner')?.classList.add('hidden');
+            document.getElementById('private-retract-alert')?.classList.add('hidden');
             document.getElementById('private-scroll-bottom-btn')?.classList.add('hidden');
         }
 
@@ -1695,6 +1817,9 @@
         let savedPostIds = new Set(JSON.parse(localStorage.getItem('nxl_saved_posts') || '[]'));
         let latestPrivateChatsCount = 0;
         let initializedForUid = null;
+        let profileRadarList = [];
+        let activeViewedProfileUid = null;
+        let activeViewedProfileStartTs = 0;
 
         let rawPrivateChatsCache = [];
         let chatListMode = 'all';
@@ -1807,22 +1932,27 @@
             const reason = (document.getElementById(inputId)?.value || '').trim();
             if (reason.length < 4) return showToast('⚠️ اكتب سبباً واضحاً لطلب التوثيق (4 أحرف على الأقل)');
 
-            const existingSnap = await get(child(ref(db), `verification_requests/${currentUser.uid}`)).catch(() => null);
-            if (existingSnap && existingSnap.exists() && existingSnap.val().status === 'pending') {
-                return showToast('⏳ لديك طلب توثيق قيد المراجعة بالفعل');
-            }
+            window.showNxlLoader('جاري إرسال طلب التوثيق...');
+            try {
+                const existingSnap = await get(child(ref(db), `verification_requests/${currentUser.uid}`)).catch(() => null);
+                if (existingSnap && existingSnap.exists() && existingSnap.val().status === 'pending') {
+                    return showToast('⏳ لديك طلب توثيق قيد المراجعة بالفعل');
+                }
 
-            await set(ref(db, `verification_requests/${currentUser.uid}`), {
-                uid: currentUser.uid,
-                nickname: userData.nickname || '',
-                username: userData.username || '',
-                reason,
-                status: 'pending',
-                submittedAt: Date.now()
-            });
-            await update(ref(db, `users/${currentUser.uid}`), { verificationRequestStatus: 'pending' }).catch(() => {});
-            if (document.getElementById(inputId)) document.getElementById(inputId).value = '';
-            showToast('📩 تم إرسال طلب التوثيق للمراجعة بنجاح');
+                await set(ref(db, `verification_requests/${currentUser.uid}`), {
+                    uid: currentUser.uid,
+                    nickname: userData.nickname || '',
+                    username: userData.username || '',
+                    reason,
+                    status: 'pending',
+                    submittedAt: Date.now()
+                });
+                await update(ref(db, `users/${currentUser.uid}`), { verificationRequestStatus: 'pending' }).catch(() => {});
+                if (document.getElementById(inputId)) document.getElementById(inputId).value = '';
+                showToast('📩 تم إرسال طلب التوثيق للمراجعة بنجاح');
+            } finally {
+                window.hideNxlLoader();
+            }
         };
 
         function compressUploadedImageDataUrl(file, maxDim = 600, quality = 0.78) {
@@ -1854,6 +1984,7 @@
         async function handleVerifiedCustomPhotoFile(file) {
             if (!currentUser || !userData) return;
             if (!isUserVerified(userData)) return showToast('⚠️ هذه الميزة متاحة للحسابات الموثقة فقط');
+            window.showNxlLoader('جاري رفع وتعيين صورتك الخاصة...');
             try {
                 const compressed = await compressUploadedImageDataUrl(file, 640, 0.8);
                 await update(ref(db, `users/${currentUser.uid}`), {
@@ -1864,6 +1995,8 @@
                 showToast('🖼️ تم تعيين صورتك الخاصة للموثق بدل الأفاتار بنجاح!');
             } catch (_) {
                 showToast('⚠️ تعذر رفع الصورة، جرب صورة أخرى');
+            } finally {
+                window.hideNxlLoader();
             }
         }
 
@@ -2259,39 +2392,44 @@
                 return showToast('⚠️ لا يمكنك التحويل لنفسك');
             }
 
-            const uidSnap = await get(child(ref(db), `usernames/${cleanTarget}`));
-            if (!uidSnap.exists()) return showToast('⚠️ هذا اليوزرنيم غير موجود');
-            const targetUid = uidSnap.val();
-            if (!targetUid || targetUid === currentUser.uid) return showToast('⚠️ مستلم غير صالح');
+            window.showNxlLoader('جاري تحويل العملات...');
+            try {
+                const uidSnap = await get(child(ref(db), `usernames/${cleanTarget}`));
+                if (!uidSnap.exists()) return showToast('⚠️ هذا اليوزرنيم غير موجود');
+                const targetUid = uidSnap.val();
+                if (!targetUid || targetUid === currentUser.uid) return showToast('⚠️ مستلم غير صالح');
 
-            const fee = Math.max(1, Math.round(amount * TRANSFER_FEE_RATE));
-            const netToRecipient = Math.max(1, amount - fee);
+                const fee = Math.max(1, Math.round(amount * TRANSFER_FEE_RATE));
+                const netToRecipient = Math.max(1, amount - fee);
 
-            const deducted = await spendExpPoints(amount, 'transfer_out', `إرسال إلى @${cleanTarget}`);
-            if (!deducted) return showToast('⚠️ رصيد العملات غير كافٍ لإتمام التحويل');
+                const deducted = await spendExpPoints(amount, 'transfer_out', `إرسال إلى @${cleanTarget}`);
+                if (!deducted) return showToast('⚠️ رصيد العملات غير كافٍ لإتمام التحويل');
 
-            const giftRef = await push(ref(db, `coin_ledger/${targetUid}`), {
-                type: 'transfer_gift_pending',
-                deltaCoins: netToRecipient,
-                note: `هدية من @${userData.username}`,
-                fromUid: currentUser.uid,
-                fromUsername: userData.username,
-                fromNickname: userData.nickname,
-                claimed: false,
-                timestamp: Date.now()
-            });
+                const giftRef = await push(ref(db, `coin_ledger/${targetUid}`), {
+                    type: 'transfer_gift_pending',
+                    deltaCoins: netToRecipient,
+                    note: `هدية من @${userData.username}`,
+                    fromUid: currentUser.uid,
+                    fromUsername: userData.username,
+                    fromNickname: userData.nickname,
+                    claimed: false,
+                    timestamp: Date.now()
+                });
 
-            await pushUserActivity(
-                targetUid,
-                'هدية عملات قابلة للاستلام 🪙',
-                `أرسل لك ${userData.nickname} (@${userData.username}) عدد ${netToRecipient} عملة — اضغط استلام لإضافتها لرصيدك!`,
-                { forceVisible: true, kind: 'coin_gift', giftId: giftRef.key, giftAmount: netToRecipient }
-            );
+                await pushUserActivity(
+                    targetUid,
+                    'هدية عملات قابلة للاستلام 🪙',
+                    `أرسل لك ${userData.nickname} (@${userData.username}) عدد ${netToRecipient} عملة — اضغط استلام لإضافتها لرصيدك!`,
+                    { forceVisible: true, kind: 'coin_gift', giftId: giftRef.key, giftAmount: netToRecipient }
+                );
 
-            document.getElementById('transfer-target-username').value = '';
-            document.getElementById('transfer-amount-input').value = '';
-            document.getElementById('transfer-fee-preview').innerText = 'أدخل المبلغ لحساب العمولة الصافية والوصول للمستلم.';
-            showToast(`✅ تم إرسال ${netToRecipient} عملة لـ @${cleanTarget} (عمولة ${fee} عملة)`);
+                document.getElementById('transfer-target-username').value = '';
+                document.getElementById('transfer-amount-input').value = '';
+                document.getElementById('transfer-fee-preview').innerText = 'أدخل المبلغ لحساب العمولة الصافية والوصول للمستلم.';
+                showToast(`✅ تم إرسال ${netToRecipient} عملة لـ @${cleanTarget} (عمولة ${fee} عملة)`);
+            } finally {
+                window.hideNxlLoader();
+            }
         });
 
         window.claimCoinGift = async (actId, giftId, amount) => {
@@ -2318,38 +2456,43 @@
             if (amount < MIN_WITHDRAW_COINS) return showToast(`⚠️ الحد الأدنى للسحب ${MIN_WITHDRAW_COINS} عملة`);
             if (!igHandle || igHandle.length < 2) return showToast('⚠️ اكتب حسابك على إنستجرام لاستلام السحب');
 
-            const locked = await spendExpPoints(amount, 'withdraw_hold', `طلب سحب إلى @${igHandle}`);
-            if (!locked) return showToast('⚠️ رصيد العملات غير كافٍ لطلب السحب');
+            window.showNxlLoader('جاري تسجيل طلب السحب...');
+            try {
+                const locked = await spendExpPoints(amount, 'withdraw_hold', `طلب سحب إلى @${igHandle}`);
+                if (!locked) return showToast('⚠️ رصيد العملات غير كافٍ لطلب السحب');
 
-            const approxEgp = ((amount / COINS_PER_5_EGP) * 5).toFixed(2);
-            const reqRef = await push(ref(db, 'coin_withdraw_requests'), {
-                uid: currentUser.uid,
-                nickname: userData.nickname,
-                username: userData.username,
-                instagram: `@${igHandle}`,
-                coinsAmount: amount,
-                symbolicEgp: approxEgp,
-                status: 'pending_badge_review',
-                timestamp: Date.now()
-            });
+                const approxEgp = ((amount / COINS_PER_5_EGP) * 5).toFixed(2);
+                const reqRef = await push(ref(db, 'coin_withdraw_requests'), {
+                    uid: currentUser.uid,
+                    nickname: userData.nickname,
+                    username: userData.username,
+                    instagram: `@${igHandle}`,
+                    coinsAmount: amount,
+                    symbolicEgp: approxEgp,
+                    status: 'pending_badge_review',
+                    timestamp: Date.now()
+                });
 
-            const ticketId = reqRef.key.slice(-6).toUpperCase();
-            const badgeMsg = `طلب سحب عملات NXL #${ticketId}\nالحساب: ${userData.nickname} (@${userData.username})\nالكمية: ${amount} عملة (قيمة رمزية: ${approxEgp} ج.م)\nإنستجرام المستلم: @${igHandle}`;
+                const ticketId = reqRef.key.slice(-6).toUpperCase();
+                const badgeMsg = `طلب سحب عملات NXL #${ticketId}\nالحساب: ${userData.nickname} (@${userData.username})\nالكمية: ${amount} عملة (قيمة رمزية: ${approxEgp} ج.م)\nإنستجرام المستلم: @${igHandle}`;
 
-            navigator.clipboard?.writeText(badgeMsg).catch(() => {});
-            const box = document.getElementById('withdraw-receipt-box');
-            if (box) {
-                box.classList.remove('hidden');
-                box.innerHTML = `
-                    <div class="font-black text-emerald-300">✅ تم تسجيل طلب السحب #${escapeHTML(ticketId)} (القيمة الرمزية: ${escapeHTML(approxEgp)} ج.م)</div>
-                    <p class="text-gray-300">تم نسخ تفاصيل الطلب تلقائياً. تواصل مع بادج إنستجرام (${escapeHTML(INSTAGRAM_BADGE_HANDLE)}) لإتمام السحب:</p>
-                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 px-3 py-1.5 rounded-full bg-pink-600 text-white font-black">فتح إنستجرام للتواصل مع البادج 📲</a>
-                `;
+                navigator.clipboard?.writeText(badgeMsg).catch(() => {});
+                const box = document.getElementById('withdraw-receipt-box');
+                if (box) {
+                    box.classList.remove('hidden');
+                    box.innerHTML = `
+                        <div class="font-black text-emerald-300">✅ تم تسجيل طلب السحب #${escapeHTML(ticketId)} (القيمة الرمزية: ${escapeHTML(approxEgp)} ج.م)</div>
+                        <p class="text-gray-300">تم نسخ تفاصيل الطلب تلقائياً. تواصل مع بادج إنستجرام (${escapeHTML(INSTAGRAM_BADGE_HANDLE)}) لإتمام السحب:</p>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 px-3 py-1.5 rounded-full bg-pink-600 text-white font-black">فتح إنستجرام للتواصل مع البادج 📲</a>
+                    `;
+                }
+
+                document.getElementById('withdraw-amount-input').value = '';
+                document.getElementById('withdraw-ig-handle').value = '';
+                showToast(`📲 تم تسجيل طلب السحب #${ticketId} ونسخ الرسالة للبادج`);
+            } finally {
+                window.hideNxlLoader();
             }
-
-            document.getElementById('withdraw-amount-input').value = '';
-            document.getElementById('withdraw-ig-handle').value = '';
-            showToast(`📲 تم تسجيل طلب السحب #${ticketId} ونسخ الرسالة للبادج`);
         });
 
         async function completeDailyQuest(questKey, coinReward, label) {
@@ -2375,7 +2518,7 @@
             }
         }
 
-        /* ==================== 10. الإشعارات والطلبات ==================== */
+        /* ==================== 10. الإشعارات + رادار البروفايل والمعجب السري ==================== */
         async function pushUserActivity(targetUid, actionType, detail, extraPayload = {}) {
             if (!targetUid || !currentUser || targetUid === currentUser.uid) return;
             try {
@@ -2391,6 +2534,90 @@
                     ...extraPayload
                 });
             } catch (_) {}
+        }
+
+        window.openProfileRadarModal = () => {
+            document.getElementById('radar-unread-dot')?.classList.add('hidden');
+            document.getElementById('profile-radar-modal')?.classList.remove('hidden');
+        };
+
+        window.revealProfileVisitor = async (visitorUid) => {
+            if (!currentUser || !visitorUid) return;
+            const paid = await spendExpPoints(REVEAL_ACTOR_COST_COINS, 'reveal_visitor', 'كشف هوية زائر البروفايل');
+            if (!paid) return showToast(`⚠️ تحتاج ${REVEAL_ACTOR_COST_COINS} عملة لكشف هوية الزائر`);
+            await update(ref(db, `profile_views/${currentUser.uid}/${visitorUid}`), { revealed: true }).catch(() => {});
+            showToast(`🕵️ تم كشف هوية الزائر (-${REVEAL_ACTOR_COST_COINS} عملة)`);
+        };
+
+        function startProfileRadarListener() {
+            if (!currentUser) return;
+            const unsub = onValue(ref(db, `profile_views/${currentUser.uid}`), (snap) => {
+                const arr = [];
+                let totalVisits = 0;
+                if (snap.exists()) {
+                    snap.forEach(c => {
+                        const val = c.val();
+                        if (val) {
+                            arr.push({ visitorUid: c.key, ...val });
+                            totalVisits += Number(val.count) || 1;
+                        }
+                    });
+                }
+                arr.sort((a, b) => (b.count || 1) - (a.count || 1) || (b.lastVisit || 0) - (a.lastVisit || 0));
+                profileRadarList = arr;
+
+                const badgeEl = document.getElementById('profile-radar-count-badge');
+                if (badgeEl) badgeEl.innerText = `${totalVisits} زيارة`;
+
+                const summaryEl = document.getElementById('secret-admirer-summary');
+                if (summaryEl) {
+                    if (arr.length === 0) {
+                        summaryEl.innerText = 'لم يزر أحد ملفك بعد — شارك منشوراً أو رابط الصراحة لجذب الزوار!';
+                    } else {
+                        const top = arr[0];
+                        const topName = top.revealed ? `${top.visitorName} (@${top.visitorUsername})` : 'معجب سري';
+                        summaryEl.innerText = `🔥 ${arr.length} أشخاص شاهدوا ملفك (${totalVisits} زيارة) • الأكثر تكراراً: ${topName} (${top.count || 1} مرات)`;
+                        document.getElementById('radar-unread-dot')?.classList.remove('hidden');
+                    }
+                }
+
+                const listEl = document.getElementById('profile-radar-list');
+                if (!listEl) return;
+                if (arr.length === 0) {
+                    listEl.innerHTML = '<p class="text-center text-xs text-gray-500 py-6">لا توجد زيارات مسجلة بعد.</p>';
+                    return;
+                }
+
+                listEl.innerHTML = arr.map((v, idx) => {
+                    const isRev = Boolean(v.revealed);
+                    const liveV = allKnownUsersCache.find(u => u.uid === v.visitorUid);
+                    const vName = isRev ? `${liveV?.nickname || v.visitorName || 'مستخدم'} (@${liveV?.username || v.visitorUsername || ''})` : `🕵️ زائر سري #${idx + 1}`;
+                    const vAv = isRev
+                        ? resolveSafeAvatar(liveV?.avatarUrl || v.visitorAvatar, liveV?.privateGender, v.visitorUsername || v.visitorUid, liveV)
+                        : fallbackAvatarDataUri('male', `rad${idx}`);
+                    const durSec = Math.max(1, Number(v.lastDurationSec) || 3);
+
+                    return `
+                        <div class="bg-black/35 p-2.5 rounded-2xl border border-pink-500/25 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <img src="${escapeHTML(vAv)}" class="w-9 h-9 rounded-full bg-gray-800 object-cover shrink-0">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-white truncate">${escapeHTML(vName)}</p>
+                                    <p class="text-[9.5px] text-pink-200">زار ملفك <b>${Number(v.count) || 1}</b> مرة • شاهد ${durSec} ثانية • ${escapeHTML(formatRelativeTime(v.lastVisit))}</p>
+                                </div>
+                            </div>
+                            ${isRev
+                                ? `<button type="button" onclick="document.getElementById('profile-radar-modal').classList.add('hidden'); openUserProfileModal('${escapeHTML(v.visitorUid)}')" class="lg-pill text-[9px] text-emerald-200 px-2.5 py-1 font-bold shrink-0">فتح</button>`
+                                : `<button type="button" data-rad-uid="${escapeHTML(v.visitorUid)}" class="rad-reveal-btn lg-pill text-[9px] text-amber-200 px-2.5 py-1 font-black shrink-0">كشف (${REVEAL_ACTOR_COST_COINS})</button>`}
+                        </div>
+                    `;
+                }).join('');
+
+                listEl.querySelectorAll('.rad-reveal-btn').forEach(b => {
+                    b.addEventListener('click', () => window.revealProfileVisitor(b.dataset.radUid));
+                });
+            });
+            registerSessionListener(unsub);
         }
 
         window.openActivityModal = () => {
@@ -2599,51 +2826,56 @@
             const cleanSecondHandle = secondUser.replace(/^@/, '');
             if (cleanSecondHandle === (userData.username || '').toLowerCase()) return showToast('⚠️ لا يمكنك إنشاء عقد مع نفسك');
 
-            let secondUid = selectedWeddingPartner?.uid || null;
-            let secondGender = selectedWeddingPartner ? normalizePrivateGender(selectedWeddingPartner.privateGender) : null;
+            window.showNxlLoader('جاري إصدار عقد الجواز...');
+            try {
+                let secondUid = selectedWeddingPartner?.uid || null;
+                let secondGender = selectedWeddingPartner ? normalizePrivateGender(selectedWeddingPartner.privateGender) : null;
 
-            if (!secondUid) {
-                try {
-                    const uSnap = await get(child(ref(db), `usernames/${cleanSecondHandle}`));
-                    if (uSnap.exists()) {
-                        secondUid = uSnap.val();
-                        const userObjSnap = await get(child(ref(db), `users/${secondUid}`));
-                        if (userObjSnap.exists()) secondGender = normalizePrivateGender(userObjSnap.val().privateGender);
-                    }
-                } catch (_) {}
+                if (!secondUid) {
+                    try {
+                        const uSnap = await get(child(ref(db), `usernames/${cleanSecondHandle}`));
+                        if (uSnap.exists()) {
+                            secondUid = uSnap.val();
+                            const userObjSnap = await get(child(ref(db), `users/${secondUid}`));
+                            if (userObjSnap.exists()) secondGender = normalizePrivateGender(userObjSnap.val().privateGender);
+                        }
+                    } catch (_) {}
+                }
+
+                if (!secondUid) return showToast('⚠️ يجب اختيار طرف ثانٍ مسجل في NXL من الاقتراحات');
+                const myGender = normalizePrivateGender(userData.privateGender);
+                if (secondGender && !isMaleFemalePair(myGender, secondGender)) return showToast('⚠️ غير مسموح بعقد جواز بين ذكر وذكر أو أنثى وأنثى');
+
+                const clause = (document.getElementById('wedding-clause-input')?.value || '').trim() || pickNextLoveQuote();
+                const contractCode = `NXL-MAR-${Math.floor(100000 + Math.random() * 900000)}`;
+
+                const newContractRef = await push(ref(db, 'wedding_contracts'), {
+                    contractCode,
+                    firstName, firstUser, firstUid: currentUser.uid, firstGender: myGender,
+                    secondName, secondUser, secondUid, secondGender: secondGender || (myGender === 'male' ? 'female' : 'male'),
+                    clause,
+                    firstApproved: true, firstSignature: firstName, firstFingerprint: `FP-${currentUser.uid.slice(0, 6).toUpperCase()}`,
+                    secondApproved: false, secondSignature: '', secondFingerprint: '',
+                    adminVerified: false, adminSeal: '',
+                    creatorUid: currentUser.uid,
+                    timestamp: Date.now()
+                });
+
+                await pushUserActivity(
+                    secondUid,
+                    'دعوة توقيع عقد جواز إلكتروني 💍',
+                    `أرسل ${firstName} (${firstUser}) عقد جواز برقم ${contractCode} ويحتاج موافقتك وإمضاءك وبصمتك`,
+                    { forceVisible: true, kind: 'wedding_contract', contractId: newContractRef.key }
+                );
+
+                document.getElementById('wedding-second-name').value = '';
+                document.getElementById('wedding-second-user').value = '';
+                document.getElementById('wedding-clause-input').value = '';
+                selectedWeddingPartner = null;
+                showToast(`💍 تم إرسال العقد ${contractCode}`);
+            } finally {
+                window.hideNxlLoader();
             }
-
-            if (!secondUid) return showToast('⚠️ يجب اختيار طرف ثانٍ مسجل في NXL من الاقتراحات');
-            const myGender = normalizePrivateGender(userData.privateGender);
-            if (secondGender && !isMaleFemalePair(myGender, secondGender)) return showToast('⚠️ غير مسموح بعقد جواز بين ذكر وذكر أو أنثى وأنثى');
-
-            const clause = (document.getElementById('wedding-clause-input')?.value || '').trim() || pickNextLoveQuote();
-            const contractCode = `NXL-MAR-${Math.floor(100000 + Math.random() * 900000)}`;
-
-            const newContractRef = await push(ref(db, 'wedding_contracts'), {
-                contractCode,
-                firstName, firstUser, firstUid: currentUser.uid, firstGender: myGender,
-                secondName, secondUser, secondUid, secondGender: secondGender || (myGender === 'male' ? 'female' : 'male'),
-                clause,
-                firstApproved: true, firstSignature: firstName, firstFingerprint: `FP-${currentUser.uid.slice(0, 6).toUpperCase()}`,
-                secondApproved: false, secondSignature: '', secondFingerprint: '',
-                adminVerified: false, adminSeal: '',
-                creatorUid: currentUser.uid,
-                timestamp: Date.now()
-            });
-
-            await pushUserActivity(
-                secondUid,
-                'دعوة توقيع عقد جواز إلكتروني 💍',
-                `أرسل ${firstName} (${firstUser}) عقد جواز برقم ${contractCode} ويحتاج موافقتك وإمضاءك وبصمتك`,
-                { forceVisible: true, kind: 'wedding_contract', contractId: newContractRef.key }
-            );
-
-            document.getElementById('wedding-second-name').value = '';
-            document.getElementById('wedding-second-user').value = '';
-            document.getElementById('wedding-clause-input').value = '';
-            selectedWeddingPartner = null;
-            showToast(`💍 تم إرسال العقد ${contractCode}`);
         });
 
         window.approveWeddingContractParty = async (contractId) => {
@@ -2891,31 +3123,36 @@
             if (!selectedLovePartner?.uid) return showToast('⚠️ اختار المستخدم الطرف الثاني أولاً');
             if (selectedLovePartner.uid === currentUser.uid) return showToast('⚠️ اختار مستخدماً آخر غير نفسك');
 
-            const note = document.getElementById('love-card-custom-note')?.value.trim() || "";
-            const reqRef = await push(ref(db, 'love_card_requests'), {
-                requesterUid: currentUser.uid,
-                requesterName: userData.nickname,
-                requesterUsername: userData.username,
-                requesterAvatar: resolveSafeAvatar(userData.avatarUrl, userData.privateGender, userData.username, userData),
-                partnerUid: selectedLovePartner.uid,
-                partnerName: selectedLovePartner.nickname,
-                partnerUsername: selectedLovePartner.username,
-                partnerAvatar: selectedLovePartner.avatarUrl,
-                note,
-                status: 'pending',
-                timestamp: Date.now()
-            });
+            window.showNxlLoader('جاري إرسال طلب كارت الحب...');
+            try {
+                const note = document.getElementById('love-card-custom-note')?.value.trim() || "";
+                const reqRef = await push(ref(db, 'love_card_requests'), {
+                    requesterUid: currentUser.uid,
+                    requesterName: userData.nickname,
+                    requesterUsername: userData.username,
+                    requesterAvatar: resolveSafeAvatar(userData.avatarUrl, userData.privateGender, userData.username, userData),
+                    partnerUid: selectedLovePartner.uid,
+                    partnerName: selectedLovePartner.nickname,
+                    partnerUsername: selectedLovePartner.username,
+                    partnerAvatar: selectedLovePartner.avatarUrl,
+                    note,
+                    status: 'pending',
+                    timestamp: Date.now()
+                });
 
-            await pushUserActivity(
-                selectedLovePartner.uid,
-                'طلب كارت حب معك 💘',
-                `يرغب في إنشاء كارت حب مشترك معك على NXL${note ? `: «${note}»` : ''}`,
-                { forceVisible: true, kind: 'love_request', requestId: reqRef.key }
-            );
+                await pushUserActivity(
+                    selectedLovePartner.uid,
+                    'طلب كارت حب معك 💘',
+                    `يرغب في إنشاء كارت حب مشترك معك على NXL${note ? `: «${note}»` : ''}`,
+                    { forceVisible: true, kind: 'love_request', requestId: reqRef.key }
+                );
 
-            document.getElementById('love-card-custom-note').value = '';
-            window.clearSelectedLovePartner();
-            showToast('💌 تم إرسال طلب كارت الحب');
+                document.getElementById('love-card-custom-note').value = '';
+                window.clearSelectedLovePartner();
+                showToast('💌 تم إرسال طلب كارت الحب');
+            } finally {
+                window.hideNxlLoader();
+            }
         });
 
         window.respondToLoveCardRequest = async (requestId, accept) => {
@@ -3091,12 +3328,14 @@
 
         async function shareOrSaveCanvasImage(canvas, filename, shareTitle = "NXL Card", copyText = "") {
             if (copyText) navigator.clipboard?.writeText(copyText).catch(() => {});
+            window.showNxlLoader('جاري تجهيز الصورة للمشاركة...');
             try {
                 const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png', 0.95));
                 if (!blob) throw new Error('BLOB_FAILED');
                 const file = new File([blob], filename, { type: 'image/png' });
 
                 if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                    window.hideNxlLoader();
                     await navigator.share({
                         files: [file],
                         title: shareTitle,
@@ -3121,6 +3360,8 @@
                 const dataUrl = canvas.toDataURL('image/png');
                 postImageRegistry['temp_card'] = dataUrl;
                 window.openPostLightbox('temp_card');
+            } finally {
+                window.hideNxlLoader();
             }
         }
 
@@ -3282,12 +3523,14 @@
             const text = ta?.value.trim();
             if (!text) return showToast('⚠️ اكتب رسالتك المجهولة أولاً');
             if (!pendingDirectConfessTargetUid) return;
+            window.showNxlLoader('جاري إرسال الصراحة...');
             try {
                 await createAnonymousConfessionThread(pendingDirectConfessTargetUid, text);
                 ta.value = '';
                 document.getElementById('direct-confess-modal').classList.add('hidden');
                 showToast('🎭 تم إرسال صراحتك المجهولة بنجاح!');
             } catch (err) { showToast(`⚠️ ${firebaseErrorMessage(err)}`); }
+            finally { window.hideNxlLoader(); }
         });
 
         /* ==================== 14. المصادقة وحساب المستخدم ==================== */
@@ -3403,6 +3646,7 @@
             if (rawUname && !/^[a-z0-9_]{3,20}$/.test(rawUname)) return showToast("⚠️ اليوزرنيم إنجليزي وأرقام فقط (3-20)");
 
             signupBtn.disabled = true;
+            window.showNxlLoader('جاري إنشاء حسابك...');
             try {
                 const cred = await createUserWithEmailAndPassword(auth, email, pass);
                 if (rawUname && cred?.user?.uid) {
@@ -3417,7 +3661,10 @@
                 }
             } catch (err) {
                 showToast(`⚠️ ${firebaseErrorMessage(err)}`);
-            } finally { signupBtn.disabled = false; }
+            } finally {
+                signupBtn.disabled = false;
+                window.hideNxlLoader();
+            }
         });
 
         loginBtn.addEventListener('click', async () => {
@@ -3425,6 +3672,7 @@
             const pass = document.getElementById('auth-password').value;
             if (!identifier || !pass) return showToast("⚠️ أدخل البريد أو اليوزرنيم وكلمة المرور");
             loginBtn.disabled = true;
+            window.showNxlLoader('جاري تسجيل الدخول...');
             try {
                 let emailToSignIn = identifier;
                 if (!identifier.includes('@')) {
@@ -3442,7 +3690,10 @@
                 }
                 await signInWithEmailAndPassword(auth, emailToSignIn, pass);
             } catch (err) { showToast(`⚠️ ${firebaseErrorMessage(err)}`); }
-            finally { loginBtn.disabled = false; }
+            finally {
+                loginBtn.disabled = false;
+                window.hideNxlLoader();
+            }
         });
 
         document.getElementById('auth-password').addEventListener('keydown', (e) => {
@@ -3529,6 +3780,7 @@
 
             const saveBtn = document.getElementById('save-profile-btn');
             saveBtn.disabled = true;
+            window.showNxlLoader('جاري حفظ هويتك...');
             try {
                 const existingSnap = await get(child(ref(db), `usernames/${username}`));
                 if (existingSnap.exists() && existingSnap.val() !== currentUser.uid) {
@@ -3568,7 +3820,10 @@
                 initAppUI();
             } catch (err) {
                 showToast(err.message === 'USERNAME_TAKEN' ? '⚠️ اسم المستخدم محجوز' : `⚠️ ${firebaseErrorMessage(err)}`);
-            } finally { saveBtn.disabled = false; }
+            } finally {
+                saveBtn.disabled = false;
+                window.hideNxlLoader();
+            }
         });
 
         function firebaseErrorMessage(err) {
@@ -3786,6 +4041,7 @@
                 startPrivateChatsList();
                 startConfessionsListener();
                 startActivityFeedListener();
+                startProfileRadarListener();
                 startLoveCardRequestsListener();
                 startWeddingContractsListener();
                 startWalletLedgerListener();
@@ -3842,7 +4098,7 @@
             return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        /* ==================== 16. المنشورات والبحث الفوري والحفظ ==================== */
+        /* ==================== 16. المنشورات والبحث وكشف النسخ ==================== */
         let currentFeedFilter = 'smart';
         function setFeedFilterUI(mode) {
             currentFeedFilter = mode;
@@ -3893,12 +4149,14 @@
         document.getElementById('post-file').addEventListener('change', async (e) => {
             const file = e.target.files?.[0];
             if (!file || !file.type.startsWith('image/')) return showToast('⚠️ اختر صورة صحيحة');
+            window.showNxlLoader('جاري تجهيز الصورة...');
             try {
                 const compressed = await compressUploadedImageDataUrl(file, 760, 0.75);
                 globalPostImageBase64 = compressed;
                 document.getElementById('post-img-preview').src = compressed;
                 document.getElementById('post-preview-container').classList.remove('hidden');
             } catch (_) { showToast('⚠️ تعذر معالجة الصورة'); }
+            finally { window.hideNxlLoader(); }
         });
         document.getElementById('cancel-post-img').addEventListener('click', () => {
             globalPostImageBase64 = "";
@@ -3926,6 +4184,7 @@
 
             const btn = document.getElementById('submit-post-btn');
             btn.disabled = true;
+            window.showNxlLoader(globalPostImageBase64 ? 'جاري رفع المنشور والصورة...' : 'جاري نشر المنشور...');
             try {
                 const authorVerified = isUserVerified(userData);
                 const authorAvatar = resolveSafeAvatar(userData.avatarUrl, userData.privateGender, userData.username || userData.nickname || currentUser.uid, userData);
@@ -3962,7 +4221,10 @@
                 await completeDailyQuest('post', 10, 'أول منشور اليوم');
                 await awardStructuredExp(3, "نشر منشور جديد", 'post_create');
             } catch (err) { showToast(`⚠️ ${firebaseErrorMessage(err)}`); }
-            finally { btn.disabled = false; }
+            finally {
+                btn.disabled = false;
+                window.hideNxlLoader();
+            }
         });
 
         function startPostsFeed() {
@@ -4017,6 +4279,17 @@
             spawnPostHeartBurst(article);
             triggerHaptic(14);
             window.togglePostLike(postId, true);
+        });
+
+        /* كشف نسخ نص المنشور وإرسال تنبيه لصاحبه */
+        document.getElementById('home-posts-feed')?.addEventListener('copy', (e) => {
+            const article = e.target.closest('article[data-post-id]');
+            if (!article || !currentUser) return;
+            const authorUid = article.dataset.authorUid;
+            if (authorUid && authorUid !== currentUser.uid) {
+                const copiedTxt = window.getSelection()?.toString().trim().slice(0, 50) || 'نص من منشورك';
+                pushUserActivity(authorUid, 'نسخ كلام من منشورك 📋', copiedTxt);
+            }
         });
 
         function renderPostsFeed(postsArr) {
@@ -4112,7 +4385,7 @@
 
                 const isCommentsExpanded = Boolean(expandedPostComments[p.id]);
                 return `
-                    <article data-post-id="${escapeHTML(p.id)}" class="liquid-glass p-3.5 rounded-3xl nxl-card-enter relative overflow-hidden">
+                    <article data-post-id="${escapeHTML(p.id)}" data-author-uid="${escapeHTML(p.userId)}" class="liquid-glass p-3.5 rounded-3xl nxl-card-enter relative overflow-hidden">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="openUserProfileModal('${escapeHTML(p.userId)}')">
                                 <div class="w-9 h-9 rounded-full overflow-hidden bg-gray-800 border border-[#ff2a85]/50 shrink-0 ${postVerified ? 'nxl-verified-avatar-ring' : ''}">
@@ -4132,7 +4405,7 @@
                                 ${isOwner ? `<button type="button" onclick="window.deletePost('${escapeHTML(p.id)}')" class="lg-pill text-[10px] text-red-300 font-bold px-2.5 py-1">حذف</button>` : ''}
                             </div>
                         </div>
-                        ${p.text ? `<p class="mt-2.5 nxl-scalable-text text-gray-100 leading-relaxed whitespace-pre-line break-words">${escapeHTML(p.text)}</p>` : ''}
+                        ${p.text ? `<p class="mt-2.5 nxl-scalable-text text-gray-100 leading-relaxed whitespace-pre-line break-words select-text">${escapeHTML(p.text)}</p>` : ''}
                         ${imgHTML}
                         ${pollHTML}
                         ${reactionsBarHTML}
@@ -4246,7 +4519,7 @@
             }).join('');
         }
 
-        /* ==================== 17. الشات العام + التمرير الذكي + مؤشر الكتابة ==================== */
+        /* ==================== 17. الشات العام ==================== */
         window.scrollChatToBottom = (boxId) => {
             const box = document.getElementById(boxId);
             if (!box) return;
@@ -4399,7 +4672,7 @@
             registerSessionListener(unsub);
         }
 
-        /* ==================== 18. النوت والستوري ولوحة الشرف وشريط المتصلين (مستمع موحد) ==================== */
+        /* ==================== 18. النوت والستوري ولوحة الشرف وشريط المتصلين ==================== */
         document.getElementById('save-note-btn').addEventListener('click', saveMyNote);
         document.getElementById('my-note-input')?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') { e.preventDefault(); saveMyNote(); }
@@ -4901,7 +5174,7 @@
             showToast('🔗 تم نسخ رابط الصراحة الخاص بك!');
         };
 
-        /* ==================== الشات الخاص ونبض الوفاء + تثبيت الرسائل + قائمة الإجراءات ==================== */
+        /* ==================== الشات الخاص + عين الشات المباشرة + كتب وتراجع + كشف النسخ ==================== */
         window.pinPrivateMessage = async (msgId) => {
             if (!openChatId || !msgId) return;
             const found = latestPrivateMessagesList.find(m => m.id === msgId);
@@ -4919,6 +5192,18 @@
             document.getElementById('private-pinned-banner')?.classList.add('hidden');
             showToast('تم إلغاء تثبيت الرسالة');
         };
+
+        function updatePrivateTargetStatusUI() {
+            const statusEl = document.getElementById('private-target-status');
+            if (!statusEl) return;
+            if (targetIsInMyChatNow) {
+                statusEl.innerText = '👀 داخل محادثتكما الآن';
+                statusEl.className = 'text-[8.5px] text-cyan-300 font-black truncate';
+            } else {
+                statusEl.innerText = latestTargetStatusLabel;
+                statusEl.className = 'text-[8.5px] text-gray-300 font-bold truncate';
+            }
+        }
 
         window.openPrivateChat = async (targetUid, targetName) => {
             if (!currentUser || !targetUid || targetUid === currentUser.uid) return;
@@ -4938,6 +5223,16 @@
 
             update(ref(db, `users/${currentUser.uid}/chats/${targetUid}`), { unreadCount: 0 }).catch(() => {});
 
+            const myPresenceRef = ref(db, `chats_presence/${chatId}/${currentUser.uid}`);
+            onDisconnect(myPresenceRef).remove();
+            set(myPresenceRef, true).catch(() => {});
+
+            activeChatPresenceUnsub = onValue(ref(db, `chats_presence/${chatId}/${targetUid}`), (snap) => {
+                if (openChatId !== chatId) return;
+                targetIsInMyChatNow = snap.exists() && snap.val() === true;
+                updatePrivateTargetStatusUI();
+            });
+
             activeChatTargetUserUnsub = onValue(ref(db, `users/${targetUid}`), (snap) => {
                 if (openChatId !== chatId || !snap.exists()) return;
                 const u = snap.val();
@@ -4954,10 +5249,8 @@
 
                 const isOnline = u.showOnline !== false && u.isOnline === true;
                 document.getElementById('private-target-online-dot')?.classList.toggle('hidden', !isOnline);
-                const statusEl = document.getElementById('private-target-status');
-                if (statusEl) {
-                    statusEl.innerText = isOnline ? (u.statusMood || '🟢 متصل الآن') : `آخر ظهور ${formatRelativeTime(u.lastActiveAt || u.note?.timestamp) || 'مؤخراً'}`;
-                }
+                latestTargetStatusLabel = isOnline ? (u.statusMood || '🟢 متصل الآن') : `آخر ظهور ${formatRelativeTime(u.lastActiveAt || u.note?.timestamp) || 'مؤخراً'}`;
+                updatePrivateTargetStatusUI();
             });
 
             activeChatTypingUnsub = onValue(ref(db, `chats_typing/${chatId}/${targetUid}`), (snap) => {
@@ -4985,6 +5278,20 @@
                     pinBanner.classList.remove('hidden');
                 } else {
                     pinBanner?.classList.add('hidden');
+                }
+
+                if (meta.retractAlert && meta.retractAlert.byUid && meta.retractAlert.byUid !== currentUser.uid) {
+                    const rTs = Number(meta.retractAlert.ts) || 0;
+                    if (rTs > lastSeenRetractTs && Date.now() - rTs < 15000) {
+                        lastSeenRetractTs = rTs;
+                        const rEl = document.getElementById('private-retract-alert');
+                        if (rEl) {
+                            rEl.innerText = `👀 ${meta.retractAlert.byName || openChatTargetName} كتب رسالة ثم تراجع عن إرسالها!`;
+                            rEl.classList.remove('hidden');
+                            clearTimeout(retractBannerTimer);
+                            retractBannerTimer = setTimeout(() => rEl.classList.add('hidden'), 6500);
+                        }
+                    }
                 }
 
                 let count = Number(meta.pulseCount) || 1;
@@ -5027,6 +5334,13 @@
                 update(ref(db, `users/${currentUser.uid}/chats/${targetUid}`), { unreadCount: 0 }).catch(() => {});
             });
         };
+
+        /* كشف النسخ اليدوي في الشات الخاص وإرسال تنبيه */
+        document.getElementById('private-messages-box')?.addEventListener('copy', () => {
+            if (!openChatTargetUid || !currentUser || openChatTargetUid === currentUser.uid) return;
+            const copiedTxt = window.getSelection()?.toString().trim().slice(0, 50) || 'رسالة من الشات الخاص';
+            pushUserActivity(openChatTargetUid, 'نسخ رسالتك في الشات 📋', copiedTxt, { forceVisible: true });
+        });
 
         document.getElementById('private-messages-box')?.addEventListener('click', (e) => {
             const replyBtn = e.target.closest('.priv-reply-btn');
@@ -5081,7 +5395,9 @@
                     } else {
                         const imgKey = `priv_${m.id}`;
                         postImageRegistry[imgKey] = m.imageUrl;
-                        mediaHTML = `<img src="${escapeHTML(m.imageUrl)}" loading="lazy" decoding="async" data-img-key="${escapeHTML(imgKey)}" data-view-once="${isViewOnce ? '1' : '0'}" data-is-me="${isMe ? '1' : '0'}" class="priv-media-img max-h-48 rounded-2xl mt-1 cursor-pointer object-cover border border-white/15">`;
+                        mediaHTML = isViewOnce
+                            ? `<button type="button" data-img-key="${escapeHTML(imgKey)}" data-view-once="1" data-is-me="${isMe ? '1' : '0'}" class="priv-media-img mt-1 px-3 py-2 rounded-2xl bg-black/40 border border-orange-400/50 text-orange-200 text-[11px] font-black flex items-center gap-1.5"><span>👻</span><span>${isMe ? 'صورة سرية أرسلتها' : 'اضغط مطولاً لعرض الصورة السرية'}</span></button>`
+                            : `<img src="${escapeHTML(m.imageUrl)}" loading="lazy" decoding="async" data-img-key="${escapeHTML(imgKey)}" data-view-once="0" data-is-me="${isMe ? '1' : '0'}" class="priv-media-img max-h-48 rounded-2xl mt-1 cursor-pointer object-cover border border-white/15">`;
                     }
                 }
 
@@ -5095,7 +5411,7 @@
                         <div class="max-w-[80%] rounded-2xl px-3 py-2 text-xs ${isMe ? 'gradient-bg text-white rounded-br-none shadow-md' : 'liquid-glass text-gray-100 rounded-bl-none'}">
                             ${replyHTML}
                             ${mediaHTML}
-                            ${cleanText ? `<p class="nxl-scalable-text leading-relaxed break-words ${mediaHTML ? 'mt-1' : ''}">${cleanText}</p>` : ''}
+                            ${cleanText ? `<p class="nxl-scalable-text leading-relaxed break-words select-text ${mediaHTML ? 'mt-1' : ''}">${cleanText}</p>` : ''}
                             <div class="flex items-center justify-between gap-3 mt-1 text-[9px] opacity-85">
                                 <span class="flex items-center gap-1">${escapeHTML(timeStr)} ${statusTick}</span>
                                 <span class="flex items-center gap-1.5">
@@ -5114,6 +5430,9 @@
             const found = latestPrivateMessagesList.find(item => item.id === msgId);
             if (!found?.text) return;
             navigator.clipboard?.writeText(found.text).catch(() => {});
+            if (found.senderId && currentUser && found.senderId !== currentUser.uid) {
+                pushUserActivity(found.senderId, 'نسخ رسالتك في الشات 📋', found.text.slice(0, 50), { forceVisible: true });
+            }
             showToast('📋 تم نسخ الرسالة');
         };
 
@@ -5156,14 +5475,32 @@
             renderPrivateMessagesBox();
         });
 
-        document.getElementById('private-msg-input')?.addEventListener('input', () => {
+        /* تتبع الكتابة + كشف "كتب وتراجع عن الإرسال" */
+        document.getElementById('private-msg-input')?.addEventListener('input', (e) => {
             if (!openChatId || !currentUser) return;
             const chatId = openChatId;
-            set(ref(db, `chats_typing/${chatId}/${currentUser.uid}`), true).catch(() => {});
-            clearTimeout(typingClearTimer);
-            typingClearTimer = setTimeout(() => {
+            const val = (e.target.value || '').trim();
+            if (val.length > maxTypedLenInDraft) maxTypedLenInDraft = val.length;
+
+            if (val.length > 0) {
+                set(ref(db, `chats_typing/${chatId}/${currentUser.uid}`), true).catch(() => {});
+                clearTimeout(typingClearTimer);
+                typingClearTimer = setTimeout(() => {
+                    remove(ref(db, `chats_typing/${chatId}/${currentUser.uid}`)).catch(() => {});
+                }, 1800);
+            } else {
                 remove(ref(db, `chats_typing/${chatId}/${currentUser.uid}`)).catch(() => {});
-            }, 1800);
+                if (maxTypedLenInDraft >= 5 && !isSendingPrivate) {
+                    maxTypedLenInDraft = 0;
+                    update(ref(db, `chats_meta/${chatId}`), {
+                        retractAlert: {
+                            byUid: currentUser.uid,
+                            byName: userData?.nickname || 'الطرف الآخر',
+                            ts: Date.now()
+                        }
+                    }).catch(() => {});
+                }
+            }
         });
 
         window.sendQuickPrivatePhrase = async (phrase) => {
@@ -5198,23 +5535,92 @@
             showToast(`📝 ملخص آخر ${textMsgs.length} رسائل (تم نسخه أيضاً)`);
         };
 
+        /* ==================== حماية صور العرض الواحد (اضغط مطولاً + علامة مائية + كشف الخروج) ==================== */
+        let viewOnceActiveSenderUid = null;
+        let viewOnceModalOpen = false;
+
+        function closeViewOnceSecurely(reasonAlert = false) {
+            if (!viewOnceModalOpen) return;
+            viewOnceModalOpen = false;
+            const img = document.getElementById('view-once-img');
+            const hint = document.getElementById('view-once-hold-hint');
+            img?.classList.add('view-once-blurred');
+            hint?.classList.remove('hidden');
+            document.getElementById('view-once-modal')?.classList.add('hidden');
+            if (img) img.src = '';
+            if (reasonAlert && viewOnceActiveSenderUid && currentUser && viewOnceActiveSenderUid !== currentUser.uid) {
+                pushUserActivity(
+                    viewOnceActiveSenderUid,
+                    'تنبيه أمان صورة العرض الواحد 🛡️',
+                    'تم رصد خروج أو تبديل شاشة أثناء فتح الصورة السرية',
+                    { forceVisible: true }
+                );
+            }
+            viewOnceActiveSenderUid = null;
+        }
+
+        (function initViewOnceProtection() {
+            const zone = document.getElementById('view-once-hold-zone');
+            const img = document.getElementById('view-once-img');
+            const hint = document.getElementById('view-once-hold-hint');
+            if (!zone || !img) return;
+
+            const reveal = (e) => {
+                e.preventDefault();
+                img.classList.remove('view-once-blurred');
+                hint?.classList.add('hidden');
+            };
+            const hide = () => {
+                img.classList.add('view-once-blurred');
+                hint?.classList.remove('hidden');
+            };
+
+            zone.addEventListener('pointerdown', reveal);
+            zone.addEventListener('pointerup', hide);
+            zone.addEventListener('pointercancel', hide);
+            zone.addEventListener('pointerleave', hide);
+            zone.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            document.addEventListener('visibilitychange', () => {
+                if (viewOnceModalOpen && document.hidden) closeViewOnceSecurely(true);
+            });
+            window.addEventListener('blur', () => {
+                if (viewOnceModalOpen) closeViewOnceSecurely(true);
+            });
+            window.addEventListener('keyup', (e) => {
+                if (viewOnceModalOpen && e.key === 'PrintScreen') closeViewOnceSecurely(true);
+            });
+        })();
+
         window.openPrivateMedia = async (key, isViewOnce, isMe) => {
             const src = postImageRegistry[key];
             if (!src) return;
             if (isViewOnce && !isMe && currentUser && openChatId) {
                 const msgId = key.replace(/^priv_/, '');
+                const foundMsg = latestPrivateMessagesList.find(m => m.id === msgId);
+                viewOnceActiveSenderUid = foundMsg?.senderId || openChatTargetUid;
                 await update(ref(db, `private_chats/${openChatId}/${msgId}/viewedBy`), { [currentUser.uid]: true }).catch(() => {});
-                document.getElementById('view-once-img').src = src;
+
+                const img = document.getElementById('view-once-img');
+                const hint = document.getElementById('view-once-hold-hint');
+                const wm = document.getElementById('view-once-watermark');
+                if (img) {
+                    img.classList.add('view-once-blurred');
+                    img.src = src;
+                }
+                if (wm) {
+                    const viewerLabel = `@${userData?.username || 'nxl'} • ${new Date().toLocaleTimeString('ar-EG')}`;
+                    wm.innerText = `${viewerLabel}   •   ${viewerLabel}`;
+                }
+                hint?.classList.remove('hidden');
+                viewOnceModalOpen = true;
                 document.getElementById('view-once-modal').classList.remove('hidden');
             } else {
                 window.openPostLightbox(key);
             }
         };
 
-        document.getElementById('close-view-once').addEventListener('click', () => {
-            document.getElementById('view-once-modal').classList.add('hidden');
-            document.getElementById('view-once-img').src = '';
-        });
+        document.getElementById('close-view-once').addEventListener('click', () => closeViewOnceSecurely(false));
 
         window.cancelPrivateReply = () => {
             replyingPrivateMsg = null;
@@ -5239,12 +5645,14 @@
         document.getElementById('private-img-input').addEventListener('change', async (e) => {
             const file = e.target.files?.[0];
             if (!file || !file.type.startsWith('image/')) return showToast('⚠️ اختر صورة صحيحة');
+            window.showNxlLoader('جاري ضغط الصورة...');
             try {
                 const compressed = await compressUploadedImageDataUrl(file, 760, 0.75);
                 privatePostImageBase64 = compressed;
                 document.getElementById('private-img-preview').src = compressed;
                 document.getElementById('private-img-preview-container').classList.remove('hidden');
             } catch (_) { showToast('⚠️ تعذر معالجة الصورة'); }
+            finally { window.hideNxlLoader(); }
         });
         document.getElementById('cancel-private-img').addEventListener('click', () => {
             privatePostImageBase64 = "";
@@ -5274,6 +5682,7 @@
             };
             if (replyingPrivateMsg) payload.replyTo = replyingPrivateMsg;
 
+            maxTypedLenInDraft = 0;
             await push(ref(db, `private_chats/${chatId}`), payload);
             remove(ref(db, `chats_typing/${chatId}/${currentUser.uid}`)).catch(() => {});
 
@@ -5330,6 +5739,7 @@
             isSendingPrivate = true;
             const btn = document.getElementById('send-private-btn');
             if (btn) btn.disabled = true;
+            if (imgToSend) window.showNxlLoader('جاري إرسال الصورة...');
 
             inp.value = "";
             privatePostImageBase64 = "";
@@ -5350,6 +5760,7 @@
             } finally {
                 isSendingPrivate = false;
                 if (btn) btn.disabled = false;
+                window.hideNxlLoader();
             }
         }
 
@@ -5407,28 +5818,43 @@
 
         window.shareSoulPulseToPosts = async () => {
             if (!currentUser || !userData) return;
-            const canvas = await buildSoulPulseCanvas();
-            const imgData = canvas.toDataURL('image/jpeg', 0.82);
-            await push(ref(db, 'posts'), {
-                userId: currentUser.uid,
-                nickname: userData.nickname,
-                username: userData.username || "",
-                privateGender: normalizePrivateGender(userData.privateGender),
-                isVerified: isUserVerified(userData),
-                verifiedTitle: userData.verifiedTitle || 'NXL-V',
-                avatarUrl: resolveSafeAvatar(userData.avatarUrl, userData.privateGender, userData.username || userData.nickname || currentUser.uid, userData),
-                text: `❤️‍🔥 نبض الوفاء وصل إلى ${currentSoulPulseDays} يوم متواصل بين ${userData.nickname} و ${openChatTargetName} على NXL!`,
-                moodTag: '💘 حب ووفاء',
-                imageUrl: imgData,
-                timestamp: Date.now(),
-                likes: {},
-                comments: {}
-            });
-            document.getElementById('soul-pulse-modal')?.classList.add('hidden');
-            showToast('📣 تم نشر بطاقة نبض الوفاء في المنشورات!');
+            window.showNxlLoader('جاري نشر بطاقة نبض الوفاء...');
+            try {
+                const canvas = await buildSoulPulseCanvas();
+                const imgData = canvas.toDataURL('image/jpeg', 0.82);
+                await push(ref(db, 'posts'), {
+                    userId: currentUser.uid,
+                    nickname: userData.nickname,
+                    username: userData.username || "",
+                    privateGender: normalizePrivateGender(userData.privateGender),
+                    isVerified: isUserVerified(userData),
+                    verifiedTitle: userData.verifiedTitle || 'NXL-V',
+                    avatarUrl: resolveSafeAvatar(userData.avatarUrl, userData.privateGender, userData.username || userData.nickname || currentUser.uid, userData),
+                    text: `❤️‍🔥 نبض الوفاء وصل إلى ${currentSoulPulseDays} يوم متواصل بين ${userData.nickname} و ${openChatTargetName} على NXL!`,
+                    moodTag: '💘 حب ووفاء',
+                    imageUrl: imgData,
+                    timestamp: Date.now(),
+                    likes: {},
+                    comments: {}
+                });
+                document.getElementById('soul-pulse-modal')?.classList.add('hidden');
+                showToast('📣 تم نشر بطاقة نبض الوفاء في المنشورات!');
+            } finally {
+                window.hideNxlLoader();
+            }
         };
 
-        /* ==================== 20. مودال معلومات المستخدم ==================== */
+        /* ==================== 20. مودال معلومات المستخدم + تسجيل زيارات رادار البروفايل ==================== */
+        function flushProfileViewDuration() {
+            if (!activeViewedProfileUid || !currentUser || activeViewedProfileUid === currentUser.uid || !activeViewedProfileStartTs) return;
+            const durSec = Math.max(1, Math.round((Date.now() - activeViewedProfileStartTs) / 1000));
+            update(ref(db, `profile_views/${activeViewedProfileUid}/${currentUser.uid}`), {
+                lastDurationSec: durSec
+            }).catch(() => {});
+            activeViewedProfileUid = null;
+            activeViewedProfileStartTs = 0;
+        }
+
         window.openUserProfileModal = async (uid) => {
             if (!uid) return;
             const snap = await get(child(ref(db), `users/${uid}`));
@@ -5438,6 +5864,25 @@
             const uVerified = isUserVerified(u);
             const uAv = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.nickname || uid, u);
             const levelInfo = getLevelInfo(u.points);
+
+            if (!isSelf && currentUser && userData) {
+                activeViewedProfileUid = uid;
+                activeViewedProfileStartTs = Date.now();
+                const myAv = resolveSafeAvatar(userData.avatarUrl, userData.privateGender, userData.username || currentUser.uid, userData);
+                runTransaction(ref(db, `profile_views/${uid}/${currentUser.uid}`), (curr) => {
+                    const prev = curr && typeof curr === 'object' ? curr : {};
+                    return {
+                        ...prev,
+                        count: (Number(prev.count) || 0) + 1,
+                        lastVisit: Date.now(),
+                        lastDurationSec: Number(prev.lastDurationSec) || 2,
+                        visitorName: userData.nickname || 'مستخدم',
+                        visitorUsername: userData.username || '',
+                        visitorAvatar: myAv,
+                        revealed: Boolean(prev.revealed)
+                    };
+                }).catch(() => {});
+            }
 
             document.getElementById('modal-nickname').innerText = u.nickname || "مستخدم";
             document.getElementById('modal-verified-badge-slot').innerHTML = renderVerifiedBadgeHTML(u);
@@ -5473,6 +5918,7 @@
             } else {
                 chatBtn.classList.remove('hidden');
                 chatBtn.onclick = () => {
+                    flushProfileViewDuration();
                     document.getElementById('user-modal').classList.add('hidden');
                     openPrivateChat(uid, u.nickname || u.username);
                 };
@@ -5480,6 +5926,7 @@
                 if (loveReqBtn) {
                     loveReqBtn.classList.remove('hidden');
                     loveReqBtn.onclick = () => {
+                        flushProfileViewDuration();
                         document.getElementById('user-modal').classList.add('hidden');
                         window.switchTab('games');
                         window.openGameZone('lovecard');
@@ -5503,7 +5950,10 @@
             }
             document.getElementById('user-modal').classList.remove('hidden');
         };
-        document.getElementById('close-modal-btn').addEventListener('click', () => document.getElementById('user-modal').classList.add('hidden'));
+        document.getElementById('close-modal-btn').addEventListener('click', () => {
+            flushProfileViewDuration();
+            document.getElementById('user-modal').classList.add('hidden');
+        });
 
         /* ==================== 21. الألعاب ==================== */
         let reflexScore = 0, reflexBest = 0, reflexTimeLeft = 10, reflexTimerId = null, reflexActive = false;
@@ -5688,7 +6138,7 @@
             showToast('📣 تم نشر كارت الحب في المنشورات!');
         };
 
-        /* ==================== 22. المساعد الذكي المتطور ==================== */
+        /* ==================== 22. المساعد الذكي والدعم الفني الشامل لـ NXL ==================== */
         document.getElementById('nxl-ai-btn').addEventListener('click', () => document.getElementById('nxl-ai-panel').classList.remove('hidden'));
         document.getElementById('close-ai-btn').addEventListener('click', () => document.getElementById('nxl-ai-panel').classList.add('hidden'));
         document.getElementById('send-ai-btn').addEventListener('click', () => handleAiMessage());
@@ -5701,9 +6151,11 @@
             if (box) {
                 box.innerHTML = `
                     <div class="flex gap-2 w-full justify-start">
-                        <div class="w-7 h-7 rounded-full gradient-bg flex items-center justify-center text-white text-[10px] font-bold shrink-0">NXL</div>
+                        <div class="w-7 h-7 rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] shrink-0">
+                            <img src="image.png" alt="NXL" class="w-full h-full object-cover">
+                        </div>
                         <div class="p-2.5 text-xs rounded-2xl liquid-glass text-white rounded-tl-none max-w-[85%] leading-relaxed">
-                            تم مسح سياق المحادثة وبدء سياق جديد. كيف أساعدك الآن؟ ⚡
+                            تم مسح سياق المحادثة وبدء سياق جديد. اسألني عن أي ميزة في NXL أو اطلب بحث! ⚡
                         </div>
                     </div>
                 `;
@@ -5725,8 +6177,8 @@
             div.className = `flex gap-2 w-full ${isUser ? 'justify-end' : 'justify-start'} nxl-card-enter`;
             if (!isUser) {
                 const av = document.createElement('div');
-                av.className = 'w-7 h-7 rounded-full gradient-bg flex items-center justify-center text-white text-[10px] font-bold shrink-0';
-                av.innerText = 'NXL';
+                av.className = 'w-7 h-7 rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] shrink-0';
+                av.innerHTML = '<img src="image.png" alt="NXL" class="w-full h-full object-cover">';
                 div.appendChild(av);
             }
             const bubble = document.createElement('div');
@@ -5735,6 +6187,38 @@
             div.appendChild(bubble);
             box.appendChild(div);
             box.scrollTop = box.scrollHeight;
+        }
+
+        function matchNxlSupportKnowledge(queryText) {
+            const q = String(queryText || '').toLowerCase();
+            if (/توثيق|موثق|nxl-v|صورة خاصة|بدل الأفاتار/.test(q)) {
+                return `💠 **توثيق حسابك في NXL:**\n1. افتح تبويب **ملفي** أو **القائمة الجانبية (☰)**.\n2. في صندوق "توثيق NXL الماسي"، اكتب سبب طلب التوثيق واضغط **تقديم طلب توثيق**.\n3. بعد الموافقة بتظهرلك شارة NXL الماسية، وبيفتحلك زر **رفع صورة خاصة بدل الأفاتار**.`;
+            }
+            if (/محفظة|عملات|كوينز|سحب|تحويل|عمولة|بادج|فلوس/.test(q)) {
+                return `🪙 **محفظة عملات NXL:**\n• كل 1000 عملة = 5 ج.م (قيمة رمزية).\n• **التحويل:** من 20 إلى 5000 عملة لأي مستخدم بعمولة 10% (توصله كهدية يضغط عليها استلام).\n• **السحب:** الحد الأدنى 1000 عملة؛ اكتب الكمية وحسابك إنستجرام واضغط إصدار طلب وتواصل مع بادج إنستجرام (${INSTAGRAM_BADGE_HANDLE}).\n• **كسب العملات:** مهام اليوم (25 عملة)، السلسلة اليومية، النشر، ولعبة تحدي السرعة.`;
+            }
+            if (/رادار|زوار|معجب|زار بروفايلي|تحديق/.test(q)) {
+                return `👁️ **رادار البروفايل والمعجب السري:**\n• أي شخص يفتح ملفك الشخصي بيتسجل عدد زياراته ومدة مشاهدته لملفك.\n• اضغط أيقونة العين **👁️** فوق أو ادخل **ملفي** لرؤية إجمالي الزيارات و"المعجب السري".\n• تقدر تكشف هوية أي زائر بـ **${REVEAL_ACTOR_COST_COINS} عملة**.`;
+            }
+            if (/كتب وتراجع|نسخ|اسكرين|وان سي|view once|صورة تختفي|صورة سرية/.test(q)) {
+                return `🛡️ **ميزات الخصوصية وكشف المستخبي في الشات:**\n• **كتب وتراجع:** لو الطرف التاني كتب رسالة ومسحها قبل ما يبعت، يظهرلك تنبيه فوراً.\n• **عين الشات:** يظهرلك "👀 داخل محادثتكما الآن" لما يفتح شاتك.\n• **تنبيه النسخ:** لو حد عمل Copy لرسالتك أو منشورك يوصلك إشعار.\n• **صور العرض الواحد (View Once):** محمية بالضغط المطول، وعلامة مائية بيوزر المشاهد، وإشعار أمان لو خرج من الشاشة.`;
+            }
+            if (/صراحة|مجهول|كشف هوية|استوري/.test(q)) {
+                return `🎭 **صندوق الصراحة المجهولة:**\n• من **ملفي** انسخ رابط الصراحة أو انشر صورة استوري جاهزة فيها الرابط.\n• أي رسالة بتوصلك بتبقى مجهولة الهوية، وتقدر ترد عليها أو تضغط **كشف هوية المرسل** فيظهر اسمه ويوزره وتفتح معاه شات عادي.`;
+            }
+            if (/نبض|وفاء|soulpulse|استريك/.test(q)) {
+                return `❤️‍🔥 **نبض الوفاء (SoulPulse):**\n• شغال زي الاستريك في الشات الخاص؛ كل يوم تتراسلوا فيه العداد بيزيد (+1 يوم) وتقدر تضغط على شارة القلب فوق الشات لتحميل كارت النبض أو نشره.`;
+            }
+            if (/جواز|عقد|كارت حب|ثيم القلوب/.test(q)) {
+                return `💍💘 **عقد الجواز وكارت الحب:**\n• ادخل تبويب **ألعاب** واختر **عقد الجواز الإلكتروني** (بين ذكر وأنثى فقط مع إمضاء وبصمة الطرفين).\n• أو اختر **كارت الحب المشترك** وابعت طلب لصديقك وبعد موافقته بيتفعل **ثيم القلوب** وتقدر تحمل الكارت للاستوري.`;
+            }
+            if (/تثبيت|pwa|تطبيق|ايفون|اندرويد|متجر/.test(q)) {
+                return `📲 **تثبيت NXL على موبايلك:**\n• **أندرويد (Chrome):** اضغط الثلاث نقط فوق ← اختر **"إضافة إلى الشاشة الرئيسية / تثبيت التطبيق"**.\n• **آيفون (Safari):** اضغط زر المشاركة (السهم لفوق) تحت ← اختر **"إضافة إلى الشاشة الرئيسية (Add to Home Screen)"**.`;
+            }
+            if (/nxl|المنصة|مميزات|الدعم|مساعدة/.test(q)) {
+                return `✨ **منصة NXL Ultimate Network:**\nمنصة تواصل اجتماعي بتصميم Liquid Glass تجمع:\n1. المنشورات والاستفتاءات + الحفظ والبحث.\n2. الشات العام والخاص مع نبض الوفاء، كشف "كتب وتراجع"، وعين التواجد.\n3. رادار زوار البروفايل والمعجب السري + تنبيه النسخ.\n4. الصراحة المجهولة وكشف الهوية.\n5. عقد الجواز، كارت الحب، تحدي السرعة، ومحفظة العملات.`;
+            }
+            return null;
         }
 
         async function searchAndSummarizeWeb(queryText) {
@@ -5765,7 +6249,7 @@
                 }
             } catch (_) {}
 
-            return `🌐 بحثت عن «${cleanedQuery}»، لكن لم أجد ملخصاً مباشراً من المصدر حالياً. جرّب صياغة السؤال بكلمات أوضح أو حدد المجال بدقة.`;
+            return `🌐 بحثت عن «${cleanedQuery}»، لكن لم أجد ملخصاً مباشراً من المصدر حالياً. تقدر تسألني عن أي ميزة في NXL أو تعيد صياغة سؤالك بكلمات أوضح.`;
         }
 
         function resolveContextualPrompt(rawText) {
@@ -5873,11 +6357,11 @@
             }
 
             if (!matchedLocalReply) {
-                if (/nxl|المنصة|توثيق|صراحة|نبض|عملات|محفظة/i.test(contextualQuery)) {
-                    matchedLocalReply = 'منصة NXL Ultimate تجمع بين المنشورات والاستفتاءات، الشات العام والخاص مع نبض الوفاء، صندوق الصراحة وكشف الهوية، عقد الجواز وكارت الحب، ومحفظة العملات.';
-                } else if (/اهلا|أهلا|مرحبا|مرحباً|ازيك|عامل ايه|سلام/i.test(rawText) && rawText.length < 25) {
-                    matchedLocalReply = `أهلاً بك يا ${userData?.nickname || 'صديقي'}! اسألني أي سؤال، أو اطلب بحث وتلخيص، أو نشر نوت، أو تجهيز كارت حب.`;
-                }
+                matchedLocalReply = matchNxlSupportKnowledge(contextualQuery);
+            }
+
+            if (!matchedLocalReply && /اهلا|أهلا|مرحبا|مرحباً|ازيك|عامل ايه|سلام/i.test(rawText) && rawText.length < 25) {
+                matchedLocalReply = `أهلاً بك يا ${userData?.nickname || 'صديقي'}! اسألني عن أي ميزة في NXL (التوثيق، الرادار، المحفظة، الصراحة، الحماية)، أو اطلب بحث في الويب أو نشر نوت.`;
             }
 
             if (matchedLocalReply) {
@@ -5893,11 +6377,12 @@
             appendAiBubble(webSummary, 'ai');
             aiConversationHistory.push({ role: 'ai', text: webSummary });
         }
-       if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-} 
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>
