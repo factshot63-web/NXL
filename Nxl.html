@@ -327,9 +327,50 @@
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
         }
+
+        /* ==================== شاشة البداية (Splash) وخلفية واتساب ==================== */
+        @keyframes splashFadeOut {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.03); visibility: hidden; pointer-events: none; }
+        }
+        .nxl-splash-hide {
+            animation: splashFadeOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .wa-chat-bg {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(255, 42, 133, 0.05) 0%, transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(0, 245, 212, 0.04) 0%, transparent 45%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 18px);
+        }
+        @keyframes boxShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-10deg) scale(1.08); }
+            40% { transform: rotate(10deg) scale(1.12); }
+            60% { transform: rotate(-8deg) scale(1.1); }
+            80% { transform: rotate(8deg) scale(1.06); }
+        }
+        .gift-shaking { animation: boxShake 0.65s ease-in-out infinite; }
     </style>
 </head>
 <body class="select-none">
+
+    <!-- شاشة البداية الاحترافية (Splash Screen - from HOMOS) -->
+    <div id="nxl-splash-screen" class="fixed inset-0 z-[120] bg-[#060609] flex flex-col items-center justify-between py-12 px-6 safe-screen-top safe-bottom-bar">
+        <div class="h-6"></div>
+        <div class="flex flex-col items-center gap-3">
+            <div class="relative w-24 h-24 rounded-[26px] overflow-hidden border border-white/20 bg-[#0a0a12] shadow-[0_0_45px_rgba(255,42,133,0.38)] flex items-center justify-center nxl-loader-core">
+                <img src="image.png" alt="NXL" class="w-full h-full object-cover">
+            </div>
+            <span class="text-xs font-black tracking-[0.25em] text-white/75">NXL</span>
+        </div>
+        <div class="text-center">
+            <span class="block text-[11px] text-gray-500 font-semibold tracking-wide">from</span>
+            <div class="flex items-center justify-center gap-1.5 mt-0.5">
+                <span class="text-lg font-black tracking-[0.22em] gradient-text">∞ HOMOS</span>
+            </div>
+        </div>
+    </div>
 
     <!-- شاشة التحميل والرفع المتحركة باللوجو الجديد -->
     <div id="nxl-global-loader" class="fixed inset-0 z-[100] bg-[#060609]/80 backdrop-blur-xl hidden flex flex-col items-center justify-center gap-3 pointer-events-auto">
@@ -347,7 +388,7 @@
     <div id="nxl-toast" style="top: calc(4.75rem + var(--safe-top));" class="fixed left-1/2 -translate-x-1/2 z-[95] lg-pill px-4 py-2 text-white text-[11px] font-bold shadow-2xl hidden pointer-events-none text-center max-w-[90vw]"></div>
 
     <!-- شاشة تسجيل الدخول وإنشاء الحساب -->
-    <div id="auth-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060609] px-6 safe-screen-top">
+    <div id="auth-screen" class="fixed inset-0 z-50 hidden flex flex-col items-center justify-center bg-[#060609] px-6 safe-screen-top">
         <div class="text-center max-w-sm w-full liquid-glass p-7 rounded-3xl lg-sheet-enter">
             <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] mb-3 shadow-xl shadow-[#ff2a85]/35 flex items-center justify-center">
                 <img src="image.png" alt="NXL" class="w-full h-full object-cover">
@@ -585,6 +626,23 @@
             <div id="ios-notify-prompt-bar" class="hidden liquid-glass p-2.5 rounded-2xl border-emerald-400/45 flex items-center justify-between gap-2 text-[10px]">
                 <span class="text-emerald-200 font-bold">🔔 فعّل الإشعارات والصوت لتصلك الرسائل والزيارات فوراً</span>
                 <button type="button" onclick="window.requestNxlPushAndSound()" class="px-3 py-1 rounded-full gradient-bg text-white font-black shrink-0">تفعيل الآن</button>
+            </div>
+            <!-- شريط الفضول + صندوق الحظ اليومي + دعوة الأصدقاء (أدرينالين وفضول وشير) -->
+            <div class="liquid-glass p-3 rounded-2xl border-[#ff2a85]/45 bg-gradient-to-l from-pink-950/35 via-[#12121a]/80 to-amber-950/30 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="daily-gift-icon" class="text-xl shrink-0">🎁</span>
+                        <div class="min-w-0">
+                            <p id="curiosity-hook-text" class="text-[11px] font-black text-white truncate">👀 في حد زار ملفك النهاردة... افتح الرادار وشوف!</p>
+                            <p id="fomo-streak-warning" class="text-[9.5px] text-amber-300 font-bold truncate">🔥 افتح صندوق حظك اليومي واكسب لحد 50 عملة</p>
+                        </div>
+                    </div>
+                    <button type="button" id="daily-mystery-box-btn" onclick="window.openDailyMysteryBox()" class="px-3 py-1.5 rounded-full gradient-bg text-white text-[10px] font-black shrink-0 shadow-lg">افتح 🎁</button>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+                    <span class="text-[10px] text-cyan-200 font-bold truncate">🚀 ادعُ صاحبك بـ رابطك واكسبوا انتوا الاتنين +25 عملة</span>
+                    <button type="button" onclick="window.shareReferralInvite()" class="lg-pill px-2.5 py-1 text-[10px] font-black text-cyan-100 shrink-0">📲 دعوة وشير</button>
+                </div>
             </div>
             <div class="liquid-glass px-3 py-1.5 rounded-full flex items-center gap-2">
                 <span class="text-xs text-gray-400">🔍</span>
@@ -1046,6 +1104,11 @@
             <div id="private-chats-list" class="space-y-1.5 text-xs">
                 <div class="text-center text-gray-500 py-6">جاري تحميل الشاتات المحفوظة... 💬</div>
             </div>
+
+            <!-- زر محادثة جديدة عائم بأسلوب واتساب -->
+            <button type="button" onclick="document.getElementById('search-username-input')?.focus(); document.getElementById('search-username-input')?.scrollIntoView({behavior:'smooth', block:'center'});" style="bottom: calc(86px + var(--safe-bottom));" class="fixed right-4 z-40 h-11 px-4 rounded-full gradient-bg text-white text-xs font-black shadow-xl shadow-[#ff2a85]/40 flex items-center gap-1.5 interactive-press">
+                <span>💬</span><span>محادثة جديدة</span>
+            </button>
         </section>
 
         <!-- 5. تبويب الملف الشخصي -->
@@ -1287,7 +1350,7 @@
             <button type="button" onclick="window.clearPrivateChatSearch()" class="lg-pill px-2.5 py-1 text-[10px] text-gray-200 font-bold">إلغاء</button>
         </div>
 
-        <div id="private-messages-box" class="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar bg-[#060609] flex flex-col relative"></div>
+        <div id="private-messages-box" class="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar wa-chat-bg flex flex-col relative"></div>
 
         <button type="button" id="private-scroll-bottom-btn" onclick="window.scrollChatToBottom('private-messages-box')" class="hidden fixed left-4 bottom-[calc(8.5rem+var(--safe-bottom))] z-30 lg-pill border-pink-400/50 text-white text-[10px] font-black px-3 py-1.5 shadow-xl">⬇️ أحدث الرسائل</button>
 
@@ -1356,6 +1419,7 @@
             </div>
             <button id="reflex-tap-btn" onclick="window.tapReflexTarget()" class="w-24 h-24 mx-auto rounded-full gradient-bg text-3xl flex items-center justify-center shadow-xl my-2">💖</button>
             <button id="reflex-start-btn" onclick="window.startReflexRound()" class="w-full mt-3 py-2.5 lg-pill text-xs font-bold text-cyan-100">ابدأ الجولة 🚀</button>
+            <button type="button" onclick="window.shareReflexChallenge()" class="w-full mt-2 py-2 gradient-bg rounded-full text-[11px] font-black text-white">⚔️ اتحدى أصحابك بالرابط</button>
         </div>
     </div>
 
@@ -3883,9 +3947,70 @@
             location.reload();
         });
 
+        /* ==================== شاشة البداية (HOMOS) + الكاش الفوري للنت البطيء ==================== */
+        let splashDismissed = false;
+        function hideNxlSplash() {
+            if (splashDismissed) return;
+            splashDismissed = true;
+            const sp = document.getElementById('nxl-splash-screen');
+            if (!sp) return;
+            sp.classList.add('nxl-splash-hide');
+            setTimeout(() => sp.classList.add('hidden'), 430);
+        }
+
+        function saveFastOfflineCache(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+        }
+        function loadFastOfflineCache(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : null;
+            } catch (_) { return null; }
+        }
+
+        // استرجاع فوري من الكاش لو المستخدم مسجل دخول عشان النت البطيء ميأخرش الفتح ولا يظهر تسجيل الدخول
+        (function hydrateInstantCacheOnBoot() {
+            const cachedUid = localStorage.getItem('nxl_cached_uid');
+            const cachedUser = loadFastOfflineCache('nxl_cached_user');
+            if (cachedUid && cachedUser && cachedUser.username) {
+                currentUser = { uid: cachedUid, email: cachedUser.email || '' };
+                userData = cachedUser;
+                const cUsers = loadFastOfflineCache('nxl_cached_users');
+                if (Array.isArray(cUsers)) allKnownUsersCache = cUsers;
+                const cPosts = loadFastOfflineCache('nxl_cached_posts');
+                if (Array.isArray(cPosts)) cachedPosts = cPosts;
+                const cChats = loadFastOfflineCache('nxl_cached_chats');
+                if (Array.isArray(cChats)) rawPrivateChatsCache = cChats;
+                document.getElementById('auth-screen')?.classList.add('hidden');
+                try {
+                    initAppUI();
+                    if (cachedPosts.length) renderPostsFeed(cachedPosts);
+                    if (rawPrivateChatsCache.length) renderFilteredPrivateChats();
+                } catch (_) {}
+                setTimeout(hideNxlSplash, 650);
+            } else {
+                setTimeout(hideNxlSplash, 4500);
+            }
+        })();
+
+        const pendingUrlParams = new URLSearchParams(window.location.search);
+        const pendingRefCode = (pendingUrlParams.get('ref') || '').trim().toLowerCase().replace(/^@/, '');
+        if (pendingRefCode) localStorage.setItem('nxl_pending_ref', pendingRefCode);
+        const pendingChallengeBy = (pendingUrlParams.get('challenge') || '').trim();
+        const pendingChallengeScore = Number(pendingUrlParams.get('score')) || 0;
+
         onAuthStateChanged(auth, async (user) => {
             await checkDirectConfessQuery();
             if (user) {
+                localStorage.setItem('nxl_cached_uid', user.uid);
+                document.getElementById('auth-screen')?.classList.add('hidden');
+                setTimeout(hideNxlSplash, 500);
+                if (pendingChallengeBy && pendingChallengeScore > 0) {
+                    setTimeout(() => {
+                        showToast(`⚔️ ${pendingChallengeBy} تحداك تكسر رقمه (${pendingChallengeScore} نقطة)!`);
+                        window.openReflexGameModal();
+                    }, 900);
+                }
                 if (activeSessionUid !== user.uid) {
                     cleanupAllSessionListeners();
                     activeSessionUid = user.uid;
@@ -3905,6 +4030,7 @@
                 const userUnsub = onValue(ref(db, `users/${user.uid}`), async (snapshot) => {
                     if (snapshot.exists()) {
                         userData = snapshot.val();
+                        saveFastOfflineCache('nxl_cached_user', userData);
                         const fixedAvatar = resolveSafeAvatar(userData.avatarUrl, userData.privateGender, userData.username || userData.nickname || user.uid, userData);
                         if (userData.avatarUrl !== fixedAvatar) {
                             userData.avatarUrl = fixedAvatar;
@@ -3925,12 +4051,15 @@
                 });
                 registerSessionListener(userUnsub);
             } else {
+                localStorage.removeItem('nxl_cached_uid');
+                localStorage.removeItem('nxl_cached_user');
                 cleanupAllSessionListeners();
                 activeSessionUid = null;
                 currentUser = null;
                 userData = null;
                 setHeartsThemeActive(false);
                 document.getElementById('auth-screen').classList.remove('hidden');
+                hideNxlSplash();
             }
         });
 
@@ -3979,6 +4108,30 @@
                 };
                 await set(ref(db, `users/${currentUser.uid}`), nextUser);
                 await recordCoinLedger(currentUser.uid, 'welcome_bonus', 10, { note: 'رصيد ترحيبي' });
+                const refHandle = (localStorage.getItem('nxl_pending_ref') || '').trim().toLowerCase();
+                if (refHandle && refHandle !== username) {
+                    try {
+                        const refUidSnap = await get(child(ref(db), `usernames/${refHandle}`));
+                        if (refUidSnap.exists() && refUidSnap.val() !== currentUser.uid) {
+                            const refUid = refUidSnap.val();
+                            await runTransaction(ref(db, `users/${currentUser.uid}/points`), (c) => (Number(c) || 0) + 25);
+                            await runTransaction(ref(db, `users/${refUid}/points`), (c) => (Number(c) || 0) + 25);
+                            await recordCoinLedger(currentUser.uid, 'referral_bonus', 25, { note: `مكافأة دعوة من @${refHandle}` });
+                            await recordCoinLedger(refUid, 'referral_reward', 25, { note: `دعوة صديق جديد @${username}` });
+                            await push(ref(db, `activities/${refUid}`), {
+                                actorUid: currentUser.uid,
+                                actorName: nickname,
+                                actorUsername: username,
+                                actorAvatar: avatarUrl,
+                                actionType: 'دعوة ناجحة 🚀',
+                                detail: `سجل @${username} عبر رابطك وكسبت +25 عملة!`,
+                                revealed: true,
+                                timestamp: Date.now()
+                            });
+                            localStorage.removeItem('nxl_pending_ref');
+                        }
+                    } catch (_) {}
+                }
                 if (currentUser.email) await set(ref(db, `user_auth_lookup/${username}`), currentUser.email).catch(() => {});
                 userData = nextUser;
                 document.getElementById('setup-profile-screen').classList.add('hidden');
@@ -4198,6 +4351,7 @@
             renderBadgesGrid(cachedPosts);
             evaluateCoupleHeartsTheme();
 
+            updateCuriosityAndMysteryUI();
             if (initializedForUid !== currentUser.uid) {
                 initializedForUid = currentUser.uid;
                 startPostsFeed();
@@ -4212,6 +4366,92 @@
                 startWalletLedgerListener();
             }
         }
+
+
+        /* ==================== ميزات الفضول والأدرينالين والتشجيع والشير ==================== */
+        function updateCuriosityAndMysteryUI() {
+            const hookEl = document.getElementById('curiosity-hook-text');
+            const fomoEl = document.getElementById('fomo-streak-warning');
+            const boxBtn = document.getElementById('daily-mystery-box-btn');
+            const today = getTodayDateKey();
+
+            if (hookEl) {
+                const radarCount = profileRadarList.length;
+                const confCount = incomingConfessionsList.length;
+                if (confCount > 0) {
+                    hookEl.innerText = `🎭 عندك ${confCount} رسالة صراحة سرية — مين بعتهملك؟`;
+                } else if (radarCount > 0) {
+                    hookEl.innerText = `👁️ ${radarCount} أشخاص دخلوا ملفك الشخصي — شوفهم في الرادار!`;
+                } else {
+                    hookEl.innerText = `⚡ انشر استفتاء أو شارك رابطك وخلي صحابك يبعتولك صراحة!`;
+                }
+            }
+            const streak = Number(userData?.streakCount) || 1;
+            const alreadyOpened = (userData?.lastMysteryBoxDate === today) || (localStorage.getItem('nxl_mystery_date') === today);
+            if (fomoEl) {
+                fomoEl.innerText = alreadyOpened
+                    ? `🔥 سلسلتك ${streak} يوم — ادخل بكرة عشان السلسلة متتصفرش وصندوق الحظ يفتح!`
+                    : `🎁 صندوق الحظ اليومي جاهز! افتحه دلوقتي واكسب لحد +50 عملة`;
+            }
+            if (boxBtn) {
+                boxBtn.disabled = alreadyOpened;
+                boxBtn.innerText = alreadyOpened ? 'تم الفتح ✓' : 'افتح 🎁';
+                boxBtn.classList.toggle('opacity-50', alreadyOpened);
+            }
+        }
+
+        window.openDailyMysteryBox = async () => {
+            if (!currentUser || !userData) return;
+            const today = getTodayDateKey();
+            if (userData.lastMysteryBoxDate === today || localStorage.getItem('nxl_mystery_date') === today) {
+                return showToast('⏳ فتحت صندوق النهاردة — ارجع بكرة لهدية جديدة!');
+            }
+            const iconEl = document.getElementById('daily-gift-icon');
+            const btn = document.getElementById('daily-mystery-box-btn');
+            if (btn) btn.disabled = true;
+            iconEl?.classList.add('gift-shaking');
+            playNxlNotifySound();
+            triggerHaptic(25);
+
+            setTimeout(async () => {
+                iconEl?.classList.remove('gift-shaking');
+                const rewards = [10, 15, 20, 25, 35, 50];
+                const won = rewards[Math.floor(Math.random() * rewards.length)];
+                localStorage.setItem('nxl_mystery_date', today);
+                await update(ref(db, `users/${currentUser.uid}`), { lastMysteryBoxDate: today }).catch(() => {});
+                userData.lastMysteryBoxDate = today;
+                launchCelebrationSparkles();
+                await awardStructuredExp(won, `🎁 مبروك! كسبت من صندوق الحظ`, 'mystery_box');
+                updateCuriosityAndMysteryUI();
+            }, 900);
+        };
+
+        window.shareReferralInvite = async () => {
+            if (!userData?.username) return showToast('⚠️ أكمل اسم المستخدم أولاً');
+            const refUrl = `${APP_BASE_URL}?ref=${encodeURIComponent(userData.username)}`;
+            const msg = `🔥 تعال جرب منصة NXL — اعرف مين دخل ملفك، صراحة مجهولة، وشات بنبض الوفاء!
+سجل من رابطي وهتكسب +25 عملة فورية:
+${refUrl}`;
+            navigator.clipboard?.writeText(refUrl).catch(() => {});
+            if (navigator.share) {
+                try { await navigator.share({ title: 'دعوة NXL (+25 عملة)', text: msg, url: refUrl }); return; } catch (_) {}
+            }
+            showToast('🔗 تم نسخ رابط الدعوة (+25 عملة لكل صديق يسجل)!');
+        };
+
+        window.shareReflexChallenge = async () => {
+            const myScore = Math.max(reflexBest, Number(userData?.bestReflexScore) || 0, 10);
+            const myName = userData?.nickname || 'بطل NXL';
+            const chUrl = `${APP_BASE_URL}?challenge=${encodeURIComponent(myName)}&score=${myScore}`;
+            const msg = `⚔️ تحدي السرعة على NXL!
+أنا جبت ${myScore} نقطة في 10 ثواني — تقدر تكسر رقمي؟ 🔥
+${chUrl}`;
+            navigator.clipboard?.writeText(chUrl).catch(() => {});
+            if (navigator.share) {
+                try { await navigator.share({ title: 'تحدي سرعة NXL ⚔️', text: msg, url: chUrl }); return; } catch (_) {}
+            }
+            showToast('⚔️ تم نسخ رابط التحدي — ابعته لصاحبك!');
+        };
 
         function renderBadgesGrid(postsArr) {
             const grid = document.getElementById('profile-badges-grid');
@@ -4404,6 +4644,7 @@
                     });
                 }
                 cachedPosts = postsArr;
+                saveFastOfflineCache('nxl_cached_posts', postsArr.slice(0, 15).map(p => ({ ...p, imageUrl: "" })));
                 renderPostsFeed(postsArr);
                 renderProfilePostsGrid(postsArr);
                 renderBadgesGrid(postsArr);
@@ -4946,6 +5187,7 @@
                     });
                 }
                 allKnownUsersCache = arr.filter(u => u.username);
+                saveFastOfflineCache('nxl_cached_users', allKnownUsersCache.slice(0, 40));
                 renderStoriesFromUsers(arr);
                 renderOnlinePresenceStrips(allKnownUsersCache);
                 renderLeaderboardFromUsers(allKnownUsersCache);
@@ -5053,6 +5295,43 @@
             }
         });
 
+
+        /* ==================== أدوات نظام واتساب الكامل (الوقت، علامات الصح، التاريخ، التفاعلات) ==================== */
+        function formatWaClockTime(ts) {
+            const num = Number(ts);
+            if (!Number.isFinite(num) || num <= 0) return '';
+            return new Date(num).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatWaDateDivider(ts) {
+            const num = Number(ts);
+            if (!Number.isFinite(num) || num <= 0) return '';
+            const d = new Date(num);
+            const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+            if (key === getTodayDateKey()) return 'اليوم';
+            if (key === getYesterdayDateKey()) return 'أمس';
+            return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function renderWaTicksHTML(isRead, isDelivered, isPulse = false) {
+            if (isPulse) return '<span class="text-[10px] font-black">❤️‍🔥</span>';
+            if (isRead) return '<span class="text-[11px] font-black text-[#38bdf8] tracking-tighter" title="تمت القراءة">✓✓</span>';
+            if (isDelivered) return '<span class="text-[11px] font-bold text-white/70 tracking-tighter" title="تم التسليم">✓✓</span>';
+            return '<span class="text-[11px] font-bold text-white/55" title="تم الإرسال">✓</span>';
+        }
+
+        window.reactToPrivateMsg = async (msgId, emoji) => {
+            if (!openChatId || !msgId || !currentUser || !emoji) return;
+            triggerHaptic(10);
+            const rRef = ref(db, `private_chats/${openChatId}/${msgId}/reactions/${currentUser.uid}`);
+            const snap = await get(rRef).catch(() => null);
+            if (snap && snap.exists() && snap.val() === emoji) {
+                await remove(rRef).catch(() => {});
+            } else {
+                await set(rRef, emoji).catch(() => {});
+            }
+        };
+
         function renderFilteredPrivateChats() {
             const listEl = document.getElementById('private-chats-list');
             if (!listEl) return;
@@ -5104,9 +5383,9 @@
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center justify-between gap-1">
                                     <h4 class="font-bold text-white text-xs truncate flex items-center gap-1">${isPinned ? '📌 ' : ''}<span>${escapeHTML(tNick)}</span>${tBadge}</h4>
-                                    <span class="text-[9px] text-gray-500 shrink-0">${escapeHTML(formatRelativeTime(c.timestamp))}</span>
+                                    <span class="text-[9px] ${unread > 0 ? 'text-emerald-400 font-black' : 'text-gray-400'} shrink-0">${escapeHTML(formatWaClockTime(c.timestamp) || formatRelativeTime(c.timestamp))}</span>
                                 </div>
-                                <p class="text-[10px] text-gray-400 truncate">${isLastMine ? '<span class="text-cyan-300 font-bold">أنت: </span>' : ''}${escapeHTML(c.lastMessage || 'بدء محادثة')}</p>
+                                <p class="text-[10px] text-gray-400 truncate flex items-center gap-1">${isLastMine ? renderWaTicksHTML(Boolean(c.lastMessageRead), Boolean(c.lastMessageDelivered || isOnline)) : ''}<span class="truncate">${escapeHTML(c.lastMessage || 'بدء محادثة')}</span></p>
                             </div>
                         </div>
                         <div class="lg-capsule-group shrink-0">
@@ -5178,6 +5457,12 @@
                     return (b.timestamp || 0) - (a.timestamp || 0);
                 });
                 rawPrivateChatsCache = chatsArr;
+                saveFastOfflineCache('nxl_cached_chats', chatsArr.slice(0, 25));
+                chatsArr.forEach(c => {
+                    if (c.lastSenderUid && c.lastSenderUid !== currentUser.uid && !c.lastMessageDelivered) {
+                        update(ref(db, `users/${c.targetUid}/chats/${currentUser.uid}`), { lastMessageDelivered: true }).catch(() => {});
+                    }
+                });
                 renderFilteredPrivateChats();
             });
             registerSessionListener(unsub);
@@ -5538,6 +5823,21 @@
                 latestPrivateMessagesList = msgs;
                 renderPrivateMessagesBox();
                 update(ref(db, `users/${currentUser.uid}/chats/${targetUid}`), { unreadCount: 0 }).catch(() => {});
+                if (!document.hidden && openChatId === chatId) {
+                    const unreadFromTarget = msgs.filter(m => m.senderId === targetUid && (!m.readBy || !m.readBy[currentUser.uid]));
+                    if (unreadFromTarget.length > 0) {
+                        unreadFromTarget.forEach(m => {
+                            update(ref(db, `private_chats/${chatId}/${m.id}`), {
+                                delivered: true,
+                                [`readBy/${currentUser.uid}`]: true
+                            }).catch(() => {});
+                        });
+                        update(ref(db, `users/${targetUid}/chats/${currentUser.uid}`), {
+                            lastMessageDelivered: true,
+                            lastMessageRead: true
+                        }).catch(() => {});
+                    }
+                }
             });
         };
 
@@ -5561,6 +5861,10 @@
                 if (!found) return;
                 const isMe = currentUser && found.senderId === currentUser.uid;
                 const opts = [
+                    { label: '❤️ تفاعل بـ ❤️', action: () => window.reactToPrivateMsg(msgId, '❤️') },
+                    { label: '😂 تفاعل بـ 😂', action: () => window.reactToPrivateMsg(msgId, '😂') },
+                    { label: '🔥 تفاعل بـ 🔥', action: () => window.reactToPrivateMsg(msgId, '🔥') },
+                    { label: '👍 تفاعل بـ 👍', action: () => window.reactToPrivateMsg(msgId, '👍') },
                     { label: '↩️ رد على الرسالة', action: () => window.setPrivateReply(msgId, found.senderName || (isMe ? 'أنت' : openChatTargetName), (found.text || 'صورة').slice(0, 35)) },
                     { label: '📌 تثبيت أعلى الشات', action: () => window.pinPrivateMessage(msgId) }
                 ];
@@ -5588,11 +5892,18 @@
                 return;
             }
 
+            let lastDateLabel = '';
             box.innerHTML = list.map(m => {
+                const dateLabel = formatWaDateDivider(m.timestamp);
+                const datePillHTML = (dateLabel && dateLabel !== lastDateLabel)
+                    ? `<div class="flex justify-center my-1"><span class="lg-pill px-3 py-0.5 text-[9.5px] font-bold text-gray-300">${escapeHTML(dateLabel)}</span></div>`
+                    : '';
+                lastDateLabel = dateLabel;
+
                 const isMe = currentUser && m.senderId === currentUser.uid;
                 const isViewOnce = Boolean(m.viewOnce && m.imageUrl);
                 const openedOnce = Boolean(m.viewedBy && m.viewedBy[currentUser?.uid]);
-                const replyHTML = m.replyTo ? `<div class="bg-black/30 border-r-2 border-amber-300 px-2 py-1 rounded-xl mb-1 text-[10px]">↩ ${escapeHTML(m.replyTo.nickname)}: ${escapeHTML(m.replyTo.text)}</div>` : '';
+                const replyHTML = m.replyTo ? `<div class="bg-black/35 border-r-2 border-amber-300 px-2.5 py-1 rounded-xl mb-1 text-[10px]">↩ ${escapeHTML(m.replyTo.nickname)}: ${escapeHTML(m.replyTo.text)}</div>` : '';
 
                 let mediaHTML = '';
                 if (m.imageUrl) {
@@ -5608,17 +5919,25 @@
                 }
 
                 const cleanText = escapeHTML(m.text || '');
-                const timeStr = formatRelativeTime(m.timestamp);
-                const statusTick = isMe ? `<span class="text-[9px] text-white/90 font-bold">${m.pulse ? '❤️‍🔥' : '✓✓'}</span>` : '';
+                const timeStr = formatWaClockTime(m.timestamp) || formatRelativeTime(m.timestamp);
+                const isRead = Boolean(openChatTargetUid && m.readBy && m.readBy[openChatTargetUid]);
+                const isDelivered = Boolean(m.delivered || isRead || targetIsInMyChatNow);
+                const statusTick = isMe ? renderWaTicksHTML(isRead, isDelivered, Boolean(m.pulse)) : '';
                 const replyPreviewSnippet = (m.text || (m.imageUrl ? 'صورة' : '')).slice(0, 35);
 
+                const reactionsObj = m.reactions && typeof m.reactions === 'object' ? Object.values(m.reactions) : [];
+                const reactionsPill = reactionsObj.length > 0
+                    ? `<div class="inline-flex items-center gap-0.5 bg-[#161622] border border-white/20 rounded-full px-1.5 py-0.5 text-[10px] -mt-2 shadow">${reactionsObj.slice(0, 4).join('')}</div>`
+                    : '';
+
                 return `
-                    <div class="flex ${isMe ? 'justify-end' : 'justify-start'} nxl-card-enter">
-                        <div class="max-w-[80%] rounded-2xl px-3 py-2 text-xs ${isMe ? 'gradient-bg text-white rounded-br-none shadow-md' : 'liquid-glass text-gray-100 rounded-bl-none'}">
+                    ${datePillHTML}
+                    <div data-swipe-msg-id="${escapeHTML(m.id)}" data-swipe-nick="${escapeHTML(m.senderName || (isMe ? 'أنت' : openChatTargetName))}" data-swipe-text="${escapeHTML(replyPreviewSnippet)}" class="wa-msg-row flex flex-col ${isMe ? 'items-end' : 'items-start'} nxl-card-enter">
+                        <div class="max-w-[82%] rounded-2xl px-3 py-2 text-xs ${isMe ? 'gradient-bg text-white rounded-br-none shadow-md' : 'liquid-glass text-gray-100 rounded-bl-none'}">
                             ${replyHTML}
                             ${mediaHTML}
                             ${cleanText ? `<p class="nxl-scalable-text leading-relaxed break-words select-text ${mediaHTML ? 'mt-1' : ''}">${cleanText}</p>` : ''}
-                            <div class="flex items-center justify-between gap-3 mt-1 text-[9px] opacity-85">
+                            <div class="flex items-center justify-between gap-3 mt-1 text-[9px] opacity-90">
                                 <span class="flex items-center gap-1">${escapeHTML(timeStr)} ${statusTick}</span>
                                 <span class="flex items-center gap-1.5">
                                     <button type="button" data-msg-id="${escapeHTML(m.id)}" data-msg-nick="${escapeHTML(m.senderName || (isMe ? 'أنت' : openChatTargetName))}" data-msg-text="${escapeHTML(replyPreviewSnippet)}" class="priv-reply-btn underline font-bold">رد</button>
@@ -5626,6 +5945,7 @@
                                 </span>
                             </div>
                         </div>
+                        ${reactionsPill}
                     </div>
                 `;
             }).join('');
@@ -5877,6 +6197,7 @@
             const targetUid = openChatTargetUid;
             const targetName = openChatTargetName;
             const nowTs = Date.now();
+            const targetUserLive = allKnownUsersCache.find(u => u.uid === targetUid);
             const payload = {
                 senderId: currentUser.uid,
                 senderName: userData.nickname || 'مستخدم',
@@ -5884,6 +6205,11 @@
                 imageUrl: imageUrl || "",
                 viewOnce: Boolean(viewOnce),
                 pulse: Boolean(isPulse),
+                delivered: Boolean(targetIsInMyChatNow || targetUserLive?.isOnline),
+                readBy: {
+                    [currentUser.uid]: true,
+                    ...(targetIsInMyChatNow ? { [targetUid]: true } : {})
+                },
                 timestamp: nowTs
             };
             if (replyingPrivateMsg) payload.replyTo = replyingPrivateMsg;
@@ -5906,6 +6232,8 @@
                     targetAvatar: targetAv,
                     lastMessage: previewText,
                     lastSenderUid: currentUser.uid,
+                    lastMessageDelivered: Boolean(targetIsInMyChatNow || targetUserLive?.isOnline),
+                    lastMessageRead: Boolean(targetIsInMyChatNow),
                     unreadCount: 0,
                     timestamp: nowTs
                 }),
@@ -6583,6 +6911,29 @@
             appendAiBubble(webSummary, 'ai');
             aiConversationHistory.push({ role: 'ai', text: webSummary });
         }
+
+
+        /* السحب للرد على رسالة الشات (Swipe to Reply مثل واتساب) */
+        (function initWaSwipeToReply() {
+            const box = document.getElementById('private-messages-box');
+            if (!box) return;
+            let startX = 0, activeRow = null;
+            box.addEventListener('touchstart', (e) => {
+                const row = e.target.closest('.wa-msg-row');
+                if (!row) return;
+                activeRow = row;
+                startX = e.touches[0].clientX;
+            }, { passive: true });
+            box.addEventListener('touchend', (e) => {
+                if (!activeRow) return;
+                const diffX = Math.abs((e.changedTouches[0]?.clientX || startX) - startX);
+                if (diffX > 60) {
+                    triggerHaptic(12);
+                    window.setPrivateReply(activeRow.dataset.swipeMsgId, activeRow.dataset.swipeNick || 'مستخدم', activeRow.dataset.swipeText || '');
+                }
+                activeRow = null;
+            }, { passive: true });
+        })();
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
