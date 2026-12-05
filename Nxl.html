@@ -2162,11 +2162,11 @@
         </div>
     </div>
 
-    <!-- عارض الاستوري بملء الشاشة مع قائمة المشاهدين والتفاعلات -->
-    <div id="story-viewer-modal" class="fixed inset-0 bg-black z-[90] flex flex-col hidden select-none">
+    <!-- عارض الاستوري بملء الشاشة (تنقل يمين/شمال + سحب لتحت إغلاق + سحب لفوق مشاهدات ولاف) -->
+    <div id="story-viewer-modal" class="fixed inset-0 bg-black z-[90] flex flex-col hidden select-none touch-none">
         <div class="p-3 safe-top-bar space-y-2 z-20 bg-gradient-to-b from-black/80 to-transparent">
-            <div class="w-full h-1 bg-white/25 rounded-full overflow-hidden">
-                <div id="story-progress-fill" class="h-full gradient-bg transition-all duration-100" style="width: 0%;"></div>
+            <div id="story-progress-bars" class="flex gap-1 w-full">
+                <div class="flex-1 h-1 bg-white/25 rounded-full overflow-hidden"><div id="story-progress-fill" class="h-full gradient-bg transition-all duration-100" style="width: 0%;"></div></div>
             </div>
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
@@ -2177,38 +2177,73 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button id="sv-music-mute-btn" type="button" onclick="window.toggleStoryMusicMute()" class="hidden lg-circle w-8 h-8 text-white text-xs">🔊</button>
+                    <button id="sv-music-mute-btn" type="button" onclick="window.toggleStoryMusicMute()" class="hidden w-8 h-8 rounded-full bg-black/60 border border-white/25 text-white text-xs flex items-center justify-center shadow" title="تشغيل/إيقاف الصوت">🔊</button>
                     <span id="sv-views-pill" class="hidden lg-pill px-2.5 py-1 text-[10px] font-black text-pink-200 cursor-pointer" onclick="window.toggleStoryViewersDrawer()">👁️ 0</span>
                     <button type="button" onclick="window.closeStoryViewer()" class="lg-circle w-8 h-8 text-white text-xl">&times;</button>
                 </div>
             </div>
         </div>
-        <div class="flex-1 relative flex items-center justify-center overflow-hidden px-2">
-            <img id="sv-main-img" class="max-w-full max-h-full object-contain rounded-2xl">
-            <div id="sv-caption-overlay" class="hidden absolute bottom-6 left-4 right-4 bg-black/65 backdrop-blur-md text-white text-xs font-bold text-center px-4 py-2.5 rounded-2xl border border-white/15"></div>
-        </div>
-        <div id="sv-music-bar" onclick="window.toggleStoryMusicMute()" class="hidden mx-4 mb-2 bg-black/65 backdrop-blur-md border border-white/15 rounded-2xl p-2 flex items-center gap-2.5 z-20 cursor-pointer">
-            <img id="sv-music-cover" src="" class="w-9 h-9 rounded-full object-cover nxl-spin-disc paused border border-pink-400/50 shrink-0">
-            <div class="min-w-0 flex-1">
-                <div id="sv-music-title" class="text-xs font-black text-white truncate"></div>
-                <div id="sv-music-artist" class="text-[10px] text-pink-300 truncate"></div>
-            </div>
-            <div id="sv-music-eq" class="flex items-end gap-0.5 h-3.5 nxl-eq-paused shrink-0">
-                <div class="nxl-eq-bar"></div><div class="nxl-eq-bar"></div><div class="nxl-eq-bar"></div>
-            </div>
+        <div id="sv-stage-area" class="flex-1 relative flex items-center justify-center overflow-hidden px-2">
+            <img id="sv-main-img" class="max-w-full max-h-full object-contain rounded-2xl pointer-events-none">
+            <div id="sv-caption-overlay" class="hidden absolute bottom-6 left-4 right-4 bg-black/65 backdrop-blur-md text-white text-xs font-bold text-center px-4 py-2.5 rounded-2xl border border-white/15 pointer-events-none"></div>
+            <!-- مناطق التنقل الخفية زي إنستجرام -->
+            <div onclick="window.prevPhotoStory()" class="absolute inset-y-0 right-0 w-[35%] z-10 cursor-pointer"></div>
+            <div onclick="window.nextPhotoStory()" class="absolute inset-y-0 left-0 w-[65%] z-10 cursor-pointer"></div>
         </div>
         <div id="sv-reactions-bar" class="p-3 safe-bottom-bar flex items-center justify-center gap-2.5 z-20 bg-gradient-to-t from-black/85 to-transparent">
+            <button id="sv-like-btn" type="button" onclick="window.toggleStoryLike()" class="lg-circle w-10 h-10 text-lg border-pink-400/50">🤍</button>
             <button type="button" onclick="window.reactToActiveStory('🔥')" class="lg-circle w-10 h-10 text-lg">🔥</button>
             <button type="button" onclick="window.reactToActiveStory('😍')" class="lg-circle w-10 h-10 text-lg">😍</button>
             <button type="button" onclick="window.reactToActiveStory('😂')" class="lg-circle w-10 h-10 text-lg">😂</button>
             <button type="button" onclick="window.reactToActiveStory('👏')" class="lg-circle w-10 h-10 text-lg">👏</button>
         </div>
-        <div id="sv-viewers-drawer" class="hidden absolute inset-x-0 bottom-0 max-h-[50vh] liquid-glass rounded-t-3xl p-4 z-30 overflow-y-auto custom-scrollbar space-y-2">
+        <div id="sv-swipe-up-hint" class="hidden text-center text-[10px] text-gray-300 font-bold pb-2 z-20 cursor-pointer" onclick="window.toggleStoryViewersDrawer(true)">⬆️ اسحب لفوق لمشاهدة الزوار واللاف</div>
+        <div id="sv-viewers-drawer" class="hidden absolute inset-x-0 bottom-0 max-h-[55vh] liquid-glass rounded-t-3xl p-4 z-30 overflow-y-auto custom-scrollbar space-y-2.5">
             <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                <span class="text-xs font-black text-pink-200">👁️ اللي شافوا الاستوري</span>
+                <span class="text-xs font-black text-pink-200">👁️ المشاهدات واللاف على الاستوري</span>
                 <button type="button" onclick="window.toggleStoryViewersDrawer(false)" class="lg-circle w-6 h-6 text-white text-sm">&times;</button>
             </div>
             <div id="sv-viewers-list" class="space-y-1.5 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- مودال النوت الفقاعي المستقل (لاف + رد + عرض اللي عملوا لاف) -->
+    <div id="note-bubble-modal" class="fixed inset-0 bg-black/80 z-[88] flex items-center justify-center hidden px-4 backdrop-blur-md safe-screen-top" onclick="if(event.target===this) window.closeNoteBubbleModal()">
+        <div class="w-full max-w-xs flex flex-col items-center space-y-3 lg-sheet-enter relative">
+            <button type="button" onclick="window.closeNoteBubbleModal()" class="lg-circle w-8 h-8 self-end text-white text-lg">&times;</button>
+            <!-- فقاعة النوت -->
+            <div class="relative bg-[#1b1b2b] border-2 border-pink-500/50 rounded-3xl px-5 py-4 shadow-2xl w-full text-center space-y-2">
+                <p id="nb-text" class="text-sm font-black text-white leading-relaxed break-words"></p>
+                <div id="nb-music-row" class="hidden items-center justify-center gap-2 pt-1">
+                    <span id="nb-music-label" class="text-[11px] font-bold text-pink-300 truncate max-w-[190px]"></span>
+                    <button type="button" id="nb-music-play-btn" class="w-7 h-7 rounded-full gradient-bg text-white text-[10px] flex items-center justify-center shrink-0">🔊</button>
+                </div>
+                <span class="absolute -bottom-2 right-10 w-4 h-4 rounded-full bg-[#1b1b2b] border-b-2 border-r-2 border-pink-500/50"></span>
+            </div>
+            <!-- صورة واسم صاحب النوت -->
+            <div class="flex items-center gap-2.5 pt-1">
+                <div id="nb-avatar" class="w-12 h-12 rounded-full overflow-hidden border-2 border-pink-400 bg-gray-800 shrink-0"></div>
+                <div class="text-right">
+                    <div id="nb-nickname" class="text-xs font-black text-white"></div>
+                    <div id="nb-username" class="text-[10px] text-amber-300 font-bold"></div>
+                </div>
+            </div>
+            <!-- تفاعل الزائر: لاف + رد -->
+            <div id="nb-visitor-actions" class="hidden w-full liquid-glass rounded-3xl p-3 space-y-2.5">
+                <div class="flex items-center gap-2">
+                    <button id="nb-like-btn" type="button" onclick="window.toggleNoteLike()" class="lg-circle w-10 h-10 text-lg shrink-0">🤍</button>
+                    <input type="text" id="nb-reply-input" placeholder="رد على النوت برسالة سريعة..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none focus:border-pink-500 min-w-0">
+                    <button type="button" onclick="window.sendNoteQuickReply()" class="gradient-bg w-9 h-9 rounded-full text-white text-xs flex items-center justify-center shrink-0">🚀</button>
+                </div>
+            </div>
+            <!-- لصاحب النوت: الناس اللي عملت لاف -->
+            <div id="nb-owner-likes-box" class="hidden w-full liquid-glass rounded-3xl p-3 space-y-2 text-right">
+                <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                    <span class="text-xs font-black text-pink-200">❤️ اللي عملوا لاف على نوتك</span>
+                    <button type="button" onclick="window.deleteMyActiveNote()" class="text-[10px] text-rose-300 font-bold">🗑️ حذف النوت</button>
+                </div>
+                <div id="nb-likes-list" class="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar text-xs"></div>
+            </div>
         </div>
     </div>
 
@@ -5620,12 +5655,17 @@ ${chUrl}`;
                 const postBadge = renderVerifiedBadgeHTML(liveAuthor || p);
                 const postAvatar = resolveSafeAvatar(liveAuthor?.avatarUrl || p.avatarUrl, liveAuthor?.privateGender || p.privateGender, liveAuthor?.username || p.username || p.nickname || p.userId, liveAuthor || p);
 
+                const hasMusic = Boolean(p.music && p.music.previewUrl);
+                let musicEmbeddedInImage = false;
                 let imgHTML = '';
                 if (p.imageUrl) {
                     postImageRegistry[p.id] = p.imageUrl;
-                    imgHTML = ultraDataSaverEnabled
-                        ? `<button type="button" onclick="window.openPostLightbox('${escapeHTML(p.id)}')" class="mt-2.5 w-full py-2 lg-pill text-[11px] font-bold text-emerald-200">🖼️ اضغط لعرض الصورة (توفير النت ⚡)</button>`
-                        : `<div class="mt-2.5"><img src="${escapeHTML(p.imageUrl)}" loading="lazy" decoding="async" class="w-full h-52 object-cover rounded-2xl border border-white/10 cursor-pointer" onclick="window.openPostLightbox('${escapeHTML(p.id)}')"></div>`;
+                    if (ultraDataSaverEnabled) {
+                        imgHTML = `<button type="button" onclick="window.openPostLightbox('${escapeHTML(p.id)}')" class="mt-2.5 w-full py-2 lg-pill text-[11px] font-bold text-emerald-200">🖼️ اضغط لعرض الصورة (توفير النت ⚡)</button>`;
+                    } else {
+                        musicEmbeddedInImage = hasMusic;
+                        imgHTML = `<div class="mt-2.5 relative rounded-2xl overflow-hidden border border-white/10"><img src="${escapeHTML(p.imageUrl)}" loading="lazy" decoding="async" class="w-full h-56 object-cover cursor-pointer" onclick="window.openPostLightbox('${escapeHTML(p.id)}')">${hasMusic ? renderPostMusicBarHTML(p.id, p.music, true) : ''}</div>`;
+                    }
                 }
 
                 let pollHTML = '';
@@ -5691,7 +5731,7 @@ ${chUrl}`;
                         ${p.text ? (p.bgStyle ? `<div style="background:${escapeHTML(p.bgStyle)}" class="mt-2.5 p-5 rounded-2xl text-center font-black text-white text-sm leading-relaxed whitespace-pre-line break-words select-text shadow-lg">${formatTextWithMentions(p.text)}</div>` : `<p class="mt-2.5 nxl-scalable-text text-gray-100 leading-relaxed whitespace-pre-line break-words select-text">${formatTextWithMentions(p.text)}</p>`) : ''}
                         ${imgHTML}
                         ${pollHTML}
-                        ${(p.music && p.music.previewUrl) ? renderPostMusicBarHTML(p.id, p.music) : ''}
+                        ${(hasMusic && !musicEmbeddedInImage) ? renderPostMusicBarHTML(p.id, p.music, false) : ''}
                         ${reactionsBarHTML}
                         <div class="flex items-center justify-between mt-2.5 pt-2.5 border-t border-white/10 text-xs">
                             <button type="button" onclick="window.togglePostLike('${escapeHTML(p.id)}')" class="lg-pill px-3 py-1 flex items-center gap-1.5 font-bold ${isLiked ? 'text-[#ff2a85] border-pink-400/50' : 'text-gray-200'}">
@@ -6045,7 +6085,7 @@ ${chUrl}`;
                     : 'نوتك +';
 
                 const myNoteCard = `
-                    <div onclick="document.getElementById('my-note-input')?.focus()" class="flex flex-col items-center shrink-0 cursor-pointer w-[74px] interactive-press relative">
+                    <div onclick="${myNoteActive ? `window.openNoteBubbleModal('${escapeHTML(currentUser?.uid || '')}')` : `document.getElementById('my-note-input')?.focus()`}" class="flex flex-col items-center shrink-0 cursor-pointer w-[74px] interactive-press relative">
                         <div class="relative bg-[#1b1b2b] border ${myNoteActive ? 'border-pink-400/60 text-white' : 'border-white/20 text-gray-300'} text-[9.5px] font-bold px-2.5 py-1.5 rounded-2xl mb-1.5 max-w-[78px] text-center shadow-lg note-bubble">
                             <div class="truncate">${myBubbleText}</div>
                             ${myNoteActive && userData.note.music ? `<div class="text-[8px] text-pink-300 truncate">${escapeHTML(userData.note.music.artist || '')}</div>` : ''}
@@ -6066,7 +6106,7 @@ ${chUrl}`;
                         const uAv = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.nickname || u.uid, u);
                         const hasSong = Boolean(u.note.music && u.note.music.previewUrl);
                         return `
-                            <div onclick="openUserProfileModal('${escapeHTML(u.uid)}')" class="flex flex-col items-center shrink-0 cursor-pointer w-[74px] interactive-press relative">
+                            <div onclick="window.openNoteBubbleModal('${escapeHTML(u.uid)}')" class="flex flex-col items-center shrink-0 cursor-pointer w-[74px] interactive-press relative">
                                 <div class="relative bg-[#1a1a28] border ${hasSong ? 'border-pink-500/55' : 'border-white/20'} text-white text-[9.5px] font-bold px-2.5 py-1.5 rounded-2xl mb-1.5 max-w-[78px] text-center shadow-lg note-bubble">
                                     <div class="truncate">${hasSong ? '🎵 ' : ''}${escapeHTML(u.note.text || u.note.music?.title || '')}</div>
                                     ${hasSong ? `<div class="text-[8px] text-pink-300 truncate">${escapeHTML(u.note.music.artist || '')}</div>` : ''}
@@ -8087,10 +8127,24 @@ ${chUrl}`;
             registerSessionListener(unsub);
         }
 
+        let activeStoryIndex = 0;
+
         window.openPhotoStoryViewer = (storyId) => {
-            const st = activeStoriesList.find(s => s.id === storyId);
-            if (!st) return;
+            const idx = activeStoriesList.findIndex(s => s.id === storyId);
+            if (idx === -1) return;
+            activeStoryIndex = idx;
+            const st = activeStoriesList[idx];
             activeStoryViewingObj = st;
+
+            const barsBox = document.getElementById('story-progress-bars');
+            if (barsBox) {
+                barsBox.innerHTML = activeStoriesList.map((_, i) => `
+                    <div class="flex-1 h-1 bg-white/25 rounded-full overflow-hidden">
+                        <div id="sv-bar-fill-${i}" class="h-full gradient-bg transition-all duration-100" style="width: ${i < idx ? '100%' : '0%'};"></div>
+                    </div>
+                `).join('');
+            }
+
             document.getElementById('sv-author-avatar').src = resolveSafeAvatar(st.avatarUrl, 'male', st.username || st.userId);
             document.getElementById('sv-author-name').innerText = st.nickname || 'مستخدم';
             document.getElementById('sv-time').innerText = formatRelativeTime(st.timestamp);
@@ -8104,19 +8158,39 @@ ${chUrl}`;
 
             const isOwner = currentUser && st.userId === currentUser.uid;
             const viewsMap = st.views || {};
+            const likesMap = st.likes || {};
             const viewsList = Object.values(viewsMap);
+            const likesList = Object.values(likesMap);
+
+            const likeBtn = document.getElementById('sv-like-btn');
+            if (likeBtn) {
+                const iLiked = Boolean(currentUser && likesMap[currentUser.uid]);
+                likeBtn.innerText = iLiked ? '❤️' : '🤍';
+            }
+
             const viewsPill = document.getElementById('sv-views-pill');
+            const swipeHint = document.getElementById('sv-swipe-up-hint');
+            const reactBar = document.getElementById('sv-reactions-bar');
             if (viewsPill) {
                 viewsPill.classList.toggle('hidden', !isOwner);
-                viewsPill.innerText = `👁️ ${viewsList.length}`;
+                viewsPill.innerText = `👁️ ${viewsList.length} • ❤️ ${likesList.length}`;
             }
+            swipeHint?.classList.toggle('hidden', !isOwner);
+            reactBar?.classList.toggle('hidden', isOwner);
 
             if (isOwner) {
                 const vBox = document.getElementById('sv-viewers-list');
                 if (vBox) {
-                    vBox.innerHTML = viewsList.length
-                        ? viewsList.map(v => `<div class="flex items-center justify-between bg-black/35 p-2 rounded-xl"><span>${escapeHTML(v.nickname || 'مستخدم')} (@${escapeHTML(v.username || '')})</span><span class="text-[10px] text-gray-400">${escapeHTML(formatRelativeTime(v.ts))}</span></div>`).join('')
-                        : '<p class="text-gray-500 text-center py-3">لم يشاهد أحد الاستوري بعد</p>';
+                    const likesHtml = likesList.length
+                        ? `<div class="text-[10px] font-black text-rose-300 mb-1">❤️ اللي عملوا لاف (${likesList.length}):</div>` +
+                          likesList.map(l => `<div class="flex items-center justify-between bg-rose-500/15 border border-rose-400/30 p-2 rounded-xl mb-1"><span>❤️ ${escapeHTML(l.nickname || 'مستخدم')} (@${escapeHTML(l.username || '')})</span><span class="text-[10px] text-gray-300">${escapeHTML(formatRelativeTime(l.ts))}</span></div>`).join('')
+                        : '';
+                    const viewsHtml = `<div class="text-[10px] font-black text-pink-200 mt-2 mb-1">👁️ المشاهدات (${viewsList.length}):</div>` + (
+                        viewsList.length
+                            ? viewsList.map(v => `<div class="flex items-center justify-between bg-black/35 p-2 rounded-xl"><span>${escapeHTML(v.nickname || 'مستخدم')} (@${escapeHTML(v.username || '')})</span><span class="text-[10px] text-gray-400">${escapeHTML(formatRelativeTime(v.ts))}</span></div>`).join('')
+                            : '<p class="text-gray-500 text-center py-2">لم يشاهد أحد الاستوري بعد</p>'
+                    );
+                    vBox.innerHTML = likesHtml + viewsHtml;
                 }
             } else if (currentUser && userData && !viewsMap[currentUser.uid]) {
                 set(ref(db, `stories/${st.id}/views/${currentUser.uid}`), {
@@ -8131,23 +8205,231 @@ ${chUrl}`;
             document.getElementById('story-viewer-modal')?.classList.remove('hidden');
             clearInterval(storyProgressTimer);
             let pct = 0;
-            const fill = document.getElementById('story-progress-fill');
-            if (fill) fill.style.width = '0%';
             storyProgressTimer = setInterval(() => {
                 pct += 2;
+                const fill = document.getElementById(`sv-bar-fill-${activeStoryIndex}`);
                 if (fill) fill.style.width = `${pct}%`;
-                if (pct >= 100) window.closeStoryViewer();
+                if (pct >= 100) window.nextPhotoStory();
             }, 120);
         };
+
+        window.nextPhotoStory = () => {
+            if (activeStoryIndex + 1 < activeStoriesList.length) {
+                window.openPhotoStoryViewer(activeStoriesList[activeStoryIndex + 1].id);
+            } else {
+                window.closeStoryViewer();
+            }
+        };
+
+        window.prevPhotoStory = () => {
+            if (activeStoryIndex > 0) {
+                window.openPhotoStoryViewer(activeStoriesList[activeStoryIndex - 1].id);
+            } else if (activeStoriesList[0]) {
+                window.openPhotoStoryViewer(activeStoriesList[0].id);
+            }
+        };
+
+        window.toggleStoryLike = async () => {
+            if (!activeStoryViewingObj || !currentUser || !userData) return;
+            const stId = activeStoryViewingObj.id;
+            const likeRef = ref(db, `stories/${stId}/likes/${currentUser.uid}`);
+            const snap = await get(likeRef).catch(() => null);
+            const btn = document.getElementById('sv-like-btn');
+            if (snap && snap.exists()) {
+                await remove(likeRef).catch(() => {});
+                if (btn) btn.innerText = '🤍';
+            } else {
+                triggerHaptic(12);
+                await set(likeRef, {
+                    uid: currentUser.uid,
+                    nickname: userData.nickname || 'مستخدم',
+                    username: userData.username || '',
+                    ts: Date.now()
+                }).catch(() => {});
+                if (btn) btn.innerText = '❤️';
+                await pushUserActivity(activeStoryViewingObj.userId, 'عمل لاف ❤️ على الاستوري بتاعتك', activeStoryViewingObj.caption || 'استوري 24 ساعة', { forceVisible: true });
+                showToast('❤️ تم إرسال اللاف');
+            }
+        };
+
+        (function initStorySwipeGestures() {
+            const modal = document.getElementById('story-viewer-modal');
+            if (!modal) return;
+            let sy = 0, sx = 0;
+            modal.addEventListener('touchstart', (e) => {
+                sy = e.touches[0].clientY;
+                sx = e.touches[0].clientX;
+            }, { passive: true });
+            modal.addEventListener('touchend', (e) => {
+                const ey = e.changedTouches[0]?.clientY || sy;
+                const ex = e.changedTouches[0]?.clientX || sx;
+                const dy = ey - sy;
+                const dx = ex - sx;
+                if (Math.abs(dy) > 65 && Math.abs(dy) > Math.abs(dx)) {
+                    if (dy > 0) {
+                        window.closeStoryViewer();
+                    } else if (currentUser && activeStoryViewingObj?.userId === currentUser.uid) {
+                        window.toggleStoryViewersDrawer(true);
+                    }
+                }
+            }, { passive: true });
+        })();
 
         window.closeStoryViewer = () => {
             clearInterval(storyProgressTimer);
             stopGlobalNxlMusicPlayer();
-            document.getElementById('sv-music-bar')?.classList.add('hidden');
             document.getElementById('sv-music-mute-btn')?.classList.add('hidden');
             document.getElementById('sv-viewers-drawer')?.classList.add('hidden');
             document.getElementById('story-viewer-modal')?.classList.add('hidden');
             activeStoryViewingObj = null;
+        };
+
+        /* ==================== مودال النوت الفقاعي (لاف + رد + قائمة المعجبين) ==================== */
+        let activeNoteOwnerUid = null;
+        let activeNoteOwnerObj = null;
+
+        window.openNoteBubbleModal = async (uid) => {
+            if (!uid) return;
+            const u = (uid === currentUser?.uid) ? userData : allKnownUsersCache.find(x => x.uid === uid);
+            if (!u || !u.note) return;
+            activeNoteOwnerUid = uid;
+            activeNoteOwnerObj = u;
+            const isSelf = currentUser && uid === currentUser.uid;
+
+            document.getElementById('nb-text').innerText = u.note.text || (u.note.music ? `🎵 ${u.note.music.title}` : '');
+            document.getElementById('nb-nickname').innerText = u.nickname || 'مستخدم';
+            document.getElementById('nb-username').innerText = `@${u.username || ''}`;
+            const uAv = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || uid, u);
+            document.getElementById('nb-avatar').innerHTML = renderAvatarImgHTML(uAv, u.privateGender, u.username || uid);
+
+            const musicRow = document.getElementById('nb-music-row');
+            const mBtn = document.getElementById('nb-music-play-btn');
+            if (u.note.music && u.note.music.previewUrl && musicRow && mBtn) {
+                const mKey = `nb_${uid}`;
+                nxlMusicRegistry[mKey] = u.note.music;
+                document.getElementById('nb-music-label').innerText = `🎵 ${u.note.music.title} • ${u.note.music.artist}`;
+                mBtn.innerHTML = `<span id="music-play-icon-${escapeHTML(mKey)}">🔇</span>`;
+                mBtn.onclick = () => window.toggleInlineMusicPlay(mKey);
+                musicRow.classList.remove('hidden');
+                musicRow.classList.add('flex');
+                window.toggleInlineMusicPlay(mKey);
+            } else {
+                musicRow?.classList.add('hidden');
+                musicRow?.classList.remove('flex');
+            }
+
+            document.getElementById('nb-visitor-actions')?.classList.toggle('hidden', Boolean(isSelf));
+            document.getElementById('nb-owner-likes-box')?.classList.toggle('hidden', !isSelf);
+            document.getElementById('nb-reply-input').value = '';
+
+            if (isSelf) {
+                const likesBox = document.getElementById('nb-likes-list');
+                if (likesBox) {
+                    likesBox.innerHTML = '<p class="text-gray-400 text-center py-2">جاري التحميل...</p>';
+                    try {
+                        const snap = await get(ref(db, `note_likes/${uid}`));
+                        const arr = [];
+                        if (snap.exists()) snap.forEach(c => arr.push(c.val()));
+                        arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                        likesBox.innerHTML = arr.length
+                            ? arr.map(l => `<div class="flex items-center justify-between bg-black/35 p-2 rounded-xl"><span>❤️ ${escapeHTML(l.nickname || 'مستخدم')} (@${escapeHTML(l.username || '')})</span><span class="text-[10px] text-gray-400">${escapeHTML(formatRelativeTime(l.ts))}</span></div>`).join('')
+                            : '<p class="text-gray-500 text-center py-2">محدش عمل لاف على نوتك لسه</p>';
+                    } catch (_) {
+                        likesBox.innerHTML = '<p class="text-gray-500 text-center py-2">لا توجد تفاعلات بعد</p>';
+                    }
+                }
+            } else if (currentUser) {
+                const likeBtn = document.getElementById('nb-like-btn');
+                if (likeBtn) likeBtn.innerText = '🤍';
+                get(ref(db, `note_likes/${uid}/${currentUser.uid}`)).then(s => {
+                    if (s.exists() && likeBtn) likeBtn.innerText = '❤️';
+                }).catch(() => {});
+            }
+
+            document.getElementById('note-bubble-modal')?.classList.remove('hidden');
+        };
+
+        window.closeNoteBubbleModal = () => {
+            stopGlobalNxlMusicPlayer();
+            document.getElementById('note-bubble-modal')?.classList.add('hidden');
+            activeNoteOwnerUid = null;
+            activeNoteOwnerObj = null;
+        };
+
+        window.toggleNoteLike = async () => {
+            if (!currentUser || !userData || !activeNoteOwnerUid) return;
+            const likeRef = ref(db, `note_likes/${activeNoteOwnerUid}/${currentUser.uid}`);
+            const btn = document.getElementById('nb-like-btn');
+            const snap = await get(likeRef).catch(() => null);
+            if (snap && snap.exists()) {
+                await remove(likeRef).catch(() => {});
+                if (btn) btn.innerText = '🤍';
+            } else {
+                triggerHaptic(12);
+                await set(likeRef, {
+                    uid: currentUser.uid,
+                    nickname: userData.nickname || 'مستخدم',
+                    username: userData.username || '',
+                    ts: Date.now()
+                }).catch(() => {});
+                if (btn) btn.innerText = '❤️';
+                await pushUserActivity(activeNoteOwnerUid, 'عمل لاف ❤️ على النوت بتاعتك', activeNoteOwnerObj?.note?.text || 'نوت NXL', { forceVisible: true });
+                showToast('❤️ تم إرسال اللاف على النوت');
+            }
+        };
+
+        window.sendNoteQuickReply = async () => {
+            if (!currentUser || !userData || !activeNoteOwnerUid || !activeNoteOwnerObj) return;
+            const inp = document.getElementById('nb-reply-input');
+            const replyText = (inp?.value || '').trim();
+            if (!replyText) return showToast('⚠️ اكتب ردك على النوت أولاً');
+
+            const targetUid = activeNoteOwnerUid;
+            const targetNick = activeNoteOwnerObj.nickname || activeNoteOwnerObj.username || 'مستخدم';
+            const noteSnippet = (activeNoteOwnerObj.note?.text || 'نوت موسيقية').slice(0, 40);
+            const fullMsg = `رداً على نوتك «${noteSnippet}»: ${replyText}`;
+            const chatId = buildCanonicalChatId(currentUser.uid, targetUid);
+            const nowTs = Date.now();
+
+            await push(ref(db, `private_chats/${chatId}`), {
+                senderId: currentUser.uid,
+                senderName: userData.nickname || 'مستخدم',
+                text: fullMsg,
+                delivered: false,
+                readBy: { [currentUser.uid]: true },
+                timestamp: nowTs
+            });
+            await update(ref(db, `users/${currentUser.uid}/chats/${targetUid}`), {
+                targetUid,
+                targetNickname: targetNick,
+                targetUsername: activeNoteOwnerObj.username || '',
+                lastMessage: fullMsg,
+                lastSenderUid: currentUser.uid,
+                timestamp: nowTs
+            }).catch(() => {});
+            await runTransaction(ref(db, `users/${targetUid}/chats/${currentUser.uid}`), (curr) => {
+                const prev = curr && typeof curr === 'object' ? curr : {};
+                return {
+                    ...prev,
+                    targetUid: currentUser.uid,
+                    targetNickname: userData.nickname,
+                    lastMessage: fullMsg,
+                    lastSenderUid: currentUser.uid,
+                    unreadCount: (Number(prev.unreadCount) || 0) + 1,
+                    timestamp: nowTs
+                };
+            }).catch(() => {});
+
+            window.closeNoteBubbleModal();
+            showToast(`💬 تم إرسال ردك على نوت ${targetNick}`);
+        };
+
+        window.deleteMyActiveNote = async () => {
+            if (!currentUser) return;
+            await remove(ref(db, `users/${currentUser.uid}/note`)).catch(() => {});
+            await remove(ref(db, `note_likes/${currentUser.uid}`)).catch(() => {});
+            window.closeNoteBubbleModal();
+            showToast('🗑️ تم حذف النوت');
         };
 
         window.toggleStoryViewersDrawer = (force = null) => {
@@ -10200,7 +10482,8 @@ ${APP_BASE_URL}`);
                 'secret-vault-modal',
                 'friend-quiz-play-modal',
                 'chat-quotes-modal',
-                'nxl-music-picker-modal'
+                'nxl-music-picker-modal',
+                'note-bubble-modal'
             ];
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
@@ -10257,7 +10540,7 @@ ${APP_BASE_URL}`);
             try { globalMusicAudioEl.pause(); globalMusicAudioEl.currentTime = 0; } catch (_) {}
             if (activePlayingMusicKey) {
                 const oldIcon = document.getElementById(`music-play-icon-${activePlayingMusicKey}`);
-                if (oldIcon) oldIcon.innerText = '▶️';
+                if (oldIcon) oldIcon.innerText = '🔇';
             }
             activePlayingMusicKey = null;
             document.getElementById('sv-music-cover')?.classList.add('paused');
@@ -10280,48 +10563,41 @@ ${APP_BASE_URL}`);
             globalMusicAudioEl.src = track.previewUrl;
             globalMusicAudioEl.play().catch(() => showToast('اضغط مرة أخرى لتشغيل الصوت'));
             const iconEl = document.getElementById(`music-play-icon-${key}`);
-            if (iconEl) iconEl.innerText = '⏸️';
+            if (iconEl) iconEl.innerText = '🔊';
         };
 
-        function renderPostMusicBarHTML(postId, music) {
+        function renderPostMusicBarHTML(postId, music, overlayOnImage = false) {
             const key = `post_${postId}`;
             nxlMusicRegistry[key] = music;
-            return `
-                <div class="mt-2.5 bg-black/40 border border-pink-500/35 rounded-2xl p-2 flex items-center justify-between gap-2.5">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${escapeHTML(music.cover || '')}" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-white/15">
-                        <div class="min-w-0">
-                            <div class="text-xs font-black text-white truncate">🎵 ${escapeHTML(music.title || '')}</div>
-                            <div class="text-[10px] text-pink-300 truncate">${escapeHTML(music.artist || '')}</div>
-                        </div>
-                    </div>
-                    <button type="button" onclick="window.toggleInlineMusicPlay('${escapeHTML(key)}')" class="w-9 h-9 rounded-full gradient-bg text-white text-xs flex items-center justify-center shrink-0 shadow">
-                        <span id="music-play-icon-${escapeHTML(key)}">▶️</span>
+            if (overlayOnImage) {
+                return `
+                    <button type="button" onclick="event.stopPropagation(); window.toggleInlineMusicPlay('${escapeHTML(key)}')" title="${escapeHTML(music.title || 'تشغيل الأغنية')}" class="absolute bottom-2.5 left-2.5 w-8 h-8 rounded-full bg-black/65 backdrop-blur-md border border-white/30 text-white text-xs flex items-center justify-center shadow-lg z-10">
+                        <span id="music-play-icon-${escapeHTML(key)}">🔇</span>
                     </button>
+                `;
+            }
+            return `
+                <div onclick="event.stopPropagation()" class="mt-2 inline-flex items-center gap-2 bg-black/40 border border-white/15 rounded-full pl-3 pr-1.5 py-1">
+                    <button type="button" onclick="event.stopPropagation(); window.toggleInlineMusicPlay('${escapeHTML(key)}')" class="w-6 h-6 rounded-full gradient-bg text-white text-[10px] flex items-center justify-center shrink-0">
+                        <span id="music-play-icon-${escapeHTML(key)}">🔇</span>
+                    </button>
+                    <span class="text-[10px] font-bold text-gray-200 truncate max-w-[180px]">🎵 ${escapeHTML(music.title || '')}</span>
                 </div>
             `;
         }
 
         function setupStoryViewerMusic(music) {
-            const bar = document.getElementById('sv-music-bar');
             const muteBtn = document.getElementById('sv-music-mute-btn');
             stopGlobalNxlMusicPlayer();
             if (!music || !music.previewUrl) {
-                bar?.classList.add('hidden');
                 muteBtn?.classList.add('hidden');
                 return;
             }
-            document.getElementById('sv-music-cover').src = music.cover || '';
-            document.getElementById('sv-music-title').innerText = music.title || '';
-            document.getElementById('sv-music-artist').innerText = music.artist || '';
-            bar?.classList.remove('hidden');
             muteBtn?.classList.remove('hidden');
             if (globalMusicAudioEl) {
                 activePlayingMusicKey = 'story_active';
                 globalMusicAudioEl.src = music.previewUrl;
                 globalMusicAudioEl.play().then(() => {
-                    document.getElementById('sv-music-cover')?.classList.remove('paused');
-                    document.getElementById('sv-music-eq')?.classList.remove('nxl-eq-paused');
                     if (muteBtn) muteBtn.innerText = '🔊';
                 }).catch(() => {
                     if (muteBtn) muteBtn.innerText = '🔇';
@@ -10334,14 +10610,10 @@ ${APP_BASE_URL}`);
             const muteBtn = document.getElementById('sv-music-mute-btn');
             if (globalMusicAudioEl.paused) {
                 globalMusicAudioEl.play().then(() => {
-                    document.getElementById('sv-music-cover')?.classList.remove('paused');
-                    document.getElementById('sv-music-eq')?.classList.remove('nxl-eq-paused');
                     if (muteBtn) muteBtn.innerText = '🔊';
                 }).catch(() => {});
             } else {
                 globalMusicAudioEl.pause();
-                document.getElementById('sv-music-cover')?.classList.add('paused');
-                document.getElementById('sv-music-eq')?.classList.add('nxl-eq-paused');
                 if (muteBtn) muteBtn.innerText = '🔇';
             }
         };
