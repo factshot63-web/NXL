@@ -1,4 +1,3 @@
-أنا عايزو يرن في اي وقت هنا أشعار مثلا رسالة زيارة ملف اي حاجة جديدة فاهم و مش عايز خدمة خارجية و لو عرفت انك تحط تفصيل الرسالة تمام معرفتش عادي ده الكود اهو بتاع الموقع عدله تمام الاول و اجعل التطبيق برضو موفر للنت علي قدر الإمكان 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -559,7 +558,7 @@
                     <input type="checkbox" id="settings-show-online" class="accent-pink-500 w-4 h-4" checked>
                 </label>
                 <label class="flex items-center justify-between bg-black/35 p-2.5 rounded-2xl border border-white/10 cursor-pointer">
-                    <span class="text-[11px] text-gray-200">المؤثرات الصوتية</span>
+                    <span class="text-[11px] text-gray-200">المؤثرات الصوتية ونغمة الإشعارات</span>
                     <input type="checkbox" id="settings-sound-fx" class="accent-pink-500 w-4 h-4" checked>
                 </label>
                 <label class="flex items-center justify-between bg-black/35 p-2.5 rounded-2xl border border-white/10 cursor-pointer">
@@ -1059,7 +1058,7 @@
                 <p id="profile-username-display" class="text-xs text-[#ff7300] font-bold mb-1">@username</p>
                 <p id="profile-bio-display" class="text-[11px] text-gray-300 italic mb-3 px-3"></p>
 
-                <!-- بطاقة المعجب السري ورادار البروفايل (ميزة جديدة) -->
+                <!-- بطاقة المعجب السري ورادار البروفايل -->
                 <div class="mb-3 bg-gradient-to-r from-pink-950/40 via-black/30 to-purple-950/40 border border-pink-400/40 rounded-2xl p-3 text-right space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-pink-200">👁️ رادار البروفايل والمعجب السري</span>
@@ -1150,7 +1149,7 @@
         </section>
     </main>
 
-    <!-- مودال رادار البروفايل والمعجب السري (ميزة جديدة) -->
+    <!-- مودال رادار البروفايل والمعجب السري -->
     <div id="profile-radar-modal" class="fixed inset-0 bg-black/80 z-[72] flex items-center justify-center hidden px-4 backdrop-blur-md safe-screen-top" onclick="if(event.target===this) document.getElementById('profile-radar-modal').classList.add('hidden')">
         <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-pink-500/50 p-5 shadow-2xl relative max-h-[82vh] flex flex-col">
             <button onclick="document.getElementById('profile-radar-modal').classList.add('hidden')" class="lg-circle w-7 h-7 absolute top-3 left-3 text-gray-200 text-lg">&times;</button>
@@ -1707,6 +1706,17 @@
         let isSendingGlobal = false;
         const sessionUnsubscribers = [];
 
+        /* متغيرات الإشعارات الفورية وتوفير البيانات */
+        let chatsAlertInitDone = false;
+        let prevChatsTimestampsMap = {};
+        let radarAlertInitDone = false;
+        let prevRadarTotalVisits = 0;
+        let activityAlertInitDone = false;
+        let prevLatestActivityTs = 0;
+        let confessionsAlertInitDone = false;
+        let prevConfessionsCount = 0;
+        let usersRefreshIntervalId = null;
+
         function registerSessionListener(unsub) {
             if (typeof unsub === 'function') sessionUnsubscribers.push(unsub);
         }
@@ -1715,6 +1725,10 @@
             while (sessionUnsubscribers.length > 0) {
                 const fn = sessionUnsubscribers.pop();
                 try { fn(); } catch (_) {}
+            }
+            if (usersRefreshIntervalId) {
+                clearInterval(usersRefreshIntervalId);
+                usersRefreshIntervalId = null;
             }
             cleanupPrivateChatListeners();
             if (activeConfessionThreadRef) {
@@ -1734,6 +1748,14 @@
             aiPendingState = null;
             aiConversationHistory = [];
             initializedForUid = null;
+            chatsAlertInitDone = false;
+            prevChatsTimestampsMap = {};
+            radarAlertInitDone = false;
+            prevRadarTotalVisits = 0;
+            activityAlertInitDone = false;
+            prevLatestActivityTs = 0;
+            confessionsAlertInitDone = false;
+            prevConfessionsCount = 0;
         }
 
         let activeChatMessagesUnsub = null;
@@ -1744,7 +1766,6 @@
         let typingClearTimer = null;
         let globalTypingTimer = null;
         let maxTypedLenInDraft = 0;
-        let didNotifyTargetPresence = false;
         let targetIsInMyChatNow = false;
         let latestTargetStatusLabel = 'محادثة محفوظة';
         let retractBannerTimer = null;
@@ -1840,6 +1861,70 @@
             "أكتر قرار أخدته الفترة دي وفرّق معاك إيه؟",
             "إيه الحاجة البسيطة اللي بتحسن مودك فوراً؟"
         ];
+
+        /* ==================== نظام الإشعارات الفورية والنغمة (بدون خدمات خارجية) ==================== */
+        let nxlNotifyAudioCtx = null;
+        function playNxlNotifySound() {
+            if (!soundEnabled) return;
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                if (!nxlNotifyAudioCtx) nxlNotifyAudioCtx = new Ctx();
+                if (nxlNotifyAudioCtx.state === 'suspended') nxlNotifyAudioCtx.resume();
+                const now = nxlNotifyAudioCtx.currentTime;
+                [880, 1174.66].forEach((freq, i) => {
+                    const osc = nxlNotifyAudioCtx.createOscillator();
+                    const gain = nxlNotifyAudioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.09);
+                    gain.gain.setValueAtTime(0.001, now + i * 0.09);
+                    gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.09 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
+                    osc.connect(gain);
+                    gain.connect(nxlNotifyAudioCtx.destination);
+                    osc.start(now + i * 0.09);
+                    osc.stop(now + i * 0.09 + 0.24);
+                });
+            } catch (_) {}
+        }
+
+        async function enableNxlNotifications() {
+            if (!('Notification' in window)) return;
+            if (Notification.permission === 'default') {
+                await Notification.requestPermission().catch(() => {});
+            }
+        }
+        window.addEventListener('pointerdown', () => {
+            enableNxlNotifications();
+        }, { once: true });
+
+        let lastNxlNotifyTime = 0;
+        async function triggerNxlAlert(title = 'NXL', body = 'عندك نشاط جديد على NXL 💬', tag = 'nxl-ping') {
+            const nowMs = Date.now();
+            if (nowMs - lastNxlNotifyTime < 900) return;
+            lastNxlNotifyTime = nowMs;
+
+            playNxlNotifySound();
+            triggerHaptic(18);
+            if (!document.hidden) showToast(`${title}: ${body}`);
+
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            try {
+                const reg = await navigator.serviceWorker?.getRegistration();
+                if (reg) {
+                    await reg.showNotification(title, {
+                        body,
+                        icon: 'image.png',
+                        badge: 'image.png',
+                        tag,
+                        renotify: true,
+                        vibrate: [120, 60, 120]
+                    });
+                } else {
+                    new Notification(title, { body, icon: 'image.png' });
+                }
+            } catch (_) {}
+        }
 
         /* ==================== 5. مكتبة الأفاتارات ==================== */
         function fallbackAvatarDataUri(gender = 'male', seed = 'NXL') {
@@ -1956,7 +2041,8 @@
             }
         };
 
-        function compressUploadedImageDataUrl(file, maxDim = 600, quality = 0.78) {
+        /* ضغط الصور لتوفير باقة الإنترنت */
+        function compressUploadedImageDataUrl(file, maxDim = 640, quality = 0.65) {
             return new Promise((resolve, reject) => {
                 if (!file || !file.type.startsWith('image/')) return reject(new Error('INVALID_IMAGE'));
                 const reader = new FileReader();
@@ -1987,7 +2073,7 @@
             if (!isUserVerified(userData)) return showToast('⚠️ هذه الميزة متاحة للحسابات الموثقة فقط');
             window.showNxlLoader('جاري رفع وتعيين صورتك الخاصة...');
             try {
-                const compressed = await compressUploadedImageDataUrl(file, 640, 0.8);
+                const compressed = await compressUploadedImageDataUrl(file, 512, 0.70);
                 await update(ref(db, `users/${currentUser.uid}`), {
                     verifiedCustomPhoto: compressed,
                     useCustomVerifiedPhoto: true,
@@ -2167,12 +2253,15 @@
         function startDeveloperDailyQuestionListener() {
             const promptEl = document.getElementById('daily-community-prompt-text');
             if (!promptEl) return;
-            onValue(ref(db, 'daily_question'), (snap) => {
+            get(ref(db, 'daily_question')).then((snap) => {
                 if (snap.exists()) {
                     const val = snap.val();
                     const qText = typeof val === 'string' ? val.trim() : String(val?.question || val?.text || '').trim();
                     if (qText) { promptEl.innerText = qText; return; }
                 }
+                const dayIdx = Math.floor(Date.now() / 86400000) % FALLBACK_DAILY_QUESTIONS.length;
+                promptEl.innerText = FALLBACK_DAILY_QUESTIONS[dayIdx];
+            }).catch(() => {
                 const dayIdx = Math.floor(Date.now() / 86400000) % FALLBACK_DAILY_QUESTIONS.length;
                 promptEl.innerText = FALLBACK_DAILY_QUESTIONS[dayIdx];
             });
@@ -2305,7 +2394,7 @@
 
         function startWalletLedgerListener() {
             if (!currentUser) return;
-            const unsub = onValue(query(ref(db, `coin_ledger/${currentUser.uid}`), limitToLast(25)), (snap) => {
+            const unsub = onValue(query(ref(db, `coin_ledger/${currentUser.uid}`), limitToLast(20)), (snap) => {
                 const arr = [];
                 if (snap.exists()) {
                     snap.forEach(c => {
@@ -2564,8 +2653,22 @@
                         }
                     });
                 }
-                arr.sort((a, b) => (b.count || 1) - (a.count || 1) || (b.lastVisit || 0) - (a.lastVisit || 0));
+                arr.sort((a, b) => (b.lastVisit || 0) - (a.lastVisit || 0));
                 profileRadarList = arr;
+
+                if (!radarAlertInitDone) {
+                    radarAlertInitDone = true;
+                    prevRadarTotalVisits = totalVisits;
+                } else if (totalVisits > prevRadarTotalVisits) {
+                    prevRadarTotalVisits = totalVisits;
+                    const newest = arr[0];
+                    const bodyMsg = newest?.revealed
+                        ? `${newest.visitorName || 'صديق'} (@${newest.visitorUsername || ''}) زار ملفك الشخصي الآن!`
+                        : 'شخص ما زار ملفك الشخصي الآن! افتح الرادار لمعرفة التفاصيل';
+                    triggerNxlAlert('👁️ رادار البروفايل', bodyMsg, 'nxl-radar');
+                }
+
+                arr.sort((a, b) => (b.count || 1) - (a.count || 1) || (b.lastVisit || 0) - (a.lastVisit || 0));
 
                 const badgeEl = document.getElementById('profile-radar-count-badge');
                 if (badgeEl) badgeEl.innerText = `${totalVisits} زيارة`;
@@ -2648,7 +2751,7 @@
 
         function startActivityFeedListener() {
             if (!currentUser) return;
-            const unsub = onValue(query(ref(db, `activities/${currentUser.uid}`), limitToLast(60)), (snap) => {
+            const unsub = onValue(query(ref(db, `activities/${currentUser.uid}`), limitToLast(30)), (snap) => {
                 const listEl = document.getElementById('activity-feed-list');
                 const items = [];
                 if (snap.exists()) {
@@ -2658,6 +2761,18 @@
                     });
                 }
                 items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+                const latestTs = Number(items[0]?.timestamp) || 0;
+                if (!activityAlertInitDone) {
+                    activityAlertInitDone = true;
+                    prevLatestActivityTs = latestTs;
+                } else if (latestTs > prevLatestActivityTs && items[0]) {
+                    prevLatestActivityTs = latestTs;
+                    const newest = items[0];
+                    const who = newest.revealed ? `${newest.actorName || 'مستخدم'}: ` : '';
+                    triggerNxlAlert(`🔔 ${newest.actionType || 'تنبيه NXL'}`, `${who}${newest.detail || 'لديك تنبيه جديد'}`, 'nxl-activity');
+                }
+
                 if (items.length > 0) document.getElementById('activity-unread-dot')?.classList.remove('hidden');
 
                 if (!listEl) return;
@@ -2997,7 +3112,7 @@
         };
 
         function startWeddingContractsListener() {
-            const unsub = onValue(query(ref(db, 'wedding_contracts'), limitToLast(30)), (snap) => {
+            const unsub = onValue(query(ref(db, 'wedding_contracts'), limitToLast(15)), (snap) => {
                 const arr = [];
                 if (snap.exists()) snap.forEach(c => arr.push({ id: c.key, ...(c.val() || {}) }));
                 arr.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -3188,7 +3303,7 @@
 
         function startLoveCardRequestsListener() {
             if (!currentUser) return;
-            const unsub = onValue(query(ref(db, 'love_card_requests'), limitToLast(80)), (snap) => {
+            const unsub = onValue(query(ref(db, 'love_card_requests'), limitToLast(35)), (snap) => {
                 loveCardRequestsMap = {};
                 const myReqs = [];
                 if (snap.exists()) {
@@ -3592,11 +3707,11 @@
             document.getElementById('post-lightbox-img').src = '';
         };
 
-        onValue(ref(db, 'ai_knowledge_base'), (snapshot) => {
+        get(ref(db, 'ai_knowledge_base')).then((snapshot) => {
             if (snapshot.exists()) dynamicAiKnowledge = snapshot.val();
-        });
+        }).catch(() => {});
 
-        onValue(ref(db, 'love_card_quotes'), (snapshot) => {
+        get(ref(db, 'love_card_quotes')).then((snapshot) => {
             const list = [];
             if (snapshot.exists()) {
                 snapshot.forEach((childSnap) => {
@@ -3606,7 +3721,7 @@
                 });
             }
             externalLoveQuotesList = list;
-        });
+        }).catch(() => {});
 
         function pickNextLoveQuote() {
             const pool = externalLoveQuotesList.length > 0 ? externalLoveQuotesList : DEFAULT_LOVE_QUOTES;
@@ -4150,9 +4265,9 @@
         document.getElementById('post-file').addEventListener('change', async (e) => {
             const file = e.target.files?.[0];
             if (!file || !file.type.startsWith('image/')) return showToast('⚠️ اختر صورة صحيحة');
-            window.showNxlLoader('جاري تجهيز الصورة...');
+            window.showNxlLoader('جاري ضغط وتجهيز الصورة...');
             try {
-                const compressed = await compressUploadedImageDataUrl(file, 760, 0.75);
+                const compressed = await compressUploadedImageDataUrl(file, 640, 0.65);
                 globalPostImageBase64 = compressed;
                 document.getElementById('post-img-preview').src = compressed;
                 document.getElementById('post-preview-container').classList.remove('hidden');
@@ -4229,7 +4344,7 @@
         });
 
         function startPostsFeed() {
-            const unsub = onValue(query(ref(db, 'posts'), limitToLast(60)), (snapshot) => {
+            const unsub = onValue(query(ref(db, 'posts'), limitToLast(40)), (snapshot) => {
                 const postsArr = [];
                 const cutoff72h = Date.now() - (72 * 60 * 60 * 1000);
                 if (snapshot.exists()) {
@@ -4631,7 +4746,7 @@
             });
             registerSessionListener(unsubTyping);
 
-            const unsub = onValue(query(ref(db, 'global_chat'), limitToLast(50)), (snapshot) => {
+            const unsub = onValue(query(ref(db, 'global_chat'), limitToLast(35)), (snapshot) => {
                 const box = document.getElementById('global-messages-box');
                 if (!box) return;
                 const cutoff24h = Date.now() - (24 * 60 * 60 * 1000);
@@ -4673,7 +4788,7 @@
             registerSessionListener(unsub);
         }
 
-        /* ==================== 18. النوت والستوري ولوحة الشرف وشريط المتصلين ==================== */
+        /* ==================== 18. النوت والستوري ولوحة الشرف وشريط المتصلين (وضع توفير البيانات) ==================== */
         document.getElementById('save-note-btn').addEventListener('click', saveMyNote);
         document.getElementById('my-note-input')?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') { e.preventDefault(); saveMyNote(); }
@@ -4769,8 +4884,11 @@
             }).join('') || `<div class="text-center text-gray-500 py-3">لا يوجد أبطال بعد</div>`;
         }
 
-        function startUnifiedUsersListener() {
-            const unsub = onValue(ref(db, 'users'), (snapshot) => {
+        /* توفير باقة الإنترنت: جلب قائمة المستخدمين بـ get وتحديثها كل 90 ثانية فقط لما التطبيق مفتوح بدل onValue المستمر */
+        async function fetchUnifiedUsersSnapshot() {
+            if (!navigator.onLine) return;
+            try {
+                const snapshot = await get(query(ref(db, 'users'), limitToLast(100)));
                 const arr = [];
                 if (snapshot.exists()) {
                     snapshot.forEach(c => {
@@ -4784,8 +4902,15 @@
                 renderLeaderboardFromUsers(allKnownUsersCache);
                 evaluateCoupleHeartsTheme();
                 if (rawPrivateChatsCache.length > 0) renderFilteredPrivateChats();
-            });
-            registerSessionListener(unsub);
+            } catch (_) {}
+        }
+
+        function startUnifiedUsersListener() {
+            fetchUnifiedUsersSnapshot();
+            if (usersRefreshIntervalId) clearInterval(usersRefreshIntervalId);
+            usersRefreshIntervalId = setInterval(() => {
+                if (!document.hidden && navigator.onLine) fetchUnifiedUsersSnapshot();
+            }, 90000);
         }
 
         /* ==================== 19. الشاتات الخاصة والصراحة والنبض ==================== */
@@ -4962,6 +5087,27 @@
                         }
                     });
                 }
+
+                /* إشعار فوري بتفاصيل الرسالة عند وصول رسالة خاصة جديدة */
+                if (!chatsAlertInitDone) {
+                    chatsAlertInitDone = true;
+                    chatsArr.forEach(c => { prevChatsTimestampsMap[c.targetUid] = Number(c.timestamp) || 0; });
+                } else {
+                    chatsArr.forEach(c => {
+                        const ts = Number(c.timestamp) || 0;
+                        const prevTs = prevChatsTimestampsMap[c.targetUid] || 0;
+                        if (ts > prevTs && c.lastSenderUid && c.lastSenderUid !== currentUser.uid) {
+                            const viewingThisChatRightNow = (!document.hidden && openChatTargetUid === c.targetUid);
+                            if (!viewingThisChatRightNow) {
+                                const liveU = allKnownUsersCache.find(u => u.uid === c.targetUid);
+                                const senderName = liveU?.nickname || c.targetNickname || 'رسالة جديدة';
+                                triggerNxlAlert(`💬 ${senderName}`, c.lastMessage || 'أرسل لك رسالة على NXL', `nxl-chat-${c.targetUid}`);
+                            }
+                        }
+                        prevChatsTimestampsMap[c.targetUid] = ts;
+                    });
+                }
+
                 latestPrivateChatsCount = chatsArr.length;
                 const stChats = document.getElementById('profile-stat-chats');
                 if (stChats) stChats.innerText = String(chatsArr.length);
@@ -5003,6 +5149,16 @@
                     });
                 }
                 items.sort((a, b) => (b.lastActivity || b.timestamp || 0) - (a.lastActivity || a.timestamp || 0));
+
+                if (!confessionsAlertInitDone) {
+                    confessionsAlertInitDone = true;
+                    prevConfessionsCount = items.length;
+                } else if (items.length > prevConfessionsCount) {
+                    prevConfessionsCount = items.length;
+                    const newest = items[0];
+                    triggerNxlAlert('🎭 رسالة صراحة جديدة', (newest?.text || 'وصلك اعتراف سري جديد!').slice(0, 70), 'nxl-confess');
+                }
+
                 incomingConfessionsList = items;
                 const stConf = document.getElementById('profile-stat-confessions');
                 if (stConf) stConf.innerText = String(items.length);
@@ -5320,7 +5476,7 @@
                 }
             });
 
-            activeChatMessagesUnsub = onValue(query(ref(db, `private_chats/${chatId}`), limitToLast(80)), (snapshot) => {
+            activeChatMessagesUnsub = onValue(query(ref(db, `private_chats/${chatId}`), limitToLast(45)), (snapshot) => {
                 if (openChatId !== chatId) return;
                 const msgs = [];
                 if (snapshot.exists()) {
@@ -5648,7 +5804,7 @@
             if (!file || !file.type.startsWith('image/')) return showToast('⚠️ اختر صورة صحيحة');
             window.showNxlLoader('جاري ضغط الصورة...');
             try {
-                const compressed = await compressUploadedImageDataUrl(file, 760, 0.75);
+                const compressed = await compressUploadedImageDataUrl(file, 640, 0.65);
                 privatePostImageBase64 = compressed;
                 document.getElementById('private-img-preview').src = compressed;
                 document.getElementById('private-img-preview-container').classList.remove('hidden');
@@ -5822,7 +5978,7 @@
             window.showNxlLoader('جاري نشر بطاقة نبض الوفاء...');
             try {
                 const canvas = await buildSoulPulseCanvas();
-                const imgData = canvas.toDataURL('image/jpeg', 0.82);
+                const imgData = canvas.toDataURL('image/jpeg', 0.72);
                 await push(ref(db, 'posts'), {
                     userId: currentUser.uid,
                     nickname: userData.nickname,
