@@ -401,6 +401,12 @@
         .nxl-eq-bar:nth-child(2) { animation-delay: 0.15s; }
         .nxl-eq-bar:nth-child(3) { animation-delay: 0.3s; }
         .nxl-eq-paused .nxl-eq-bar { animation-play-state: paused; height: 4px; }
+        .nxl-story-ring {
+            padding: 2px;
+            background: linear-gradient(135deg, #ff2a85, #ff7300, #00f5d4);
+            border-radius: 9999px;
+            box-shadow: 0 0 10px rgba(255, 42, 133, 0.35);
+        }
     </style>
 </head>
 <body class="select-none">
@@ -2297,19 +2303,27 @@
     </div>
 
     
-    <!-- مودال راديو المزاج الهادئ (توليد صوتي مدمج بدون استهلاك نت) -->
+    <!-- مودال راديو NXL الذكي (أغاني حقيقية من iTunes حسب المزاج) -->
     <div id="ambient-radio-modal" class="fixed inset-0 bg-black/85 z-[82] flex items-center justify-center hidden px-4 backdrop-blur-md">
         <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-indigo-500/55 p-5 shadow-2xl relative text-center space-y-3">
             <button type="button" onclick="document.getElementById('ambient-radio-modal').classList.add('hidden')" class="lg-circle w-7 h-7 absolute top-3 left-3 text-gray-200 text-lg">&times;</button>
             <div class="text-3xl">🎧</div>
-            <h3 class="text-sm font-black text-indigo-200">راديو المزاج الهادئ (موفر للنت 100%)</h3>
-            <p class="text-[10px] text-gray-400">نغمات هادئة بتتولد داخل جهازك بدون تحميل ملفات من الإنترنت</p>
+            <h3 class="text-sm font-black text-indigo-200">راديو مزاج NXL (أغاني حقيقية)</h3>
+            <p class="text-[10px] text-gray-400">اختر مودك والراديو هيشغلك أغاني متتالية من مكتبة iTunes</p>
+            <div id="radio-now-playing-box" class="hidden bg-black/40 border border-pink-500/40 rounded-2xl p-2.5 flex items-center gap-2.5 text-right">
+                <img id="radio-now-cover" src="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/15">
+                <div class="min-w-0 flex-1">
+                    <div id="radio-now-title" class="text-xs font-black text-white truncate"></div>
+                    <div id="radio-now-artist" class="text-[10px] text-pink-300 truncate"></div>
+                </div>
+                <button type="button" onclick="window.nextRadioTrack()" class="lg-circle w-8 h-8 text-xs text-white shrink-0" title="الأغنية التالية">⏭️</button>
+            </div>
             <div class="grid grid-cols-3 gap-1.5 text-[10px]">
                 <button type="button" onclick="window.startAmbientMood('chill')" class="py-2 lg-pill font-bold text-cyan-200">🌙 رايق</button>
                 <button type="button" onclick="window.startAmbientMood('focus')" class="py-2 lg-pill font-bold text-amber-200">⚡ تركيز</button>
                 <button type="button" onclick="window.startAmbientMood('dream')" class="py-2 lg-pill font-bold text-pink-200">✨ حالم</button>
             </div>
-            <button type="button" onclick="window.stopAmbientMood()" class="w-full py-2 lg-pill text-xs font-bold text-rose-200">⏹️ إيقاف الصوت</button>
+            <button type="button" onclick="window.stopAmbientMood()" class="w-full py-2 lg-pill text-xs font-bold text-rose-200">⏹️ إيقاف الراديو</button>
         </div>
     </div>
 
@@ -2383,6 +2397,10 @@
                 <button type="submit" class="gradient-bg px-4 py-2 rounded-full text-xs font-black text-white shrink-0">🔍</button>
             </form>
 
+            <div class="grid grid-cols-2 gap-1.5 bg-black/35 p-1 rounded-full border border-white/10 text-[10px] font-black shrink-0">
+                <button type="button" id="music-sort-popular" onclick="window.setMusicSearchSort('popular')" class="py-1 rounded-full gradient-bg text-white">🔥 الأشهر</button>
+                <button type="button" id="music-sort-newest" onclick="window.setMusicSearchSort('newest')" class="py-1 rounded-full text-gray-300">🆕 الأحدث</button>
+            </div>
             <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1 text-[10px] shrink-0">
                 <button type="button" onclick="window.quickNxlMusicSearch('أغاني مصرية جديدة')" class="lg-pill px-2.5 py-1 text-pink-200 font-bold shrink-0">🔥 تريند</button>
                 <button type="button" onclick="window.quickNxlMusicSearch('عمرو دياب')" class="lg-pill px-2.5 py-1 text-amber-200 font-bold shrink-0">عمرو دياب</button>
@@ -4869,6 +4887,8 @@
                 if (Array.isArray(cPosts)) cachedPosts = cPosts;
                 const cChats = loadFastOfflineCache('nxl_cached_chats');
                 if (Array.isArray(cChats)) rawPrivateChatsCache = cChats;
+                const cStories = loadFastOfflineCache('nxl_cached_stories');
+                if (Array.isArray(cStories)) activeStoriesList = cStories;
                 document.getElementById('auth-screen')?.classList.add('hidden');
                 try {
                     initAppUI();
@@ -5979,7 +5999,7 @@ ${chUrl}`;
                     const replyBox = m.replyTo ? `<div class="bg-black/30 border-r-2 border-[#ff7300] px-2 py-1 rounded-xl mb-1 text-[10px] text-gray-300">↩ ${escapeHTML(m.replyTo.nickname)}: ${escapeHTML(m.replyTo.text)}</div>` : '';
                     return `
                         <div class="flex gap-2 ${isMe ? 'justify-end' : 'justify-start'} nxl-card-enter">
-                            ${!isMe ? `<div data-uid="${escapeHTML(m.userId)}" class="open-user-trigger w-8 h-8 rounded-full overflow-hidden bg-gray-800 shrink-0 cursor-pointer border border-white/15 ${senderVerified ? 'nxl-verified-avatar-ring' : ''}">${renderAvatarImgHTML(senderAvatar, m.privateGender, m.username || m.nickname || m.userId)}</div>` : ''}
+                            ${!isMe ? `<div onclick="event.stopPropagation(); window.handleUserAvatarClick('${escapeHTML(m.userId)}');" class="w-9 h-9 rounded-full shrink-0 cursor-pointer ${getActiveStoryForUser(m.userId) ? 'nxl-story-ring' : (senderVerified ? 'nxl-verified-avatar-ring border border-white/15' : 'border border-white/15')}"><div class="w-full h-full rounded-full overflow-hidden bg-gray-800">${renderAvatarImgHTML(senderAvatar, m.privateGender, m.username || m.nickname || m.userId)}</div></div>` : ''}
                             <div class="max-w-[78%] rounded-2xl px-3 py-2 text-xs ${isMe ? 'gradient-bg text-white rounded-br-none shadow-md' : 'liquid-glass text-gray-100 rounded-bl-none'}">
                                 ${!isMe ? `<div data-uid="${escapeHTML(m.userId)}" class="open-user-trigger flex items-center gap-1 text-[10px] font-bold text-[#ff7300] mb-0.5 cursor-pointer flex-wrap"><span>${escapeHTML(m.nickname || 'مستخدم')}</span>${senderBadge}</div>` : ''}
                                 ${replyBox}
@@ -6047,16 +6067,43 @@ ${chUrl}`;
             });
         }
 
+        function getMyChatContactUidsSet() {
+            const set = new Set();
+            if (currentUser?.uid) set.add(currentUser.uid);
+            (rawPrivateChatsCache || []).forEach(c => {
+                if (c?.targetUid) set.add(c.targetUid);
+            });
+            return set;
+        }
+
+        function getActiveStoryForUser(uid) {
+            if (!uid) return null;
+            return (activeStoriesList || []).find(s => s.userId === uid) || null;
+        }
+
+        window.handleUserAvatarClick = (uid) => {
+            if (!uid) return;
+            const st = getActiveStoryForUser(uid);
+            if (st) {
+                window.openPhotoStoryViewer(st.id);
+            } else {
+                openUserProfileModal(uid);
+            }
+        };
+
         function renderStoriesFromUsers(usersArr) {
             const container = document.getElementById('stories-container');
             const notesTray = document.getElementById('chats-notes-tray');
             const cutoff7h = Date.now() - (7 * 60 * 60 * 1000);
+            const contactUids = getMyChatContactUidsSet();
+
+            const visibleStories = (activeStoriesList || []).filter(st => contactUids.has(st.userId));
             const notesUsers = (usersArr || [])
-                .filter(u => u.note && (u.note.text || u.note.music) && (u.note.timestamp || 0) >= cutoff7h)
+                .filter(u => contactUids.has(u.uid) && u.note && (u.note.text || u.note.music) && (u.note.timestamp || 0) >= cutoff7h)
                 .sort((a, b) => (b.note?.timestamp || 0) - (a.note?.timestamp || 0));
 
             if (container) {
-                const photoStoriesHtml = (activeStoriesList || []).map(st => {
+                const photoStoriesHtml = visibleStories.map(st => {
                     const seen = Boolean(currentUser && st.views && st.views[currentUser.uid]);
                     const av = resolveSafeAvatar(st.avatarUrl, 'male', st.username || st.userId);
                     return `
@@ -6069,7 +6116,7 @@ ${chUrl}`;
                         </div>
                     `;
                 }).join('');
-                if (!activeStoriesList.length) {
+                if (!visibleStories.length) {
                     container.classList.add('hidden');
                 } else {
                     container.classList.remove('hidden');
@@ -6196,11 +6243,12 @@ ${chUrl}`;
             }
             searchDrop.innerHTML = matches.map(u => {
                 const uVerified = isUserVerified(u);
+                const hasStory = Boolean(getActiveStoryForUser(u.uid));
                 const uAv = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.nickname || u.uid, u);
                 return `
                     <div onclick="openUserProfileModal('${escapeHTML(u.uid)}'); document.getElementById('search-dropdown').classList.add('hidden');" class="p-2.5 hover:bg-white/5 flex items-center justify-between cursor-pointer border-b border-white/10 last:border-b-0">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-9 h-9 rounded-full overflow-hidden bg-gray-800 shrink-0 ${uVerified ? 'nxl-verified-avatar-ring' : ''}">${renderAvatarImgHTML(uAv, u.privateGender, u.username || u.nickname || u.uid)}</div>
+                            <div onclick="event.stopPropagation(); document.getElementById('search-dropdown').classList.add('hidden'); window.handleUserAvatarClick('${escapeHTML(u.uid)}');" class="w-10 h-10 rounded-full shrink-0 ${hasStory ? 'nxl-story-ring' : (uVerified ? 'nxl-verified-avatar-ring' : '')}"><div class="w-full h-full rounded-full overflow-hidden bg-gray-800">${renderAvatarImgHTML(uAv, u.privateGender, u.username || u.nickname || u.uid)}</div></div>
                             <div class="truncate">
                                 <div class="text-xs font-bold text-white truncate flex items-center gap-1">${escapeHTML(u.nickname)} ${renderVerifiedBadgeHTML(u)}</div>
                                 <div class="text-[10px] text-[#ff7300]">@${escapeHTML(u.username)}</div>
@@ -6440,6 +6488,7 @@ ${chUrl}`;
                     }
                 });
                 renderFilteredPrivateChats();
+                renderStoriesFromUsers(allKnownUsersCache);
             });
             registerSessionListener(unsub);
         }
@@ -8122,6 +8171,7 @@ ${chUrl}`;
                 }
                 arr.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
                 activeStoriesList = arr;
+                saveFastOfflineCache('nxl_cached_stories', arr.slice(0, 12));
                 renderStoriesFromUsers(allKnownUsersCache);
             });
             registerSessionListener(unsub);
@@ -8866,7 +8916,7 @@ ${APP_BASE_URL}`);
                     const replyBox = m.replyTo ? `<div class="bg-black/30 border-r-2 border-[#ff7300] px-2 py-1 rounded-xl mb-1 text-[10px] text-gray-300">↩ ${escapeHTML(m.replyTo.nickname)}: ${escapeHTML(m.replyTo.text)}</div>` : '';
                     return `
                         <div class="flex gap-2 ${isMe ? 'justify-end' : 'justify-start'} nxl-card-enter">
-                            ${!isMe ? `<div data-uid="${escapeHTML(m.userId)}" class="open-user-trigger w-8 h-8 rounded-full overflow-hidden bg-gray-800 shrink-0 cursor-pointer border border-white/15 ${senderVerified ? 'nxl-verified-avatar-ring' : ''}">${renderAvatarImgHTML(senderAvatar, m.privateGender, m.username || m.nickname || m.userId)}</div>` : ''}
+                            ${!isMe ? `<div onclick="event.stopPropagation(); window.handleUserAvatarClick('${escapeHTML(m.userId)}');" class="w-9 h-9 rounded-full shrink-0 cursor-pointer ${getActiveStoryForUser(m.userId) ? 'nxl-story-ring' : (senderVerified ? 'nxl-verified-avatar-ring border border-white/15' : 'border border-white/15')}"><div class="w-full h-full rounded-full overflow-hidden bg-gray-800">${renderAvatarImgHTML(senderAvatar, m.privateGender, m.username || m.nickname || m.userId)}</div></div>` : ''}
                             <div class="max-w-[78%] rounded-2xl px-3 py-2 text-xs ${isMe ? 'gradient-bg text-white rounded-br-none shadow-md' : 'liquid-glass text-gray-100 rounded-bl-none'}">
                                 ${!isMe ? `<div data-uid="${escapeHTML(m.userId)}" class="open-user-trigger flex items-center gap-1 text-[10px] font-bold text-[#ff7300] mb-0.5 cursor-pointer flex-wrap"><span>${escapeHTML(m.nickname || 'مستخدم')}</span>${senderBadge}</div>` : ''}
                                 ${replyBox}
@@ -8978,54 +9028,85 @@ ${msgText}`,
             }
         };
 
-        /* ==================== 32. راديو المزاج الهادئ (Web Audio Ambient Synth) ==================== */
-        let ambientInterval = null;
-        let ambientGain = null;
+        /* ==================== 32. راديو مزاج NXL (أغاني iTunes حقيقية حسب المزاج + كاش) ==================== */
+        let radioPlaylist = [];
+        let radioTrackIdx = 0;
+        let isRadioPlaying = false;
 
         window.openAmbientRadioModal = () => {
             document.getElementById('ambient-radio-modal')?.classList.remove('hidden');
         };
 
         window.stopAmbientMood = () => {
-            clearInterval(ambientInterval);
-            ambientInterval = null;
-            if (ambientGain) {
-                try { ambientGain.disconnect(); } catch (_) {}
-                ambientGain = null;
-            }
-            showToast('⏹️ تم إيقاف راديو المزاج');
+            isRadioPlaying = false;
+            stopGlobalNxlMusicPlayer();
+            document.getElementById('radio-now-playing-box')?.classList.add('hidden');
+            showToast('⏹️ تم إيقاف راديو NXL');
         };
 
-        window.startAmbientMood = (mode) => {
-            window.stopAmbientMood();
-            const ctx = unlockNxlAudio();
-            if (!ctx) return showToast('⚠️ الصوت غير مدعوم في هذا المتصفح');
-            const chords = mode === 'focus'
-                ? [[220, 277.18, 329.63], [246.94, 311.13, 369.99]]
-                : (mode === 'dream' ? [[261.63, 329.63, 392.0, 493.88], [293.66, 369.99, 440.0]] : [[196.0, 246.94, 293.66], [174.61, 220.0, 261.63]]);
-            let step = 0;
+        function playCurrentRadioTrack() {
+            if (!radioPlaylist.length || !globalMusicAudioEl) return;
+            const tr = radioPlaylist[radioTrackIdx % radioPlaylist.length];
+            isRadioPlaying = true;
+            activePlayingMusicKey = 'nxl_radio';
+            document.getElementById('radio-now-cover').src = tr.cover || '';
+            document.getElementById('radio-now-title').innerText = tr.title || '';
+            document.getElementById('radio-now-artist').innerText = tr.artist || '';
+            document.getElementById('radio-now-playing-box')?.classList.remove('hidden');
+            document.getElementById('radio-now-playing-box')?.classList.add('flex');
+            globalMusicAudioEl.src = tr.previewUrl;
+            globalMusicAudioEl.play().catch(() => showToast('اضغط ⏭️ لتشغيل الأغنية'));
+        }
 
-            const playChord = () => {
-                const now = ctx.currentTime;
-                const notes = chords[step % chords.length];
-                step++;
-                notes.forEach(freq => {
-                    const osc = ctx.createOscillator();
-                    const g = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now);
-                    g.gain.setValueAtTime(0.001, now);
-                    g.gain.linearRampToValueAtTime(0.035, now + 0.8);
-                    g.gain.exponentialRampToValueAtTime(0.001, now + 3.6);
-                    osc.connect(g);
-                    g.connect(ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 3.7);
-                });
+        window.nextRadioTrack = () => {
+            if (!radioPlaylist.length) return;
+            radioTrackIdx = (radioTrackIdx + 1) % radioPlaylist.length;
+            playCurrentRadioTrack();
+        };
+
+        window.startAmbientMood = async (mode) => {
+            const moodQueries = {
+                chill: 'فيروز',
+                focus: 'lofi chill beats',
+                dream: 'تامر عاشور'
             };
-            playChord();
-            ambientInterval = setInterval(playChord, 3400);
-            showToast('🎧 تم تشغيل راديو المزاج الهادئ بدون استهلاك نت');
+            const term = moodQueries[mode] || 'عمرو دياب';
+            const cacheKey = `nxl_radio_cache_${mode}`;
+            let tracks = null;
+            try {
+                const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+                if (cached && Array.isArray(cached.tracks) && (Date.now() - cached.ts) < 3600000) {
+                    tracks = cached.tracks;
+                }
+            } catch (_) {}
+
+            if (!tracks) {
+                showToast('🎧 جاري تحضير قائمة أغاني المزاج...');
+                try {
+                    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=15&country=EG`;
+                    const data = await nxlJsonpRequest(url);
+                    tracks = (data.results || []).filter(t => t.previewUrl).map(t => ({
+                        id: String(t.trackId),
+                        title: t.trackName,
+                        artist: t.artistName,
+                        cover: (t.artworkUrl100 || t.artworkUrl60 || '').replace('100x100', '300x300'),
+                        previewUrl: t.previewUrl
+                    }));
+                    if (tracks.length) {
+                        localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), tracks }));
+                    }
+                } catch (_) {
+                    tracks = [];
+                }
+            }
+
+            if (!tracks || !tracks.length) {
+                return showToast('⚠️ تعذر تحميل أغاني الراديو، تأكد من الإنترنت');
+            }
+            radioPlaylist = tracks;
+            radioTrackIdx = 0;
+            playCurrentRadioTrack();
+            showToast(`🎧 شغال دلوقتي: ${tracks[0].title}`);
         };
 
         /* ==================== 33. خزنة الأسرار والمذكرات المحمية بـ PIN ==================== */
@@ -10549,7 +10630,13 @@ ${APP_BASE_URL}`);
             if (mBtn) mBtn.innerText = '🔇';
         }
 
-        globalMusicAudioEl?.addEventListener('ended', () => stopGlobalNxlMusicPlayer());
+        globalMusicAudioEl?.addEventListener('ended', () => {
+            if (isRadioPlaying && activePlayingMusicKey === 'nxl_radio') {
+                window.nextRadioTrack();
+            } else {
+                stopGlobalNxlMusicPlayer();
+            }
+        });
 
         window.toggleInlineMusicPlay = (key) => {
             const track = nxlMusicRegistry[key];
@@ -10726,35 +10813,102 @@ ${APP_BASE_URL}`);
             performSmartMusicSearch(term);
         };
 
+        let musicSearchSortMode = 'popular';
+        let lastMusicSearchTerm = '';
+
+        window.setMusicSearchSort = (mode) => {
+            musicSearchSortMode = mode === 'newest' ? 'newest' : 'popular';
+            const popBtn = document.getElementById('music-sort-popular');
+            const newBtn = document.getElementById('music-sort-newest');
+            if (popBtn) popBtn.className = musicSearchSortMode === 'popular' ? 'py-1 rounded-full gradient-bg text-white' : 'py-1 rounded-full text-gray-300';
+            if (newBtn) newBtn.className = musicSearchSortMode === 'newest' ? 'py-1 rounded-full gradient-bg text-white' : 'py-1 rounded-full text-gray-300';
+            renderSortedMusicResults();
+        };
+
+        function renderSortedMusicResults() {
+            const listEl = document.getElementById('nxl-music-results-list');
+            if (!listEl) return;
+            let list = [...(musicSearchResultsCache || [])];
+            if (musicSearchSortMode === 'newest') {
+                list.sort((a, b) => (b.releaseTs || 0) - (a.releaseTs || 0));
+            } else {
+                list.sort((a, b) => (a.origRank || 0) - (b.origRank || 0));
+            }
+            musicSearchResultsCache = list;
+            if (!list.length) {
+                listEl.innerHTML = `<div class="text-center py-10 text-gray-400 text-xs">مفيش نتايج بالاسم ده، جرب تكتب كلمة تانية أو اسم المطرب</div>`;
+                return;
+            }
+            listEl.innerHTML = list.map((t, idx) => `
+                <div class="bg-black/35 border border-white/10 rounded-2xl p-2 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <img src="${escapeHTML(t.cover)}" loading="lazy" decoding="async" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-white/15">
+                        <div class="min-w-0">
+                            <div class="text-xs font-black text-white truncate">${escapeHTML(t.title)}</div>
+                            <div class="text-[10px] text-gray-400 truncate">${escapeHTML(t.artist)}${t.year ? ` • ${t.year}` : ''}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="window.previewNxlMusicResult(${idx})" class="lg-circle w-8 h-8 text-xs text-white">
+                            <span id="music-play-icon-picker_${idx}">🔇</span>
+                        </button>
+                        <button type="button" onclick="window.selectNxlMusicResult(${idx})" class="gradient-bg px-3 py-1.5 rounded-full text-[10px] font-black text-white">اختيار</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         async function performSmartMusicSearch(term) {
             const listEl = document.getElementById('nxl-music-results-list');
             if (!listEl) return;
             const cleanTerm = String(term || '').trim();
             if (!cleanTerm) return;
+            lastMusicSearchTerm = cleanTerm;
             const country = document.getElementById('nxl-music-country')?.value || 'EG';
+            const cacheKey = `nxl_ms_${country}_${cleanTerm.toLowerCase()}`;
+
+            try {
+                const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+                if (cached && Array.isArray(cached.tracks) && (Date.now() - cached.ts) < 1800000) {
+                    musicSearchResultsCache = cached.tracks;
+                    renderSortedMusicResults();
+                    return;
+                }
+            } catch (_) {}
+
             listEl.innerHTML = `<div class="text-center py-10 text-pink-300 text-xs font-bold">⏳ جاري البحث عن «${escapeHTML(cleanTerm)}»...</div>`;
 
             let tracks = [];
             try {
-                const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanTerm)}&media=music&entity=song&limit=15&country=${encodeURIComponent(country)}`;
+                const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanTerm)}&media=music&entity=song&limit=25&country=${encodeURIComponent(country)}`;
                 const data = await nxlJsonpRequest(itunesUrl);
-                tracks = (data.results || []).filter(t => t.previewUrl).map(t => ({
-                    id: String(t.trackId),
-                    title: t.trackName,
-                    artist: t.artistName,
-                    cover: (t.artworkUrl100 || t.artworkUrl60 || '').replace('100x100', '300x300'),
-                    previewUrl: t.previewUrl
-                }));
+                tracks = (data.results || []).filter(t => t.previewUrl).map((t, i) => {
+                    const rTs = Date.parse(t.releaseDate || '') || 0;
+                    const yr = t.releaseDate ? String(t.releaseDate).slice(0, 4) : '';
+                    return {
+                        id: String(t.trackId),
+                        title: t.trackName,
+                        artist: t.artistName,
+                        cover: (t.artworkUrl100 || t.artworkUrl60 || '').replace('100x100', '300x300'),
+                        previewUrl: t.previewUrl,
+                        releaseTs: rTs,
+                        year: yr,
+                        origRank: i
+                    };
+                });
             } catch (_) {
                 try {
-                    const deezerUrl = `https://api.deezer.com/search?q=${encodeURIComponent(cleanTerm)}&limit=15&output=jsonp`;
+                    const deezerUrl = `https://api.deezer.com/search?q=${encodeURIComponent(cleanTerm)}&limit=25&output=jsonp`;
                     const dData = await nxlJsonpRequest(deezerUrl);
-                    tracks = (dData.data || []).filter(t => t.preview).map(t => ({
+                    tracks = (dData.data || []).filter(t => t.preview).map((t, i) => ({
                         id: String(t.id),
                         title: t.title,
                         artist: t.artist?.name || '',
                         cover: t.album?.cover_medium || t.album?.cover || '',
-                        previewUrl: t.preview
+                        previewUrl: t.preview,
+                        releaseTs: Number(t.rank) || 0,
+                        year: '',
+                        origRank: i
                     }));
                 } catch (__) {
                     listEl.innerHTML = `<div class="text-center py-10 text-rose-400 text-xs">تعذر الاتصال بمكتبة الأغاني — تأكد من الإنترنت وجرب تاني</div>`;
@@ -10762,29 +10916,12 @@ ${APP_BASE_URL}`);
                 }
             }
 
-            musicSearchResultsCache = tracks;
-            if (!tracks.length) {
-                listEl.innerHTML = `<div class="text-center py-10 text-gray-400 text-xs">مفيش نتايج بالاسم ده، جرب تكتب كلمة تانية أو اسم المطرب</div>`;
-                return;
-            }
+            try {
+                if (tracks.length) localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), tracks }));
+            } catch (_) {}
 
-            listEl.innerHTML = tracks.map((t, idx) => `
-                <div class="bg-black/35 border border-white/10 rounded-2xl p-2 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                        <img src="${escapeHTML(t.cover)}" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-white/15">
-                        <div class="min-w-0">
-                            <div class="text-xs font-black text-white truncate">${escapeHTML(t.title)}</div>
-                            <div class="text-[10px] text-gray-400 truncate">${escapeHTML(t.artist)}</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="window.previewNxlMusicResult(${idx})" class="lg-circle w-8 h-8 text-xs text-white">
-                            <span id="music-play-icon-picker_${idx}">▶️</span>
-                        </button>
-                        <button type="button" onclick="window.selectNxlMusicResult(${idx})" class="gradient-bg px-3 py-1.5 rounded-full text-[10px] font-black text-white">اختيار</button>
-                    </div>
-                </div>
-            `).join('');
+            musicSearchResultsCache = tracks;
+            renderSortedMusicResults();
         }
 
         document.getElementById('nxl-music-search-form')?.addEventListener('submit', (e) => {
