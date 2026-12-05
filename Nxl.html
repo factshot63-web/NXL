@@ -4874,32 +4874,7 @@
             } catch (_) { return null; }
         }
 
-        // استرجاع فوري من الكاش لو المستخدم مسجل دخول عشان النت البطيء ميأخرش الفتح ولا يظهر تسجيل الدخول
-        (function hydrateInstantCacheOnBoot() {
-            const cachedUid = localStorage.getItem('nxl_cached_uid');
-            const cachedUser = loadFastOfflineCache('nxl_cached_user');
-            if (cachedUid && cachedUser && cachedUser.username) {
-                currentUser = { uid: cachedUid, email: cachedUser.email || '' };
-                userData = cachedUser;
-                const cUsers = loadFastOfflineCache('nxl_cached_users');
-                if (Array.isArray(cUsers)) allKnownUsersCache = cUsers;
-                const cPosts = loadFastOfflineCache('nxl_cached_posts');
-                if (Array.isArray(cPosts)) cachedPosts = cPosts;
-                const cChats = loadFastOfflineCache('nxl_cached_chats');
-                if (Array.isArray(cChats)) rawPrivateChatsCache = cChats;
-                const cStories = loadFastOfflineCache('nxl_cached_stories');
-                if (Array.isArray(cStories)) activeStoriesList = cStories;
-                document.getElementById('auth-screen')?.classList.add('hidden');
-                try {
-                    initAppUI();
-                    if (cachedPosts.length) renderPostsFeed(cachedPosts);
-                    if (rawPrivateChatsCache.length) renderFilteredPrivateChats();
-                } catch (_) {}
-                setTimeout(hideNxlSplash, 650);
-            } else {
-                setTimeout(hideNxlSplash, 4500);
-            }
-        })();
+        // تم نقل hydrateInstantCacheOnBoot لنهاية السكربت لتفادي TDZ وضمان فتح فوري من الكاش
 
         const pendingUrlParams = new URLSearchParams(window.location.search);
         const pendingRefCode = (pendingUrlParams.get('ref') || '').trim().toLowerCase().replace(/^@/, '');
@@ -4908,11 +4883,11 @@
         const pendingChallengeScore = Number(pendingUrlParams.get('score')) || 0;
 
         onAuthStateChanged(auth, async (user) => {
-            await checkDirectConfessQuery();
+            checkDirectConfessQuery().catch(() => {});
             if (user) {
                 localStorage.setItem('nxl_cached_uid', user.uid);
                 document.getElementById('auth-screen')?.classList.add('hidden');
-                setTimeout(hideNxlSplash, 500);
+                hideNxlSplash();
                 if (pendingChallengeBy && pendingChallengeScore > 0) {
                     setTimeout(() => {
                         showToast(`⚔️ ${pendingChallengeBy} تحداك تكسر رقمه (${pendingChallengeScore} نقطة)!`);
@@ -5975,46 +5950,6 @@ ${chUrl}`;
             registerSessionListener(unsubTyping);
 
             subscribeToActiveGlobalRoom();
-            const unsub = () => {}; if (false) onValue(query(ref(db, 'global_chat'), limitToLast(35)), (snapshot) => {
-                const box = document.getElementById('global-messages-box');
-                if (!box) return;
-                const cutoff24h = Date.now() - (24 * 60 * 60 * 1000);
-                const msgs = [];
-                if (snapshot.exists()) {
-                    snapshot.forEach(c => {
-                        const m = { id: c.key, ...c.val() };
-                        if ((m.timestamp || 0) >= cutoff24h) msgs.push(m);
-                        else remove(ref(db, `global_chat/${c.key}`)).catch(() => {});
-                    });
-                }
-                if (window.activeTabId !== 'global' && msgs.length > 0) {
-                    document.getElementById('global-unread-dot')?.classList.remove('hidden');
-                }
-                box.innerHTML = msgs.map(m => {
-                    const isMe = currentUser && m.userId === currentUser.uid;
-                    const liveSender = allKnownUsersCache.find(u => u.uid === m.userId);
-                    const senderVerified = isUserVerified(liveSender || m);
-                    const senderBadge = renderVerifiedBadgeHTML(liveSender || m);
-                    const senderAvatar = resolveSafeAvatar(liveSender?.avatarUrl || m.avatarUrl, liveSender?.privateGender || m.privateGender, liveSender?.username || m.username || m.nickname || m.userId, liveSender || m);
-                    const replyBox = m.replyTo ? `<div class="bg-black/30 border-r-2 border-[#ff7300] px-2 py-1 rounded-xl mb-1 text-[10px] text-gray-300">↩ ${escapeHTML(m.replyTo.nickname)}: ${escapeHTML(m.replyTo.text)}</div>` : '';
-                    return `
-                        <div class="flex gap-2 ${isMe ? 'justify-end' : 'justify-start'} nxl-card-enter">
-                            ${!isMe ? `<div onclick="event.stopPropagation(); window.handleUserAvatarClick('${escapeHTML(m.userId)}');" class="w-9 h-9 rounded-full shrink-0 cursor-pointer ${getActiveStoryForUser(m.userId) ? 'nxl-story-ring' : (senderVerified ? 'nxl-verified-avatar-ring border border-white/15' : 'border border-white/15')}"><div class="w-full h-full rounded-full overflow-hidden bg-gray-800">${renderAvatarImgHTML(senderAvatar, m.privateGender, m.username || m.nickname || m.userId)}</div></div>` : ''}
-                            <div class="max-w-[78%] rounded-2xl px-3 py-2 text-xs ${isMe ? 'gradient-bg text-white rounded-br-none shadow-md' : 'liquid-glass text-gray-100 rounded-bl-none'}">
-                                ${!isMe ? `<div data-uid="${escapeHTML(m.userId)}" class="open-user-trigger flex items-center gap-1 text-[10px] font-bold text-[#ff7300] mb-0.5 cursor-pointer flex-wrap"><span>${escapeHTML(m.nickname || 'مستخدم')}</span>${senderBadge}</div>` : ''}
-                                ${replyBox}
-                                <p class="nxl-scalable-text leading-relaxed break-words">${escapeHTML(m.text || '')}</p>
-                                <div class="flex items-center justify-between gap-2 mt-1 text-[9px] opacity-75">
-                                    <span>${escapeHTML(formatRelativeTime(m.timestamp))}</span>
-                                    <button type="button" data-msg-id="${escapeHTML(m.id)}" data-msg-nick="${escapeHTML(m.nickname || '')}" data-msg-text="${escapeHTML((m.text || '').slice(0, 35))}" class="global-reply-trigger underline font-bold">رد</button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-                requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
-            });
-            registerSessionListener(unsub);
         }
 
         /* ==================== 18. النوت والستوري ولوحة الشرف وشريط المتصلين (وضع توفير البيانات) ==================== */
@@ -7487,7 +7422,7 @@ ${chUrl}`;
                 if (u.note.music && u.note.music.previewUrl) {
                     const mKey = `note_${uid}`;
                     nxlMusicRegistry[mKey] = u.note.music;
-                    noteArea.innerHTML = `<div class="space-y-1.5"><div>📌 ${escapeHTML(u.note.text || '')}</div><button type="button" onclick="window.toggleInlineMusicPlay('${escapeHTML(mKey)}')" class="w-full py-1.5 px-2.5 rounded-xl bg-black/90 text-white text-[10px] font-black flex items-center justify-between gap-2"><span class="truncate">🎵 ${escapeHTML(u.note.music.title)} • ${escapeHTML(u.note.music.artist)}</span><span id="music-play-icon-${escapeHTML(mKey)}">▶️</span></button></div>`;
+                    noteArea.innerHTML = `<div class="space-y-1.5"><div>📌 ${escapeHTML(u.note.text || '')}</div><button type="button" onclick="window.toggleInlineMusicPlay('${escapeHTML(mKey)}')" class="w-full py-1.5 px-2.5 rounded-xl bg-black/90 text-white text-[10px] font-black flex items-center justify-between gap-2"><span class="truncate">🎵 ${escapeHTML(u.note.music.title)} • ${escapeHTML(u.note.music.artist)}</span><span id="music-play-icon-${escapeHTML(mKey)}">🔇</span></button></div>`;
                 } else {
                     noteArea.innerText = `📌 ${u.note.text}`;
                 }
@@ -8178,17 +8113,29 @@ ${chUrl}`;
         }
 
         let activeStoryIndex = 0;
+        let currentViewerStories = [];
+
+        function getVisibleStoriesList(includeStoryId = null) {
+            const contactUids = getMyChatContactUidsSet();
+            const scoped = activeStoriesList.filter(s => contactUids.has(s.userId));
+            if (includeStoryId && !scoped.some(s => s.id === includeStoryId)) {
+                const target = activeStoriesList.find(s => s.id === includeStoryId);
+                return target ? [target] : scoped;
+            }
+            return scoped;
+        }
 
         window.openPhotoStoryViewer = (storyId) => {
-            const idx = activeStoriesList.findIndex(s => s.id === storyId);
+            currentViewerStories = getVisibleStoriesList(storyId);
+            const idx = currentViewerStories.findIndex(s => s.id === storyId);
             if (idx === -1) return;
             activeStoryIndex = idx;
-            const st = activeStoriesList[idx];
+            const st = currentViewerStories[idx];
             activeStoryViewingObj = st;
 
             const barsBox = document.getElementById('story-progress-bars');
             if (barsBox) {
-                barsBox.innerHTML = activeStoriesList.map((_, i) => `
+                barsBox.innerHTML = currentViewerStories.map((_, i) => `
                     <div class="flex-1 h-1 bg-white/25 rounded-full overflow-hidden">
                         <div id="sv-bar-fill-${i}" class="h-full gradient-bg transition-all duration-100" style="width: ${i < idx ? '100%' : '0%'};"></div>
                     </div>
@@ -8264,8 +8211,8 @@ ${chUrl}`;
         };
 
         window.nextPhotoStory = () => {
-            if (activeStoryIndex + 1 < activeStoriesList.length) {
-                window.openPhotoStoryViewer(activeStoriesList[activeStoryIndex + 1].id);
+            if (activeStoryIndex + 1 < currentViewerStories.length) {
+                window.openPhotoStoryViewer(currentViewerStories[activeStoryIndex + 1].id);
             } else {
                 window.closeStoryViewer();
             }
@@ -8273,9 +8220,9 @@ ${chUrl}`;
 
         window.prevPhotoStory = () => {
             if (activeStoryIndex > 0) {
-                window.openPhotoStoryViewer(activeStoriesList[activeStoryIndex - 1].id);
-            } else if (activeStoriesList[0]) {
-                window.openPhotoStoryViewer(activeStoriesList[0].id);
+                window.openPhotoStoryViewer(currentViewerStories[activeStoryIndex - 1].id);
+            } else if (currentViewerStories[0]) {
+                window.openPhotoStoryViewer(currentViewerStories[0].id);
             }
         };
 
@@ -9047,6 +8994,7 @@ ${msgText}`,
         function playCurrentRadioTrack() {
             if (!radioPlaylist.length || !globalMusicAudioEl) return;
             const tr = radioPlaylist[radioTrackIdx % radioPlaylist.length];
+            stopGlobalNxlMusicPlayer();
             isRadioPlaying = true;
             activePlayingMusicKey = 'nxl_radio';
             document.getElementById('radio-now-cover').src = tr.cover || '';
@@ -10662,8 +10610,6 @@ ${APP_BASE_URL}`);
                 if (oldIcon) oldIcon.innerText = '🔇';
             }
             activePlayingMusicKey = null;
-            document.getElementById('sv-music-cover')?.classList.add('paused');
-            document.getElementById('sv-music-eq')?.classList.add('nxl-eq-paused');
             const mBtn = document.getElementById('sv-music-mute-btn');
             if (mBtn) mBtn.innerText = '🔇';
         }
@@ -10949,8 +10895,27 @@ ${APP_BASE_URL}`);
                         origRank: i
                     }));
                 } catch (__) {
-                    listEl.innerHTML = `<div class="text-center py-10 text-rose-400 text-xs">تعذر الاتصال بمكتبة الأغاني — تأكد من الإنترنت وجرب تاني</div>`;
-                    return;
+                    try {
+                        const res = await fetch(itunesUrl);
+                        const fData = await res.json();
+                        tracks = (fData.results || []).filter(t => t.previewUrl).map((t, i) => {
+                            const rTs = Date.parse(t.releaseDate || '') || 0;
+                            const yr = t.releaseDate ? String(t.releaseDate).slice(0, 4) : '';
+                            return {
+                                id: String(t.trackId),
+                                title: t.trackName,
+                                artist: t.artistName,
+                                cover: (t.artworkUrl100 || t.artworkUrl60 || '').replace('100x100', '300x300'),
+                                previewUrl: t.previewUrl,
+                                releaseTs: rTs,
+                                year: yr,
+                                origRank: i
+                            };
+                        });
+                    } catch (___) {
+                        listEl.innerHTML = `<div class="text-center py-10 text-rose-400 text-xs">تعذر الاتصال بمكتبة الأغاني — تأكد من الإنترنت وجرب تاني</div>`;
+                        return;
+                    }
                 }
             }
 
@@ -10976,6 +10941,33 @@ ${APP_BASE_URL}`);
                 musicSearchDebounceTimer = setTimeout(() => performSmartMusicSearch(q), 550);
             }
         });
+
+        (function hydrateInstantCacheOnBoot() {
+            const cachedUid = localStorage.getItem('nxl_cached_uid');
+            const cachedUser = loadFastOfflineCache('nxl_cached_user');
+            if (cachedUid && cachedUser && cachedUser.username) {
+                currentUser = { uid: cachedUid, email: cachedUser.email || '' };
+                userData = cachedUser;
+                const cUsers = loadFastOfflineCache('nxl_cached_users');
+                if (Array.isArray(cUsers)) allKnownUsersCache = cUsers;
+                const cPosts = loadFastOfflineCache('nxl_cached_posts');
+                if (Array.isArray(cPosts)) cachedPosts = cPosts;
+                const cChats = loadFastOfflineCache('nxl_cached_chats');
+                if (Array.isArray(cChats)) rawPrivateChatsCache = cChats;
+                const cStories = loadFastOfflineCache('nxl_cached_stories');
+                if (Array.isArray(cStories)) activeStoriesList = cStories;
+                document.getElementById('auth-screen')?.classList.add('hidden');
+                try {
+                    initAppUI();
+                    if (cachedPosts.length) renderPostsFeed(cachedPosts);
+                    if (rawPrivateChatsCache.length) renderFilteredPrivateChats();
+                    if (allKnownUsersCache.length) renderStoriesFromUsers(allKnownUsersCache);
+                } catch (_) {}
+                setTimeout(hideNxlSplash, 120);
+            } else {
+                setTimeout(hideNxlSplash, 1400);
+            }
+        })();
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
