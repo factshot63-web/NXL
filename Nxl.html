@@ -393,6 +393,14 @@
             background: rgba(255, 255, 255, 0.25);
             padding: 2px;
         }
+        @keyframes nxlSpinDisc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .nxl-spin-disc { animation: nxlSpinDisc 6s linear infinite; }
+        .nxl-spin-disc.paused { animation-play-state: paused; }
+        @keyframes nxlEqBounce { 0%, 100% { height: 4px; } 50% { height: 13px; } }
+        .nxl-eq-bar { width: 2.5px; border-radius: 999px; background: linear-gradient(to top, #ff2a85, #ff7300); animation: nxlEqBounce 0.7s ease-in-out infinite; }
+        .nxl-eq-bar:nth-child(2) { animation-delay: 0.15s; }
+        .nxl-eq-bar:nth-child(3) { animation-delay: 0.3s; }
+        .nxl-eq-paused .nxl-eq-bar { animation-play-state: paused; height: 4px; }
     </style>
 </head>
 <body class="select-none">
@@ -872,6 +880,7 @@
                             <input type="file" id="post-file" accept="image/*" class="hidden">
                         </label>
                         <button type="button" onclick="window.togglePollCreator()" class="lg-pill text-[10px] text-pink-200 px-2.5 py-1.5 font-bold">📊 استفتاء</button>
+                        <button type="button" onclick="window.openNxlMusicPicker('post')" class="lg-pill text-[10px] text-cyan-200 px-2.5 py-1.5 font-bold">🎵 أغنية</button>
                         <select id="post-mood-tag" class="lg-pill text-[10px] text-gray-200 px-2.5 py-1.5 focus:outline-none bg-transparent">
                             <option value="" class="bg-[#12121a]">بدون تصنيف</option>
                             <option value="🔥 نقاش حامي" class="bg-[#12121a]">🔥 نقاش حامي</option>
@@ -892,6 +901,16 @@
                     <button type="button" onclick="window.applyPostPhotoFilter('grayscale(1) contrast(1.2)')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-gray-200 shrink-0">أبيض وأسود</button>
                     <button type="button" onclick="window.applyPostPhotoFilter('sepia(0.55) saturate(1.4)')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-amber-200 shrink-0">دافئ</button>
                     <button type="button" onclick="window.applyPostPhotoFilter('hue-rotate(35deg) saturate(1.5)')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-cyan-200 shrink-0">نيون</button>
+                </div>
+                <div id="post-music-preview" class="mt-2 hidden bg-black/40 border border-pink-500/40 rounded-2xl p-2 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <img id="post-music-cover" src="" class="w-9 h-9 rounded-xl object-cover shrink-0 border border-white/15">
+                        <div class="min-w-0">
+                            <div id="post-music-title" class="text-[11px] font-black text-white truncate"></div>
+                            <div id="post-music-artist" class="text-[9.5px] text-pink-300 truncate"></div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="window.clearSelectedMusic('post')" class="lg-circle w-6 h-6 text-rose-300 text-xs font-bold shrink-0">×</button>
                 </div>
                 <div id="post-preview-container" class="mt-2 hidden relative w-max">
                     <img id="post-img-preview" class="h-16 w-16 object-cover rounded-xl border border-white/20">
@@ -1549,10 +1568,17 @@
         <section id="tab-chats" class="tab-content hidden p-3 pb-28 max-w-md mx-auto space-y-2.5">
             <div id="chats-online-strip" class="hidden liquid-glass rounded-full px-3 py-1.5 flex items-center gap-2.5 overflow-x-auto custom-scrollbar"></div>
 
-            <div class="liquid-glass p-2 rounded-full border-[#ff2a85]/40 flex gap-2 items-center">
-                <div id="my-note-avatar" class="w-8 h-8 rounded-full bg-gray-800 border border-white/20 shrink-0 overflow-hidden"></div>
-                <input type="text" id="my-note-input" placeholder="نوت سريعة (تختفي بعد 7 ساعات)..." class="flex-1 bg-transparent text-xs px-2 py-1.5 text-white focus:outline-none">
-                <button id="save-note-btn" class="gradient-bg text-white px-3.5 py-1.5 rounded-full text-xs font-bold">نشر</button>
+            <div class="space-y-1.5">
+                <div class="liquid-glass p-2 rounded-full border-[#ff2a85]/40 flex gap-1.5 items-center">
+                    <div id="my-note-avatar" class="w-8 h-8 rounded-full bg-gray-800 border border-white/20 shrink-0 overflow-hidden"></div>
+                    <input type="text" id="my-note-input" placeholder="نوت سريعة (تختفي بعد 7 ساعات)..." class="flex-1 bg-transparent text-xs px-2 py-1.5 text-white focus:outline-none min-w-0">
+                    <button type="button" onclick="window.openNxlMusicPicker('note')" class="lg-circle w-8 h-8 text-pink-200 text-sm shrink-0" title="أضف أغنية للنوت">🎵</button>
+                    <button id="save-note-btn" class="gradient-bg text-white px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0">نشر</button>
+                </div>
+                <div id="note-music-preview" class="hidden bg-black/40 border border-pink-500/40 rounded-full px-3 py-1 flex items-center justify-between gap-2 text-[10px]">
+                    <span id="note-music-label" class="text-pink-200 font-bold truncate">🎵</span>
+                    <button type="button" onclick="window.clearSelectedMusic('note')" class="text-rose-300 font-black">×</button>
+                </div>
             </div>
 
             <div class="relative liquid-glass p-2 rounded-full z-20">
@@ -2119,6 +2145,19 @@
             </label>
             <img id="story-preview-img" class="hidden w-full h-48 object-cover rounded-2xl border border-white/15">
             <input type="text" id="story-caption-input" maxlength="100" placeholder="اكتب جملة أو تعليق على الاستوري (اختياري)..." class="w-full bg-black/40 border border-white/15 text-xs rounded-full px-3.5 py-2.5 text-white focus:outline-none">
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="window.openNxlMusicPicker('story')" class="flex-1 py-2 lg-pill text-xs font-black text-cyan-200">🎵 إضافة أغنية للاستوري</button>
+            </div>
+            <div id="story-music-preview" class="hidden bg-black/40 border border-pink-500/40 rounded-2xl p-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <img id="story-music-cover" src="" class="w-8 h-8 rounded-xl object-cover shrink-0">
+                    <div class="min-w-0">
+                        <div id="story-music-title" class="text-[11px] font-black text-white truncate"></div>
+                        <div id="story-music-artist" class="text-[9.5px] text-pink-300 truncate"></div>
+                    </div>
+                </div>
+                <button type="button" onclick="window.clearSelectedMusic('story')" class="lg-circle w-6 h-6 text-rose-300 text-xs font-bold shrink-0">×</button>
+            </div>
             <button type="button" onclick="window.publishPhotoStory()" class="w-full py-2.5 gradient-bg rounded-full text-xs font-black text-white">🚀 نشر الاستوري الآن</button>
         </div>
     </div>
@@ -2138,6 +2177,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
+                    <button id="sv-music-mute-btn" type="button" onclick="window.toggleStoryMusicMute()" class="hidden lg-circle w-8 h-8 text-white text-xs">🔊</button>
                     <span id="sv-views-pill" class="hidden lg-pill px-2.5 py-1 text-[10px] font-black text-pink-200 cursor-pointer" onclick="window.toggleStoryViewersDrawer()">👁️ 0</span>
                     <button type="button" onclick="window.closeStoryViewer()" class="lg-circle w-8 h-8 text-white text-xl">&times;</button>
                 </div>
@@ -2146,6 +2186,16 @@
         <div class="flex-1 relative flex items-center justify-center overflow-hidden px-2">
             <img id="sv-main-img" class="max-w-full max-h-full object-contain rounded-2xl">
             <div id="sv-caption-overlay" class="hidden absolute bottom-6 left-4 right-4 bg-black/65 backdrop-blur-md text-white text-xs font-bold text-center px-4 py-2.5 rounded-2xl border border-white/15"></div>
+        </div>
+        <div id="sv-music-bar" onclick="window.toggleStoryMusicMute()" class="hidden mx-4 mb-2 bg-black/65 backdrop-blur-md border border-white/15 rounded-2xl p-2 flex items-center gap-2.5 z-20 cursor-pointer">
+            <img id="sv-music-cover" src="" class="w-9 h-9 rounded-full object-cover nxl-spin-disc paused border border-pink-400/50 shrink-0">
+            <div class="min-w-0 flex-1">
+                <div id="sv-music-title" class="text-xs font-black text-white truncate"></div>
+                <div id="sv-music-artist" class="text-[10px] text-pink-300 truncate"></div>
+            </div>
+            <div id="sv-music-eq" class="flex items-end gap-0.5 h-3.5 nxl-eq-paused shrink-0">
+                <div class="nxl-eq-bar"></div><div class="nxl-eq-bar"></div><div class="nxl-eq-bar"></div>
+            </div>
         </div>
         <div id="sv-reactions-bar" class="p-3 safe-bottom-bar flex items-center justify-center gap-2.5 z-20 bg-gradient-to-t from-black/85 to-transparent">
             <button type="button" onclick="window.reactToActiveStory('🔥')" class="lg-circle w-10 h-10 text-lg">🔥</button>
@@ -2276,6 +2326,49 @@
             <div id="chat-quotes-list" class="flex-1 overflow-y-auto space-y-1.5 custom-scrollbar text-right text-xs"></div>
         </div>
     </div>
+
+    <!-- نافذة اختيار الأغاني الذكية (iTunes + Deezer JSONP) -->
+    <div id="nxl-music-picker-modal" class="fixed inset-0 bg-black/85 z-[92] flex items-end sm:items-center justify-center hidden px-3 pb-3 sm:p-4 backdrop-blur-md safe-screen-top" onclick="if(event.target===this) window.closeNxlMusicPicker()">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-md rounded-3xl border-pink-500/50 p-4 shadow-2xl relative flex flex-col max-h-[85vh] space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <div>
+                    <h3 class="text-sm font-black text-white flex items-center gap-1.5"><span>🎵</span> اختيار أغنية <span class="gradient-text">NXL</span></h3>
+                    <p class="text-[9.5px] text-gray-400">ابحث بالاسم أو اختر من الاقتراحات الذكية فوراً</p>
+                </div>
+                <button type="button" onclick="window.closeNxlMusicPicker()" class="lg-circle w-7 h-7 text-gray-200 text-lg">&times;</button>
+            </div>
+
+            <form id="nxl-music-search-form" class="flex gap-1.5">
+                <input type="text" id="nxl-music-search-input" autocomplete="off" placeholder="اكتب اسم الأغنية أو المطرب..." class="flex-1 bg-black/45 border border-white/15 focus:border-pink-500 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none">
+                <select id="nxl-music-country" class="bg-black/45 border border-white/15 rounded-full px-2.5 py-2 text-[10px] font-bold text-gray-200 focus:outline-none">
+                    <option value="EG">🇪🇬</option>
+                    <option value="SA">🇸🇦</option>
+                    <option value="US">🇺🇸</option>
+                </select>
+                <button type="submit" class="gradient-bg px-4 py-2 rounded-full text-xs font-black text-white shrink-0">🔍</button>
+            </form>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1 text-[10px] shrink-0">
+                <button type="button" onclick="window.quickNxlMusicSearch('أغاني مصرية جديدة')" class="lg-pill px-2.5 py-1 text-pink-200 font-bold shrink-0">🔥 تريند</button>
+                <button type="button" onclick="window.quickNxlMusicSearch('عمرو دياب')" class="lg-pill px-2.5 py-1 text-amber-200 font-bold shrink-0">عمرو دياب</button>
+                <button type="button" onclick="window.quickNxlMusicSearch('ويجز')" class="lg-pill px-2.5 py-1 text-cyan-200 font-bold shrink-0">ويجز</button>
+                <button type="button" onclick="window.quickNxlMusicSearch('تامر عاشور')" class="lg-pill px-2.5 py-1 text-purple-200 font-bold shrink-0">تامر عاشور</button>
+                <button type="button" onclick="window.quickNxlMusicSearch('شيرين')" class="lg-pill px-2.5 py-1 text-rose-200 font-bold shrink-0">شيرين</button>
+                <button type="button" onclick="window.quickNxlMusicSearch('فيروز')" class="lg-pill px-2.5 py-1 text-emerald-200 font-bold shrink-0">فيروز</button>
+                <button type="button" onclick="window.quickNxlMusicSearch('The Weeknd')" class="lg-pill px-2.5 py-1 text-gray-200 font-bold shrink-0">The Weeknd</button>
+            </div>
+
+            <div id="nxl-music-recent-box" class="hidden space-y-1 shrink-0">
+                <span class="text-[9.5px] font-black text-amber-300 block">🕒 اختياراتك الأخيرة:</span>
+                <div id="nxl-music-recent-chips" class="flex gap-1.5 overflow-x-auto custom-scrollbar pb-1"></div>
+            </div>
+
+            <div id="nxl-music-results-list" class="flex-1 overflow-y-auto custom-scrollbar space-y-2 min-h-[210px] pl-1">
+                <p class="text-center text-xs text-gray-400 py-8">جاري تحميل الاقتراحات...</p>
+            </div>
+        </div>
+    </div>
+    <audio id="nxl-global-music-player" preload="none"></audio>
 
     <!-- زر المساعد الذكي باللوجو الجديد (يختفي في تبويب الشات العام) -->
     <button id="nxl-ai-btn" style="bottom: calc(86px + var(--safe-bottom));" class="fixed left-4 z-40 w-12 h-12 rounded-full overflow-hidden bg-[#0a0a12] flex items-center justify-center shadow-lg shadow-[#ff2a85]/40 transition border border-white/30">
@@ -5382,6 +5475,7 @@ ${chUrl}`;
                     moodTag,
                     bgStyle: selectedPostBgStyle,
                     poll: pollData,
+                    music: selectedPostMusic,
                     imageUrl: globalPostImageBase64,
                     timestamp: Date.now(),
                     likes: {},
@@ -5391,6 +5485,7 @@ ${chUrl}`;
 
                 inputEl.value = "";
                 window.setPostBgStyle('');
+                window.clearSelectedMusic('post');
                 document.getElementById('post-char-counter').innerText = '0/600';
                 if (document.getElementById('post-mood-tag')) document.getElementById('post-mood-tag').value = "";
                 globalPostImageBase64 = "";
@@ -5596,6 +5691,7 @@ ${chUrl}`;
                         ${p.text ? (p.bgStyle ? `<div style="background:${escapeHTML(p.bgStyle)}" class="mt-2.5 p-5 rounded-2xl text-center font-black text-white text-sm leading-relaxed whitespace-pre-line break-words select-text shadow-lg">${formatTextWithMentions(p.text)}</div>` : `<p class="mt-2.5 nxl-scalable-text text-gray-100 leading-relaxed whitespace-pre-line break-words select-text">${formatTextWithMentions(p.text)}</p>`) : ''}
                         ${imgHTML}
                         ${pollHTML}
+                        ${(p.music && p.music.previewUrl) ? renderPostMusicBarHTML(p.id, p.music) : ''}
                         ${reactionsBarHTML}
                         <div class="flex items-center justify-between mt-2.5 pt-2.5 border-t border-white/10 text-xs">
                             <button type="button" onclick="window.togglePostLike('${escapeHTML(p.id)}')" class="lg-pill px-3 py-1 flex items-center gap-1.5 font-bold ${isLiked ? 'text-[#ff2a85] border-pink-400/50' : 'text-gray-200'}">
@@ -5871,7 +5967,7 @@ ${chUrl}`;
             if (!currentUser || !userData) return;
             const inp = document.getElementById('my-note-input');
             const text = inp.value.trim();
-            if (!text) return showToast('⚠️ اكتب نوت أولاً');
+            if (!text && !selectedNoteMusic) return showToast('⚠️ اكتب نوت أو اختر أغنية أولاً');
             await publishNoteText(text);
             inp.value = "";
             showToast('📌 تم نشر النوت لمدة 7 ساعات');
@@ -5880,10 +5976,11 @@ ${chUrl}`;
         async function publishNoteText(text) {
             if (!currentUser || !userData) return;
             const cleanText = String(text || '').trim().slice(0, 120);
-            if (!cleanText) return;
-            await update(ref(db, `users/${currentUser.uid}`), {
-                note: { text: cleanText, timestamp: Date.now() }
-            });
+            if (!cleanText && !selectedNoteMusic) return;
+            const notePayload = { text: cleanText || (selectedNoteMusic ? `🎵 ${selectedNoteMusic.title}` : ''), timestamp: Date.now() };
+            if (selectedNoteMusic) notePayload.music = selectedNoteMusic;
+            await update(ref(db, `users/${currentUser.uid}`), { note: notePayload });
+            window.clearSelectedMusic('note');
             await awardStructuredExp(2, "", 'note_publish');
         }
 
@@ -5935,7 +6032,7 @@ ${chUrl}`;
                 const uAv = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.nickname || u.uid, u);
                 return `
                     <div onclick="openUserProfileModal('${escapeHTML(u.uid)}')" class="flex flex-col items-center shrink-0 cursor-pointer w-16 interactive-press">
-                        <div class="bg-white text-black text-[9px] font-bold px-2 py-1 rounded-full mb-1 max-w-[72px] truncate shadow note-bubble">${escapeHTML(u.note.text)}</div>
+                        <div class="bg-white text-black text-[9px] font-bold px-2 py-1 rounded-full mb-1 max-w-[76px] truncate shadow note-bubble">${u.note.music ? '🎵 ' : ''}${escapeHTML(u.note.text)}</div>
                         <div class="w-12 h-12 rounded-full p-0.5 gradient-bg ${uVerified ? 'nxl-verified-avatar-ring' : ''}">
                             <div class="w-full h-full rounded-full overflow-hidden bg-gray-900">${renderAvatarImgHTML(uAv, u.privateGender, u.username || u.nickname || u.uid)}</div>
                         </div>
@@ -7255,8 +7352,14 @@ ${chUrl}`;
 
             const noteArea = document.getElementById('modal-note-area');
             const cutoff7h = Date.now() - (7 * 60 * 60 * 1000);
-            if (u.note && u.note.text && (u.note.timestamp || 0) >= cutoff7h) {
-                noteArea.innerText = `📌 ${u.note.text}`;
+            if (u.note && (u.note.text || u.note.music) && (u.note.timestamp || 0) >= cutoff7h) {
+                if (u.note.music && u.note.music.previewUrl) {
+                    const mKey = `note_${uid}`;
+                    nxlMusicRegistry[mKey] = u.note.music;
+                    noteArea.innerHTML = `<div class="space-y-1.5"><div>📌 ${escapeHTML(u.note.text || '')}</div><button type="button" onclick="window.toggleInlineMusicPlay('${escapeHTML(mKey)}')" class="w-full py-1.5 px-2.5 rounded-xl bg-black/90 text-white text-[10px] font-black flex items-center justify-between gap-2"><span class="truncate">🎵 ${escapeHTML(u.note.music.title)} • ${escapeHTML(u.note.music.artist)}</span><span id="music-play-icon-${escapeHTML(mKey)}">▶️</span></button></div>`;
+                } else {
+                    noteArea.innerText = `📌 ${u.note.text}`;
+                }
                 noteArea.classList.remove('hidden');
             } else { noteArea.classList.add('hidden'); }
 
@@ -7911,10 +8014,12 @@ ${chUrl}`;
                     avatarUrl: resolveSafeAvatar(userData.avatarUrl, userData.privateGender, userData.username, userData),
                     imageUrl: pendingStoryBase64,
                     caption: (document.getElementById('story-caption-input')?.value || '').trim(),
+                    music: selectedStoryMusic,
                     views: {},
                     reactions: {},
                     timestamp: Date.now()
                 });
+                window.clearSelectedMusic('story');
                 document.getElementById('story-creator-modal')?.classList.add('hidden');
                 await awardStructuredExp(4, '📸 تم نشر الاستوري لمدة 24 ساعة', 'story_post');
             } finally {
@@ -7980,6 +8085,7 @@ ${chUrl}`;
                 }).catch(() => {});
             }
 
+            setupStoryViewerMusic(st.music);
             document.getElementById('story-viewer-modal')?.classList.remove('hidden');
             clearInterval(storyProgressTimer);
             let pct = 0;
@@ -7994,6 +8100,9 @@ ${chUrl}`;
 
         window.closeStoryViewer = () => {
             clearInterval(storyProgressTimer);
+            stopGlobalNxlMusicPlayer();
+            document.getElementById('sv-music-bar')?.classList.add('hidden');
+            document.getElementById('sv-music-mute-btn')?.classList.add('hidden');
             document.getElementById('sv-viewers-drawer')?.classList.add('hidden');
             document.getElementById('story-viewer-modal')?.classList.add('hidden');
             activeStoryViewingObj = null;
@@ -10048,7 +10157,8 @@ ${APP_BASE_URL}`);
                 'ambient-radio-modal',
                 'secret-vault-modal',
                 'friend-quiz-play-modal',
-                'chat-quotes-modal'
+                'chat-quotes-modal',
+                'nxl-music-picker-modal'
             ];
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
@@ -10062,6 +10172,321 @@ ${APP_BASE_URL}`);
                 window.closeConfessionThreadModal();
             });
         })();
+
+        /* ==================== 63. محرك البحث الذكي عن الأغاني (iTunes + Deezer JSONP) ==================== */
+        let selectedPostMusic = null;
+        let selectedStoryMusic = null;
+        let selectedNoteMusic = null;
+        let activeMusicPickerTarget = 'post';
+        let musicSearchResultsCache = [];
+        let musicSearchDebounceTimer = null;
+        let activePlayingMusicKey = null;
+        const nxlMusicRegistry = {};
+        const globalMusicAudioEl = document.getElementById('nxl-global-music-player');
+
+        function nxlJsonpRequest(url, timeoutMs = 8000) {
+            return new Promise((resolve, reject) => {
+                const cbName = 'nxlMusicCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+                const script = document.createElement('script');
+                let done = false;
+                const cleanup = () => {
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+                };
+                const timer = setTimeout(() => {
+                    if (done) return;
+                    done = true; cleanup(); reject(new Error('timeout'));
+                }, timeoutMs);
+                window[cbName] = (data) => {
+                    if (done) return;
+                    done = true; clearTimeout(timer); cleanup(); resolve(data);
+                };
+                script.onerror = () => {
+                    if (done) return;
+                    done = true; clearTimeout(timer); cleanup(); reject(new Error('error'));
+                };
+                script.src = `${url}${url.includes('?') ? '&' : '?'}callback=${cbName}`;
+                document.head.appendChild(script);
+            });
+        }
+
+        function stopGlobalNxlMusicPlayer() {
+            if (!globalMusicAudioEl) return;
+            try { globalMusicAudioEl.pause(); globalMusicAudioEl.currentTime = 0; } catch (_) {}
+            if (activePlayingMusicKey) {
+                const oldIcon = document.getElementById(`music-play-icon-${activePlayingMusicKey}`);
+                if (oldIcon) oldIcon.innerText = '▶️';
+            }
+            activePlayingMusicKey = null;
+            document.getElementById('sv-music-cover')?.classList.add('paused');
+            document.getElementById('sv-music-eq')?.classList.add('nxl-eq-paused');
+            const mBtn = document.getElementById('sv-music-mute-btn');
+            if (mBtn) mBtn.innerText = '🔇';
+        }
+
+        globalMusicAudioEl?.addEventListener('ended', () => stopGlobalNxlMusicPlayer());
+
+        window.toggleInlineMusicPlay = (key) => {
+            const track = nxlMusicRegistry[key];
+            if (!track || !track.previewUrl || !globalMusicAudioEl) return;
+            if (activePlayingMusicKey === key && !globalMusicAudioEl.paused) {
+                stopGlobalNxlMusicPlayer();
+                return;
+            }
+            stopGlobalNxlMusicPlayer();
+            activePlayingMusicKey = key;
+            globalMusicAudioEl.src = track.previewUrl;
+            globalMusicAudioEl.play().catch(() => showToast('اضغط مرة أخرى لتشغيل الصوت'));
+            const iconEl = document.getElementById(`music-play-icon-${key}`);
+            if (iconEl) iconEl.innerText = '⏸️';
+        };
+
+        function renderPostMusicBarHTML(postId, music) {
+            const key = `post_${postId}`;
+            nxlMusicRegistry[key] = music;
+            return `
+                <div class="mt-2.5 bg-black/40 border border-pink-500/35 rounded-2xl p-2 flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="${escapeHTML(music.cover || '')}" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-white/15">
+                        <div class="min-w-0">
+                            <div class="text-xs font-black text-white truncate">🎵 ${escapeHTML(music.title || '')}</div>
+                            <div class="text-[10px] text-pink-300 truncate">${escapeHTML(music.artist || '')}</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="window.toggleInlineMusicPlay('${escapeHTML(key)}')" class="w-9 h-9 rounded-full gradient-bg text-white text-xs flex items-center justify-center shrink-0 shadow">
+                        <span id="music-play-icon-${escapeHTML(key)}">▶️</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function setupStoryViewerMusic(music) {
+            const bar = document.getElementById('sv-music-bar');
+            const muteBtn = document.getElementById('sv-music-mute-btn');
+            stopGlobalNxlMusicPlayer();
+            if (!music || !music.previewUrl) {
+                bar?.classList.add('hidden');
+                muteBtn?.classList.add('hidden');
+                return;
+            }
+            document.getElementById('sv-music-cover').src = music.cover || '';
+            document.getElementById('sv-music-title').innerText = music.title || '';
+            document.getElementById('sv-music-artist').innerText = music.artist || '';
+            bar?.classList.remove('hidden');
+            muteBtn?.classList.remove('hidden');
+            if (globalMusicAudioEl) {
+                activePlayingMusicKey = 'story_active';
+                globalMusicAudioEl.src = music.previewUrl;
+                globalMusicAudioEl.play().then(() => {
+                    document.getElementById('sv-music-cover')?.classList.remove('paused');
+                    document.getElementById('sv-music-eq')?.classList.remove('nxl-eq-paused');
+                    if (muteBtn) muteBtn.innerText = '🔊';
+                }).catch(() => {
+                    if (muteBtn) muteBtn.innerText = '🔇';
+                });
+            }
+        }
+
+        window.toggleStoryMusicMute = () => {
+            if (!globalMusicAudioEl) return;
+            const muteBtn = document.getElementById('sv-music-mute-btn');
+            if (globalMusicAudioEl.paused) {
+                globalMusicAudioEl.play().then(() => {
+                    document.getElementById('sv-music-cover')?.classList.remove('paused');
+                    document.getElementById('sv-music-eq')?.classList.remove('nxl-eq-paused');
+                    if (muteBtn) muteBtn.innerText = '🔊';
+                }).catch(() => {});
+            } else {
+                globalMusicAudioEl.pause();
+                document.getElementById('sv-music-cover')?.classList.add('paused');
+                document.getElementById('sv-music-eq')?.classList.add('nxl-eq-paused');
+                if (muteBtn) muteBtn.innerText = '🔇';
+            }
+        };
+
+        function getRecentNxlTracks() {
+            try {
+                const raw = localStorage.getItem('nxl_recent_music');
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) { return []; }
+        }
+
+        function saveRecentNxlTrack(track) {
+            const list = getRecentNxlTracks().filter(t => t.id !== track.id);
+            list.unshift(track);
+            try { localStorage.setItem('nxl_recent_music', JSON.stringify(list.slice(0, 6))); } catch (_) {}
+        }
+
+        function renderRecentMusicChips() {
+            const box = document.getElementById('nxl-music-recent-box');
+            const chips = document.getElementById('nxl-music-recent-chips');
+            if (!box || !chips) return;
+            const recents = getRecentNxlTracks();
+            if (!recents.length) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            chips.innerHTML = recents.map((t, i) => `
+                <button type="button" onclick="window.pickRecentNxlTrack(${i})" class="lg-pill px-2.5 py-1 flex items-center gap-1.5 text-[10px] text-white shrink-0">
+                    <img src="${escapeHTML(t.cover || '')}" class="w-4 h-4 rounded-full object-cover">
+                    <span class="max-w-[90px] truncate font-bold">${escapeHTML(t.title)}</span>
+                </button>
+            `).join('');
+        }
+
+        window.pickRecentNxlTrack = (idx) => {
+            const recents = getRecentNxlTracks();
+            if (recents[idx]) applyPickedNxlMusic(recents[idx]);
+        };
+
+        window.openNxlMusicPicker = (target = 'post') => {
+            activeMusicPickerTarget = target;
+            renderRecentMusicChips();
+            const inp = document.getElementById('nxl-music-search-input');
+            if (inp) inp.value = '';
+            document.getElementById('nxl-music-picker-modal')?.classList.remove('hidden');
+            if (!musicSearchResultsCache.length) {
+                performSmartMusicSearch('أغاني مصرية جديدة');
+            }
+        };
+
+        window.closeNxlMusicPicker = () => {
+            stopGlobalNxlMusicPlayer();
+            document.getElementById('nxl-music-picker-modal')?.classList.add('hidden');
+        };
+
+        window.clearSelectedMusic = (target) => {
+            if (target === 'post') {
+                selectedPostMusic = null;
+                document.getElementById('post-music-preview')?.classList.add('hidden');
+            } else if (target === 'story') {
+                selectedStoryMusic = null;
+                document.getElementById('story-music-preview')?.classList.add('hidden');
+            } else if (target === 'note') {
+                selectedNoteMusic = null;
+                document.getElementById('note-music-preview')?.classList.add('hidden');
+            }
+        };
+
+        function applyPickedNxlMusic(track) {
+            saveRecentNxlTrack(track);
+            if (activeMusicPickerTarget === 'post') {
+                selectedPostMusic = track;
+                document.getElementById('post-music-cover').src = track.cover || '';
+                document.getElementById('post-music-title').innerText = track.title || '';
+                document.getElementById('post-music-artist').innerText = track.artist || '';
+                document.getElementById('post-music-preview')?.classList.remove('hidden');
+            } else if (activeMusicPickerTarget === 'story') {
+                selectedStoryMusic = track;
+                document.getElementById('story-music-cover').src = track.cover || '';
+                document.getElementById('story-music-title').innerText = track.title || '';
+                document.getElementById('story-music-artist').innerText = track.artist || '';
+                document.getElementById('story-music-preview')?.classList.remove('hidden');
+            } else if (activeMusicPickerTarget === 'note') {
+                selectedNoteMusic = track;
+                document.getElementById('note-music-label').innerText = `🎵 ${track.title} — ${track.artist}`;
+                document.getElementById('note-music-preview')?.classList.remove('hidden');
+            }
+            window.closeNxlMusicPicker();
+            showToast(`🎵 تم اختيار: ${track.title}`);
+        }
+
+        window.selectNxlMusicResult = (idx) => {
+            const track = musicSearchResultsCache[idx];
+            if (track) applyPickedNxlMusic(track);
+        };
+
+        window.previewNxlMusicResult = (idx) => {
+            const track = musicSearchResultsCache[idx];
+            if (!track) return;
+            const key = `picker_${idx}`;
+            nxlMusicRegistry[key] = track;
+            window.toggleInlineMusicPlay(key);
+        };
+
+        window.quickNxlMusicSearch = (term) => {
+            const inp = document.getElementById('nxl-music-search-input');
+            if (inp) inp.value = term;
+            performSmartMusicSearch(term);
+        };
+
+        async function performSmartMusicSearch(term) {
+            const listEl = document.getElementById('nxl-music-results-list');
+            if (!listEl) return;
+            const cleanTerm = String(term || '').trim();
+            if (!cleanTerm) return;
+            const country = document.getElementById('nxl-music-country')?.value || 'EG';
+            listEl.innerHTML = `<div class="text-center py-10 text-pink-300 text-xs font-bold">⏳ جاري البحث عن «${escapeHTML(cleanTerm)}»...</div>`;
+
+            let tracks = [];
+            try {
+                const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanTerm)}&media=music&entity=song&limit=15&country=${encodeURIComponent(country)}`;
+                const data = await nxlJsonpRequest(itunesUrl);
+                tracks = (data.results || []).filter(t => t.previewUrl).map(t => ({
+                    id: String(t.trackId),
+                    title: t.trackName,
+                    artist: t.artistName,
+                    cover: (t.artworkUrl100 || t.artworkUrl60 || '').replace('100x100', '300x300'),
+                    previewUrl: t.previewUrl
+                }));
+            } catch (_) {
+                try {
+                    const deezerUrl = `https://api.deezer.com/search?q=${encodeURIComponent(cleanTerm)}&limit=15&output=jsonp`;
+                    const dData = await nxlJsonpRequest(deezerUrl);
+                    tracks = (dData.data || []).filter(t => t.preview).map(t => ({
+                        id: String(t.id),
+                        title: t.title,
+                        artist: t.artist?.name || '',
+                        cover: t.album?.cover_medium || t.album?.cover || '',
+                        previewUrl: t.preview
+                    }));
+                } catch (__) {
+                    listEl.innerHTML = `<div class="text-center py-10 text-rose-400 text-xs">تعذر الاتصال بمكتبة الأغاني — تأكد من الإنترنت وجرب تاني</div>`;
+                    return;
+                }
+            }
+
+            musicSearchResultsCache = tracks;
+            if (!tracks.length) {
+                listEl.innerHTML = `<div class="text-center py-10 text-gray-400 text-xs">مفيش نتايج بالاسم ده، جرب تكتب كلمة تانية أو اسم المطرب</div>`;
+                return;
+            }
+
+            listEl.innerHTML = tracks.map((t, idx) => `
+                <div class="bg-black/35 border border-white/10 rounded-2xl p-2 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <img src="${escapeHTML(t.cover)}" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-white/15">
+                        <div class="min-w-0">
+                            <div class="text-xs font-black text-white truncate">${escapeHTML(t.title)}</div>
+                            <div class="text-[10px] text-gray-400 truncate">${escapeHTML(t.artist)}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="window.previewNxlMusicResult(${idx})" class="lg-circle w-8 h-8 text-xs text-white">
+                            <span id="music-play-icon-picker_${idx}">▶️</span>
+                        </button>
+                        <button type="button" onclick="window.selectNxlMusicResult(${idx})" class="gradient-bg px-3 py-1.5 rounded-full text-[10px] font-black text-white">اختيار</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('nxl-music-search-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            clearTimeout(musicSearchDebounceTimer);
+            const q = document.getElementById('nxl-music-search-input')?.value.trim();
+            if (q) performSmartMusicSearch(q);
+        });
+
+        document.getElementById('nxl-music-search-input')?.addEventListener('input', (e) => {
+            const q = (e.target.value || '').trim();
+            clearTimeout(musicSearchDebounceTimer);
+            if (q.length >= 2) {
+                musicSearchDebounceTimer = setTimeout(() => performSmartMusicSearch(q), 550);
+            }
+        });
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
