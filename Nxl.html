@@ -9064,10 +9064,60 @@ ${msgText}`,
             playCurrentRadioTrack();
         };
 
+        async function fetchRadioTracksWithFallback(term) {
+            const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=15&country=EG`;
+            const deezerUrl = `https://api.deezer.com/search?q=${encodeURIComponent(term)}&limit=15&output=jsonp`;
+
+            // 1. iTunes JSONP
+            try {
+                const data = await nxlJsonpRequest(itunesUrl, 6000);
+                const list = (data.results || []).filter(t => t.previewUrl).map(t => ({
+                    id: String(t.trackId),
+                    title: t.trackName,
+                    artist: t.artistName,
+                    cover: (t.artworkUrl100 || t.artworkUrl60 || '').replace('100x100', '300x300'),
+                    previewUrl: t.previewUrl
+                }));
+                if (list.length) return list;
+            } catch (_) {}
+
+            // 2. Deezer JSONP Fallback
+            try {
+                const dData = await nxlJsonpRequest(deezerUrl, 6000);
+                const list = (dData.data || []).filter(t => t.preview).map(t => ({
+                    id: String(t.id),
+                    title: t.title,
+                    artist: t.artist?.name || '',
+                    cover: t.album?.cover_medium || t.album?.cover || '',
+                    previewUrl: t.preview
+                }));
+                if (list.length) return list;
+            } catch (_) {}
+
+            // 3. Direct fetch Fallback (iTunes)
+            try {
+                const res = await fetch(itunesUrl);
+                if (res.ok) {
+                    const data = await res.json();
+                    const list = (data.results || []).filter(t => t.previewUrl).map(t => ({
+                        id: String(t.trackId),
+                        title: t.trackName,
+                        artist: t.artistName,
+                        cover: (t.artworkUrl100 || t.artworkUrl60 || '').replace('100x100', '300x300'),
+                        previewUrl: t.previewUrl
+                    }));
+                    if (list.length) return list;
+                }
+            } catch (_) {}
+
+            return [];
+        }
+
         window.startAmbientMood = async (mode) => {
+            unlockNxlAudio();
             const moodQueries = {
                 chill: 'فيروز',
-                focus: 'lofi chill beats',
+                focus: 'lofi chill',
                 dream: 'تامر عاشور'
             };
             const term = moodQueries[mode] || 'عمرو دياب';
@@ -9075,33 +9125,21 @@ ${msgText}`,
             let tracks = null;
             try {
                 const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-                if (cached && Array.isArray(cached.tracks) && (Date.now() - cached.ts) < 3600000) {
+                if (cached && Array.isArray(cached.tracks) && cached.tracks.length && (Date.now() - cached.ts) < 3600000) {
                     tracks = cached.tracks;
                 }
             } catch (_) {}
 
             if (!tracks) {
                 showToast('🎧 جاري تحضير قائمة أغاني المزاج...');
-                try {
-                    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=15&country=EG`;
-                    const data = await nxlJsonpRequest(url);
-                    tracks = (data.results || []).filter(t => t.previewUrl).map(t => ({
-                        id: String(t.trackId),
-                        title: t.trackName,
-                        artist: t.artistName,
-                        cover: (t.artworkUrl100 || t.artworkUrl60 || '').replace('100x100', '300x300'),
-                        previewUrl: t.previewUrl
-                    }));
-                    if (tracks.length) {
-                        localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), tracks }));
-                    }
-                } catch (_) {
-                    tracks = [];
+                tracks = await fetchRadioTracksWithFallback(term);
+                if (tracks.length) {
+                    try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), tracks })); } catch (_) {}
                 }
             }
 
             if (!tracks || !tracks.length) {
-                return showToast('⚠️ تعذر تحميل أغاني الراديو، تأكد من الإنترنت');
+                return showToast('⚠️ تعذر تحميل أغاني الراديو الآن، جرب مرة أخرى');
             }
             radioPlaylist = tracks;
             radioTrackIdx = 0;
