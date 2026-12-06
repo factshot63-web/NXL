@@ -141,15 +141,14 @@
 
         /* ==================== خامات Liquid Glass للبطاقات والأزرار ==================== */
         .liquid-glass {
-            background: linear-gradient(160deg, rgba(34, 34, 50, 0.62) 0%, rgba(16, 16, 26, 0.78) 100%);
-            backdrop-filter: blur(18px) saturate(165%);
-            -webkit-backdrop-filter: blur(18px) saturate(165%);
+            background: linear-gradient(160deg, rgba(30, 30, 46, 0.88) 0%, rgba(14, 14, 24, 0.94) 100%);
             border: 1px solid rgba(255, 255, 255, 0.14);
             box-shadow:
-                0 10px 28px rgba(0, 0, 0, 0.45),
-                inset 0 1px 0 rgba(255, 255, 255, 0.22),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-            transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.32, 1.35, 0.58, 1), box-shadow 0.2s ease;
+                0 8px 22px rgba(0, 0, 0, 0.42),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+            contain: layout style;
+            transition: border-color 0.18s ease, transform 0.18s ease;
         }
         .liquid-glass:hover { border-color: rgba(255, 42, 133, 0.36); }
 
@@ -2309,7 +2308,7 @@
             <button type="button" onclick="document.getElementById('ambient-radio-modal').classList.add('hidden')" class="lg-circle w-7 h-7 absolute top-3 left-3 text-gray-200 text-lg">&times;</button>
             <div class="text-3xl">🎧</div>
             <h3 class="text-sm font-black text-indigo-200">راديو مزاج NXL (أغاني حقيقية)</h3>
-            <p class="text-[10px] text-gray-400">اختر مودك والراديو هيشغلك أغاني متتالية من مكتبة iTunes</p>
+            <p class="text-[10px] text-gray-400">اختر مودك والراديو هيشغلك أغاني متتالية من مكتبة NXL الموسيقية</p>
             <div id="radio-now-playing-box" class="hidden bg-black/40 border border-pink-500/40 rounded-2xl p-2.5 flex items-center gap-2.5 text-right">
                 <img id="radio-now-cover" src="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/15">
                 <div class="min-w-0 flex-1">
@@ -2764,6 +2763,36 @@
             document.getElementById('private-pinned-banner')?.classList.add('hidden');
             document.getElementById('private-retract-alert')?.classList.add('hidden');
             document.getElementById('private-scroll-bottom-btn')?.classList.add('hidden');
+            const msgBox = document.getElementById('private-messages-box');
+            if (msgBox) msgBox.innerHTML = '';
+            const avBox = document.getElementById('private-target-avatar');
+            if (avBox) avBox.innerHTML = '';
+            const vSlot = document.getElementById('private-target-verified-slot');
+            if (vSlot) vSlot.innerHTML = '';
+            document.getElementById('private-target-online-dot')?.classList.add('hidden');
+            const stEl = document.getElementById('private-target-status');
+            if (stEl) { stEl.innerText = 'جاري التحميل...'; stEl.className = 'text-[8.5px] text-gray-400 font-bold truncate'; }
+        }
+
+        function saveChatMessagesCache(chatId, msgs) {
+            if (!chatId || !Array.isArray(msgs)) return;
+            try {
+                const slim = msgs.slice(-30).map(m => ({
+                    ...m,
+                    imageUrl: (m.imageUrl && m.imageUrl.length < 45000) ? m.imageUrl : '',
+                    audioUrl: ''
+                }));
+                localStorage.setItem(`nxl_chat_msgs_${chatId}`, JSON.stringify(slim));
+            } catch (_) {}
+        }
+
+        function loadChatMessagesCache(chatId) {
+            if (!chatId) return [];
+            try {
+                const raw = localStorage.getItem(`nxl_chat_msgs_${chatId}`);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) { return []; }
         }
 
         function buildCanonicalChatId(uidA, uidB) {
@@ -5384,6 +5413,9 @@ ${chUrl}`;
                 targetBtn.classList.add('is-active');
                 positionNavLens(targetBtn, false);
             }
+            if (tabId !== 'home' && activePlayingMusicKey && String(activePlayingMusicKey).startsWith('post_')) {
+                stopGlobalNxlMusicPlayer();
+            }
             document.getElementById('nxl-ai-btn')?.classList.toggle('hidden', tabId === 'global' || tabId === 'chats');
 
             if (tabId === 'global') {
@@ -5759,6 +5791,7 @@ ${chUrl}`;
                     </article>
                 `;
             }).join('');
+            observePostMusicVisibility();
         }
 
         window.togglePostComments = (postId) => {
@@ -5961,11 +5994,19 @@ ${chUrl}`;
         async function saveMyNote() {
             if (!currentUser || !userData) return;
             const inp = document.getElementById('my-note-input');
+            const btn = document.getElementById('save-note-btn');
             const text = inp.value.trim();
             if (!text && !selectedNoteMusic) return showToast('⚠️ اكتب نوت أو اختر أغنية أولاً');
-            await publishNoteText(text);
-            inp.value = "";
-            showToast('📌 تم نشر النوت لمدة 7 ساعات');
+            if (btn) { btn.disabled = true; btn.innerText = '⏳'; }
+            try {
+                await publishNoteText(text);
+                inp.value = "";
+                showToast('📌 تم نشر النوت لمدة 7 ساعات');
+            } catch (err) {
+                showToast(`⚠️ ${firebaseErrorMessage(err)}`);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = 'نشر'; }
+            }
         }
 
         async function publishNoteText(text) {
@@ -5974,9 +6015,19 @@ ${chUrl}`;
             if (!cleanText && !selectedNoteMusic) return;
             const notePayload = { text: cleanText || (selectedNoteMusic ? `🎵 ${selectedNoteMusic.title}` : ''), timestamp: Date.now() };
             if (selectedNoteMusic) notePayload.music = selectedNoteMusic;
-            await update(ref(db, `users/${currentUser.uid}`), { note: notePayload });
+
+            // تحديث فوري محلياً عشان النوت يظهر فوراً في الشريط بدون أي انتظار
+            userData.note = notePayload;
+            saveFastOfflineCache('nxl_cached_user', userData);
             window.clearSelectedMusic('note');
-            await awardStructuredExp(2, "", 'note_publish');
+            renderStoriesFromUsers(allKnownUsersCache);
+
+            // مسح لافات النوت القديمة عشان ما تظهرش على النوت الجديد
+            await Promise.allSettled([
+                remove(ref(db, `note_likes/${currentUser.uid}`)),
+                update(ref(db, `users/${currentUser.uid}`), { note: notePayload })
+            ]);
+            awardStructuredExp(2, "", 'note_publish').catch(() => {});
         }
 
         function renderOnlinePresenceStrips(usersArr) {
@@ -6666,6 +6717,20 @@ ${chUrl}`;
             openChatId = chatId;
 
             document.getElementById('private-target-name').innerText = openChatTargetName;
+            const cachedUserRow = allKnownUsersCache.find(u => u.uid === targetUid);
+            const cachedAv = resolveSafeAvatar(cachedUserRow?.avatarUrl, cachedUserRow?.privateGender, cachedUserRow?.username || targetUid, cachedUserRow);
+            const initAvBox = document.getElementById('private-target-avatar');
+            if (initAvBox) initAvBox.innerHTML = renderAvatarImgHTML(cachedAv, cachedUserRow?.privateGender, cachedUserRow?.username || targetUid);
+
+            const cachedMsgs = loadChatMessagesCache(chatId);
+            const msgBoxEl = document.getElementById('private-messages-box');
+            if (cachedMsgs.length > 0) {
+                latestPrivateMessagesList = cachedMsgs;
+                renderPrivateMessagesBox();
+            } else if (msgBoxEl) {
+                msgBoxEl.innerHTML = `<div class="flex flex-col items-center justify-center py-16 gap-2 text-xs text-gray-300"><div class="w-8 h-8 rounded-full border-2 border-pink-500 border-t-transparent animate-spin"></div><span>جاري تحميل الرسائل...</span></div>`;
+            }
+
             const win = document.getElementById('private-chat-window');
             win.classList.remove('hidden');
             win.classList.remove('lg-sheet-enter');
@@ -6788,6 +6853,7 @@ ${chUrl}`;
                 }
                 msgs.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
                 latestPrivateMessagesList = msgs;
+                saveChatMessagesCache(chatId, msgs);
                 renderPrivateMessagesBox();
                 update(ref(db, `users/${currentUser.uid}/chats/${targetUid}`), { unreadCount: 0 }).catch(() => {});
                 if (!document.hidden && openChatId === chatId) {
@@ -8309,7 +8375,7 @@ ${chUrl}`;
                 mBtn.onclick = () => window.toggleInlineMusicPlay(mKey);
                 musicRow.classList.remove('hidden');
                 musicRow.classList.add('flex');
-                window.toggleInlineMusicPlay(mKey);
+                window.toggleInlineMusicPlay(mKey, true);
             } else {
                 musicRow?.classList.add('hidden');
                 musicRow?.classList.remove('flex');
@@ -8325,8 +8391,12 @@ ${chUrl}`;
                     likesBox.innerHTML = '<p class="text-gray-400 text-center py-2">جاري التحميل...</p>';
                     try {
                         const snap = await get(ref(db, `note_likes/${uid}`));
+                        const noteCreatedAt = Number(u.note?.timestamp) || 0;
                         const arr = [];
-                        if (snap.exists()) snap.forEach(c => arr.push(c.val()));
+                        if (snap.exists()) snap.forEach(c => {
+                            const lv = c.val();
+                            if (lv && (!noteCreatedAt || (Number(lv.ts) || 0) >= noteCreatedAt)) arr.push(lv);
+                        });
                         arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
                         likesBox.innerHTML = arr.length
                             ? arr.map(l => `<div class="flex items-center justify-between bg-black/35 p-2 rounded-xl"><span>❤️ ${escapeHTML(l.nickname || 'مستخدم')} (@${escapeHTML(l.username || '')})</span><span class="text-[10px] text-gray-400">${escapeHTML(formatRelativeTime(l.ts))}</span></div>`).join('')
@@ -10431,10 +10501,17 @@ ${profileLink}`
         /* ==================== 60. نظام الحفاظ على الأداء وتنظيف الذاكرة ==================== */
         (function initNxlPerformanceGuard() {
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden && currentUser && navigator.onLine) {
+                if (document.hidden) {
+                    stopGlobalNxlMusicPlayer();
+                    isRadioPlaying = false;
+                } else if (currentUser && navigator.onLine) {
                     refreshNotifyPromptBar();
                     updateCuriosityAndMysteryUI();
                 }
+            });
+            window.addEventListener('pagehide', () => {
+                stopGlobalNxlMusicPlayer();
+                isRadioPlaying = false;
             });
             window.addEventListener('beforeunload', () => {
                 flushProfileViewDuration();
@@ -10622,19 +10699,48 @@ ${APP_BASE_URL}`);
             }
         });
 
-        window.toggleInlineMusicPlay = (key) => {
+        let postAudioVisibilityObserver = null;
+        function observePostMusicVisibility() {
+            const feed = document.getElementById('home-posts-feed');
+            if (!feed || !('IntersectionObserver' in window)) return;
+            if (postAudioVisibilityObserver) postAudioVisibilityObserver.disconnect();
+            postAudioVisibilityObserver = new IntersectionObserver((entries) => {
+                if (!activePlayingMusicKey || !String(activePlayingMusicKey).startsWith('post_')) return;
+                const activePostId = String(activePlayingMusicKey).slice(5);
+                for (const entry of entries) {
+                    if (entry.target?.dataset?.postId === activePostId && (!entry.isIntersecting || entry.intersectionRatio < 0.25)) {
+                        stopGlobalNxlMusicPlayer();
+                        break;
+                    }
+                }
+            }, { root: document.getElementById('nxl-main-container'), threshold: [0, 0.25] });
+            feed.querySelectorAll('article[data-post-id]').forEach(el => postAudioVisibilityObserver.observe(el));
+        }
+
+        window.toggleInlineMusicPlay = (key, silentOnBlock = false) => {
             const track = nxlMusicRegistry[key];
             if (!track || !track.previewUrl || !globalMusicAudioEl) return;
+            unlockNxlAudio();
             if (activePlayingMusicKey === key && !globalMusicAudioEl.paused) {
                 stopGlobalNxlMusicPlayer();
                 return;
             }
             stopGlobalNxlMusicPlayer();
             activePlayingMusicKey = key;
-            globalMusicAudioEl.src = track.previewUrl;
-            globalMusicAudioEl.play().catch(() => showToast('اضغط مرة أخرى لتشغيل الصوت'));
             const iconEl = document.getElementById(`music-play-icon-${key}`);
-            if (iconEl) iconEl.innerText = '🔊';
+            if (iconEl) iconEl.innerText = '⏳';
+            globalMusicAudioEl.src = track.previewUrl;
+            globalMusicAudioEl.play().then(() => {
+                if (activePlayingMusicKey === key && iconEl) iconEl.innerText = '🔊';
+            }).catch((err) => {
+                if (err?.name === 'AbortError') return;
+                if (!globalMusicAudioEl.paused) {
+                    if (activePlayingMusicKey === key && iconEl) iconEl.innerText = '🔊';
+                    return;
+                }
+                if (iconEl) iconEl.innerText = '🔇';
+                if (!silentOnBlock) showToast('اضغط مرة أخرى لتشغيل الصوت');
+            });
         };
 
         function renderPostMusicBarHTML(postId, music, overlayOnImage = false) {
