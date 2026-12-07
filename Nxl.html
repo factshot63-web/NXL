@@ -406,6 +406,26 @@
             border-radius: 9999px;
             box-shadow: 0 0 10px rgba(255, 42, 133, 0.35);
         }
+        /* تحسين سلاسة التمرير وسرعة الريندر */
+        #home-posts-feed > article,
+        #private-chats-list > div,
+        #private-messages-box > .wa-msg-row {
+            content-visibility: auto;
+            contain-intrinsic-size: 260px;
+        }
+        .lg-sheet-enter { will-change: transform; }
+        .fq-opt-correct-active {
+            background: rgba(16, 185, 129, 0.28) !important;
+            border-color: rgba(52, 211, 153, 0.85) !important;
+            color: #a7f3d0 !important;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
+        }
+        .fq-play-choice-selected {
+            background: linear-gradient(135deg, rgba(255,42,133,0.38), rgba(255,115,0,0.32)) !important;
+            border-color: #ff2a85 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 12px rgba(255, 42, 133, 0.35);
+        }
     </style>
 </head>
 <body class="select-none">
@@ -464,6 +484,24 @@
                 <button id="login-btn" class="w-full py-3 gradient-bg text-white font-bold text-xs rounded-full interactive-press">دخول إلى حسابي ⚡</button>
                 <button id="signup-btn" class="w-full py-3 gradient-bg text-white font-bold text-xs rounded-full interactive-press hidden">إنشاء حساب جديد ✨</button>
                 <button id="forgot-pass-btn" type="button" class="text-[11px] text-gray-400 hover:text-white transition underline pt-1">نسيت كلمة المرور؟</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة تأكيد البريد الإلكتروني الحقيقي -->
+    <div id="verify-email-screen" class="fixed inset-0 z-[55] hidden flex flex-col items-center justify-center bg-[#060609]/95 backdrop-blur-xl px-6 safe-screen-top">
+        <div class="text-center max-w-sm w-full liquid-glass p-7 rounded-3xl border-amber-400/50 lg-sheet-enter space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-3xl shadow-lg">📧</div>
+            <div class="space-y-1">
+                <h2 class="text-lg font-black text-white">تأكيد البريد الإلكتروني</h2>
+                <p class="text-[11px] text-gray-300 leading-relaxed">تم إرسال رابط التفعيل إلى بريدك الحقيقي:</p>
+                <p id="verify-email-address" class="text-xs font-black text-amber-300 break-all" dir="ltr"></p>
+                <p class="text-[10px] text-gray-400 leading-relaxed pt-1">افتح البريد واضغط على رابط التفعيل (لو موصلش شوف مجلد الرسائل غير المرغوب فيها Spam)، وبعدها اضغط "تم التفعيل".</p>
+            </div>
+            <div class="space-y-2">
+                <button type="button" onclick="window.checkEmailVerificationNow()" class="w-full py-3 gradient-bg text-white font-black text-xs rounded-full interactive-press">✅ تم التفعيل — دخول الآن</button>
+                <button type="button" onclick="window.resendVerificationEmailNow()" class="w-full py-2.5 lg-pill text-cyan-200 font-bold text-xs">📩 إعادة إرسال رابط التفعيل</button>
+                <button type="button" onclick="window.logoutFromVerifyScreen()" class="w-full py-2 text-[11px] text-rose-300 font-bold underline">↩️ تغيير البريد / تسجيل الخروج</button>
             </div>
         </div>
     </div>
@@ -733,43 +771,11 @@
     <!-- المحتوى الرئيسي للمنصة -->
     <main id="nxl-main-container" class="flex-1 overflow-y-auto custom-scrollbar relative w-full z-10">
 
-        <!-- 1. تبويب الرئيسية -->
+        <!-- 1. تبويب الرئيسية (مصفى: الاستوريهات + المنشورات + زر الإضافة +) -->
         <section id="tab-home" class="tab-content p-3 pb-28 max-w-md mx-auto space-y-3">
             <div id="ios-notify-prompt-bar" class="hidden liquid-glass p-2.5 rounded-2xl border-emerald-400/45 flex items-center justify-between gap-2 text-[10px]">
                 <span class="text-emerald-200 font-bold">🔔 فعّل الإشعارات والصوت لتصلك الرسائل والزيارات فوراً</span>
                 <button type="button" onclick="window.requestNxlPushAndSound()" class="px-3 py-1 rounded-full gradient-bg text-white font-black shrink-0">تفعيل الآن</button>
-            </div>
-            <!-- شريط الفضول + صندوق الحظ اليومي + دعوة الأصدقاء (أدرينالين وفضول وشير) -->
-            <div class="liquid-glass p-3 rounded-2xl border-[#ff2a85]/45 bg-gradient-to-l from-pink-950/35 via-[#12121a]/80 to-amber-950/30 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span id="daily-gift-icon" class="text-xl shrink-0">🎁</span>
-                        <div class="min-w-0">
-                            <p id="curiosity-hook-text" class="text-[11px] font-black text-white truncate">👀 في حد زار ملفك النهاردة... افتح الرادار وشوف!</p>
-                            <p id="fomo-streak-warning" class="text-[9.5px] text-amber-300 font-bold truncate">🔥 افتح صندوق حظك اليومي واكسب لحد 50 عملة</p>
-                        </div>
-                    </div>
-                    <button type="button" id="daily-mystery-box-btn" onclick="window.openDailyMysteryBox()" class="px-3 py-1.5 rounded-full gradient-bg text-white text-[10px] font-black shrink-0 shadow-lg">افتح 🎁</button>
-                </div>
-                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
-                    <span class="text-[10px] text-cyan-200 font-bold truncate">🚀 ادعُ صاحبك بـ رابطك واكسبوا انتوا الاتنين +25 عملة</span>
-                    <button type="button" onclick="window.shareReferralInvite()" class="lg-pill px-2.5 py-1 text-[10px] font-black text-cyan-100 shrink-0">📲 دعوة وشير</button>
-                </div>
-            </div>
-            <div class="liquid-glass px-3 py-1.5 rounded-full flex items-center gap-2">
-                <span class="text-xs text-gray-400">🔍</span>
-                <input type="text" id="feed-search-input" placeholder="ابحث في المنشورات بالاسم أو الكلمة..." class="flex-1 bg-transparent text-[11px] text-white focus:outline-none">
-                <button type="button" id="clear-feed-search-btn" onclick="window.clearFeedSearch()" class="hidden text-[10px] text-pink-300 font-bold px-1.5">✕</button>
-            </div>
-
-            <div class="liquid-glass p-2 rounded-full flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar">
-                <span class="text-[10px] font-bold text-gray-300 shrink-0 pr-1.5">مودك:</span>
-                <div class="flex gap-1.5 shrink-0">
-                    <button type="button" onclick="window.setQuickMood('🔥 في قمة الحماس')" class="lg-pill text-[10px] px-3 py-1 text-orange-200 font-bold">🔥 حماس</button>
-                    <button type="button" onclick="window.setQuickMood('🎧 أستمع للموسيقى')" class="lg-pill text-[10px] px-3 py-1 text-pink-200 font-bold">🎧 مزيكا</button>
-                    <button type="button" onclick="window.setQuickMood('🌙 وضع الهدوء')" class="lg-pill text-[10px] px-3 py-1 text-cyan-200 font-bold">🌙 رايق</button>
-                    <button type="button" onclick="window.setQuickMood('🟢 متاح الآن')" class="lg-pill text-[10px] px-3 py-1 text-emerald-200 font-bold">🟢 متاح</button>
-                </div>
             </div>
 
             <div id="couple-hearts-banner" class="hidden bond-hearts-banner p-2.5 rounded-2xl flex items-center justify-between gap-2 text-[10px]">
@@ -783,161 +789,27 @@
                 <button type="button" onclick="window.switchTab('games'); window.openGameZone('lovecard');" class="px-3 py-1 rounded-full gradient-bg text-white font-black shrink-0">الكارت</button>
             </div>
 
-            <div class="liquid-glass p-3 rounded-2xl border-pink-500/30 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-black text-pink-300">💬 سؤال اليوم على NXL</span>
-                    <button type="button" onclick="window.answerDailyPromptInFeed()" class="lg-pill text-[10px] text-pink-200 px-2.5 py-0.5 font-bold">جاوب في منشور</button>
+            <!-- شريط الفلاتر العلوي + زر + أعلى اليسار تحت صورة البروفايل -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex gap-1.5 text-[10px] items-center overflow-x-auto custom-scrollbar">
+                    <button id="filter-smart-btn" class="px-3 py-1.5 rounded-full gradient-bg text-white font-bold shrink-0">✨ الأكثر تفاعلاً</button>
+                    <button id="filter-recent-btn" class="px-3 py-1.5 rounded-full lg-pill text-gray-200 font-bold shrink-0">🕒 الأحدث</button>
+                    <button id="filter-saved-btn" class="px-3 py-1.5 rounded-full lg-pill text-amber-200 font-bold shrink-0">🔖 المحفوظة</button>
+                    <button type="button" onclick="window.toggleHomeSearchBar()" class="lg-circle w-8 h-8 text-xs text-gray-200 shrink-0" title="بحث في المنشورات">🔍</button>
                 </div>
-                <p id="daily-community-prompt-text" class="text-xs font-bold text-white leading-relaxed">جاري تحميل سؤال اليوم...</p>
+                <button type="button" id="home-fab-create-btn" onclick="window.openHomeCreateSheet()" class="w-10 h-10 rounded-full gradient-bg text-white text-2xl font-black flex items-center justify-center shadow-lg shadow-[#ff2a85]/40 shrink-0 interactive-press leading-none" title="إضافة منشور أو استوري">+</button>
             </div>
 
-            <div class="liquid-glass p-3 rounded-2xl border-amber-500/30 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-black text-amber-300">🎯 مهام اليوم الذكية (مكافأة مرة واحدة يومياً)</span>
-                    <span id="daily-quests-progress-label" class="text-[10px] font-bold text-gray-300">0/3 مكتملة</span>
-                </div>
-                <div class="grid grid-cols-3 gap-1.5 text-[9px]">
-                    <div id="quest-item-post" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center">
-                        <div class="font-bold text-white">✍️ أول منشور اليوم</div>
-                        <div class="text-amber-300 font-black mt-0.5">+10 عملات</div>
-                    </div>
-                    <div id="quest-item-engage" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center">
-                        <div class="font-bold text-white">💬 3 تفاعلات</div>
-                        <div class="text-amber-300 font-black mt-0.5">+8 عملات</div>
-                    </div>
-                    <div id="quest-item-confess" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center">
-                        <div class="font-bold text-white">🎭 مشاركة صراحة</div>
-                        <div class="text-amber-300 font-black mt-0.5">+7 عملات</div>
-                    </div>
-                </div>
+            <div id="home-search-wrap" class="hidden liquid-glass px-3 py-1.5 rounded-full flex items-center gap-2">
+                <span class="text-xs text-gray-400">🔍</span>
+                <input type="text" id="feed-search-input" placeholder="ابحث في المنشورات بالاسم أو الكلمة..." class="flex-1 bg-transparent text-[11px] text-white focus:outline-none">
+                <button type="button" id="clear-feed-search-btn" onclick="window.clearFeedSearch()" class="hidden text-[10px] text-pink-300 font-bold px-1.5">✕</button>
             </div>
 
-            <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="document.getElementById('nxl-ai-panel').classList.remove('hidden')" class="liquid-glass p-2 rounded-2xl border-[#ff2a85]/40 flex items-center gap-1.5 text-right interactive-press">
-                    <div class="w-7 h-7 rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] shrink-0">
-                        <img src="image.png" alt="AI" class="w-full h-full object-cover">
-                    </div>
-                    <div class="min-w-0">
-                        <h2 class="text-[10px] font-bold text-white truncate">مساعد NXL</h2>
-                        <p class="text-[8px] text-gray-400 truncate">دعم + بحث ذكي</p>
-                    </div>
-                </button>
-                <button type="button" onclick="window.openConfessionsInbox()" class="liquid-glass p-2 rounded-2xl border-purple-500/40 flex items-center gap-1.5 text-right interactive-press">
-                    <div class="w-7 h-7 rounded-full bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-xs shrink-0">🎭</div>
-                    <div class="min-w-0">
-                        <h2 class="text-[10px] font-bold text-purple-200 truncate">صراحة سرية</h2>
-                        <p class="text-[8px] text-gray-400 truncate">رد وكشف هوية</p>
-                    </div>
-                </button>
-                <button type="button" onclick="window.openProfileRadarModal()" class="liquid-glass p-2 rounded-2xl border-pink-500/40 flex items-center gap-1.5 text-right interactive-press">
-                    <div class="w-7 h-7 rounded-full bg-pink-500/20 border border-pink-400/50 flex items-center justify-center text-xs shrink-0">👁️</div>
-                    <div class="min-w-0">
-                        <h2 class="text-[10px] font-bold text-pink-200 truncate">رادار الزوار</h2>
-                        <p class="text-[8px] text-gray-400 truncate">مين زار ملفك؟</p>
-                    </div>
-                </button>
-            </div>
-
-                        <!-- شريط الاستوري المصورة والنوت + عجلة الحظ وحظك اليوم -->
-            <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="window.openStoryCreatorModal()" class="liquid-glass p-2 rounded-2xl border-pink-500/40 flex items-center justify-center gap-1.5 text-[10px] font-black text-pink-200 interactive-press">
-                    <span>📸</span><span>أضف استوري</span>
-                </button>
-                <button type="button" onclick="window.openSpinWheelModal()" class="liquid-glass p-2 rounded-2xl border-amber-500/40 flex items-center justify-center gap-1.5 text-[10px] font-black text-amber-200 interactive-press">
-                    <span>🎰</span><span>عجلة الحظ</span>
-                </button>
-                <button type="button" onclick="window.openFortuneAuraModal()" class="liquid-glass p-2 rounded-2xl border-cyan-500/40 flex items-center justify-center gap-1.5 text-[10px] font-black text-cyan-200 interactive-press">
-                    <span>🔮</span><span>حظك اليوم</span>
-                </button>
-            </div>
+            <!-- شريط الاستوريهات -->
             <div id="stories-container" class="flex gap-3 overflow-x-auto pb-2 pt-1 custom-scrollbar"></div>
 
-            <div class="liquid-glass p-3 rounded-3xl shadow-lg space-y-2">
-                <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1">
-                    <span class="text-[9.5px] text-gray-400 font-bold shrink-0">🎨 خلفية المنشور:</span>
-                    <button type="button" onclick="window.setPostBgStyle('')" class="w-5 h-5 rounded-full bg-[#12121a] border border-white/40 shrink-0" title="عادي"></button>
-                    <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#ff2a85,#ff7300)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#ff2a85,#ff7300)" title="نيون"></button>
-                    <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#6366f1,#ec4899)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#6366f1,#ec4899)" title="ملكي"></button>
-                    <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#06b6d4,#3b82f6)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)" title="سايبر"></button>
-                    <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#10b981,#047857)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#10b981,#047857)" title="زمردي"></button>
-                </div>
-                <textarea id="post-input" maxlength="600" placeholder="شارك رأيك، اطرح سؤال نقاش، أو أنشئ استفتاء تفاعلي... (72 ساعة)" class="w-full bg-black/35 nxl-scalable-text text-white rounded-2xl p-3 focus:outline-none resize-none h-16 border border-white/10 focus:border-[#ff2a85]/50"></textarea>
-
-                <div id="poll-creator-box" class="hidden bg-black/35 p-2.5 rounded-2xl border border-pink-500/35 space-y-1.5">
-                    <div class="flex items-center justify-between text-[10px] text-pink-300 font-bold">
-                        <span>📊 خيارات الاستفتاء (خياران على الأقل)</span>
-                        <button type="button" onclick="window.togglePollCreator(false)" class="lg-pill px-2 py-0.5 text-red-300 font-bold">إلغاء ✕</button>
-                    </div>
-                    <div class="flex gap-1 overflow-x-auto custom-scrollbar pb-1">
-                        <button type="button" onclick="window.fillQuickPoll('أهلي ولا زمالك؟', 'الأهلي 🔴', 'الزمالك ⚪')" class="lg-pill px-2 py-0.5 text-[9px] text-amber-200 shrink-0">⚽ أهلي/زمالك</button>
-                        <button type="button" onclick="window.fillQuickPoll('صيف ولا شتا؟', 'الصيف ☀️', 'الشتا ❄️')" class="lg-pill px-2 py-0.5 text-[9px] text-cyan-200 shrink-0">🌤️ صيف/شتا</button>
-                        <button type="button" onclick="window.fillQuickPoll('قهوة ولا شاي؟', 'قهوة ☕', 'شاي 🍵')" class="lg-pill px-2 py-0.5 text-[9px] text-pink-200 shrink-0">☕ قهوة/شاي</button>
-                    </div>
-                    <input type="text" id="poll-opt-1" placeholder="الخيار الأول..." class="w-full bg-[#060609]/80 text-[11px] rounded-full px-3 py-1.5 text-white border border-white/10 focus:outline-none">
-                    <input type="text" id="poll-opt-2" placeholder="الخيار الثاني..." class="w-full bg-[#060609]/80 text-[11px] rounded-full px-3 py-1.5 text-white border border-white/10 focus:outline-none">
-                    <input type="text" id="poll-opt-3" placeholder="الخيار الثالث (اختياري)..." class="w-full bg-[#060609]/80 text-[11px] rounded-full px-3 py-1.5 text-white border border-white/10 focus:outline-none">
-                </div>
-
-                <div class="flex justify-between items-center gap-1.5 flex-wrap">
-                    <div class="flex items-center gap-1.5">
-                        <label class="lg-pill cursor-pointer text-[10px] text-gray-200 px-2.5 py-1.5 flex gap-1 font-bold">
-                            🖼️ صورة
-                            <input type="file" id="post-file" accept="image/*" class="hidden">
-                        </label>
-                        <button type="button" onclick="window.togglePollCreator()" class="lg-pill text-[10px] text-pink-200 px-2.5 py-1.5 font-bold">📊 استفتاء</button>
-                        <button type="button" onclick="window.openNxlMusicPicker('post')" class="lg-pill text-[10px] text-cyan-200 px-2.5 py-1.5 font-bold">🎵 أغنية</button>
-                        <select id="post-mood-tag" class="lg-pill text-[10px] text-gray-200 px-2.5 py-1.5 focus:outline-none bg-transparent">
-                            <option value="" class="bg-[#12121a]">بدون تصنيف</option>
-                            <option value="🔥 نقاش حامي" class="bg-[#12121a]">🔥 نقاش حامي</option>
-                            <option value="🎭 صراحة ومجتمع" class="bg-[#12121a]">🎭 صراحة ومجتمع</option>
-                            <option value="📊 رأي الجمهور" class="bg-[#12121a]">📊 رأي الجمهور</option>
-                            <option value="💘 حب ووفاء" class="bg-[#12121a]">💘 حب ووفاء</option>
-                        </select>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span id="post-char-counter" class="text-[9px] text-gray-400 font-bold">0/600</span>
-                        <button id="submit-post-btn" class="gradient-bg text-[11px] font-bold text-white px-4 py-1.5 rounded-full">نشر</button>
-                    </div>
-                </div>
-                <div id="post-filter-bar" class="hidden mt-2 flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1">
-                    <span class="text-[9px] text-gray-400 font-bold shrink-0">🎨 فلتر:</span>
-                    <button type="button" onclick="window.applyPostPhotoFilter('none')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-white shrink-0">أصلي</button>
-                    <button type="button" onclick="window.applyPostPhotoFilter('contrast(1.25) saturate(1.35)')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-pink-200 shrink-0">سينمائي</button>
-                    <button type="button" onclick="window.applyPostPhotoFilter('grayscale(1) contrast(1.2)')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-gray-200 shrink-0">أبيض وأسود</button>
-                    <button type="button" onclick="window.applyPostPhotoFilter('sepia(0.55) saturate(1.4)')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-amber-200 shrink-0">دافئ</button>
-                    <button type="button" onclick="window.applyPostPhotoFilter('hue-rotate(35deg) saturate(1.5)')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-cyan-200 shrink-0">نيون</button>
-                </div>
-                <div id="post-music-preview" class="mt-2 hidden bg-black/40 border border-pink-500/40 rounded-2xl p-2 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <img id="post-music-cover" src="" class="w-9 h-9 rounded-xl object-cover shrink-0 border border-white/15">
-                        <div class="min-w-0">
-                            <div id="post-music-title" class="text-[11px] font-black text-white truncate"></div>
-                            <div id="post-music-artist" class="text-[9.5px] text-pink-300 truncate"></div>
-                        </div>
-                    </div>
-                    <button type="button" onclick="window.clearSelectedMusic('post')" class="lg-circle w-6 h-6 text-rose-300 text-xs font-bold shrink-0">×</button>
-                </div>
-                <div id="post-preview-container" class="mt-2 hidden relative w-max">
-                    <img id="post-img-preview" class="h-16 w-16 object-cover rounded-xl border border-white/20">
-                    <button id="cancel-post-img" class="lg-circle absolute -top-2 -right-2 bg-red-500 text-white w-5 h-5 text-xs font-bold">×</button>
-                </div>
-            </div>
-
-            <div class="flex gap-1.5 text-[10px] justify-center flex-wrap">
-                <button id="filter-smart-btn" class="px-3.5 py-1.5 rounded-full gradient-bg text-white font-bold">✨ الأكثر تفاعلاً</button>
-                <button id="filter-recent-btn" class="px-3.5 py-1.5 rounded-full lg-pill text-gray-200 font-bold">🕒 الأحدث</button>
-                <button id="filter-saved-btn" class="px-3.5 py-1.5 rounded-full lg-pill text-amber-200 font-bold">🔖 المحفوظة</button>
-            </div>
-
-                        <!-- اقتراحات أصدقاء جدد للتفاعل والشير -->
-                        <div id="suggested-friends-box" class="hidden liquid-glass p-3 rounded-3xl space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-black text-cyan-200">✨ أعضاء نشطون على NXL</span>
-                    <button type="button" onclick="window.refreshSuggestedFriends()" class="text-[9px] text-gray-300 underline font-bold">تحديث</button>
-                </div>
-                <div id="suggested-friends-strip" class="flex gap-2 overflow-x-auto custom-scrollbar pb-1"></div>
-            </div>
-
+            <!-- شريط المنشورات -->
             <div id="home-posts-feed" class="space-y-3"></div>
         </section>
 
@@ -984,17 +856,17 @@
         <section id="tab-games" class="tab-content hidden p-3 pb-28 max-w-md mx-auto space-y-3">
             <div class="liquid-glass p-3.5 rounded-2xl border-pink-500/35 flex items-center justify-between">
                 <div>
-                    <h2 class="text-sm font-black text-white">🎮 صالة ألعاب وعقود NXL</h2>
+                    <h2 class="text-sm font-black text-white">🧭 استكشف وألعاب NXL</h2>
                     <p class="text-[10px] text-gray-400">اختر النشاط لفتحه وإغلاقه بسهولة دون فوضى</p>
                 </div>
-                <span class="lg-pill text-[10px] text-pink-200 px-2.5 py-1 font-black">ARENA</span>
+                <span class="lg-pill text-[10px] text-pink-200 px-2.5 py-1 font-black">EXPLORE</span>
             </div>
 
             <!-- تبويبات تنظيم الألعاب والمميزات بدون زحمة -->
             <div class="grid grid-cols-3 gap-1.5 bg-black/35 p-1 rounded-full border border-white/15">
                 <button type="button" id="gcat-btn-play" onclick="window.switchGamesCategory('play')" class="py-1.5 rounded-full text-[10px] font-black gradient-bg text-white">🎮 ألعاب وتحدي</button>
                 <button type="button" id="gcat-btn-love" onclick="window.switchGamesCategory('love')" class="py-1.5 rounded-full text-[10px] font-bold text-gray-300">💘 حب وعقود</button>
-                <button type="button" id="gcat-btn-tools" onclick="window.switchGamesCategory('tools')" class="py-1.5 rounded-full text-[10px] font-bold text-gray-300">🛠️ أدوات ومزاج</button>
+                <button type="button" id="gcat-btn-tools" onclick="window.switchGamesCategory('tools')" class="py-1.5 rounded-full text-[10px] font-bold text-gray-300">🧭 استكشف وأدوات</button>
             </div>
 
             <!-- القسم 1: ألعاب وتحدي -->
@@ -1147,6 +1019,78 @@
                     </div>
                     <h3 class="text-xs font-black text-white">عداد المناسبات</h3>
                     <p class="text-[9px] text-gray-400">احسب الوقت المتبقي ليومك</p>
+                </button>
+
+                <button type="button" onclick="window.openExploreDailyHubModal()" class="liquid-glass p-3.5 rounded-3xl border-pink-500/50 bg-gradient-to-br from-pink-950/40 to-amber-950/30 text-right interactive-press hover:border-pink-400 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🎁</span>
+                        <span class="lg-pill text-[8px] text-amber-200 px-2 py-0.5 font-black">يومياً</span>
+                    </div>
+                    <h3 class="text-xs font-black text-white">المهام والحظ</h3>
+                    <p class="text-[9px] text-gray-300">صندوق الحظ + سؤال اليوم + المهام</p>
+                </button>
+
+                <button type="button" onclick="window.openExploreSuggestedModal()" class="liquid-glass p-3.5 rounded-3xl border-cyan-500/45 text-right interactive-press hover:border-cyan-400 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">👥</span>
+                        <span class="lg-pill text-[8px] text-cyan-200 px-2 py-0.5 font-black">أعضاء</span>
+                    </div>
+                    <h3 class="text-xs font-black text-white">أعضاء نشطون</h3>
+                    <p class="text-[9px] text-gray-400">تعرّف على أصدقاء جدد على NXL</p>
+                </button>
+
+                <button type="button" onclick="window.openProfileRadarModal()" class="liquid-glass p-3.5 rounded-3xl border-pink-500/45 text-right interactive-press hover:border-pink-400 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">👁️</span>
+                        <span class="lg-pill text-[8px] text-pink-200 px-2 py-0.5 font-black">رادار</span>
+                    </div>
+                    <h3 class="text-xs font-black text-white">رادار الزوار</h3>
+                    <p class="text-[9px] text-gray-400">شوف مين زار ملفك الشخصي</p>
+                </button>
+
+                <button type="button" onclick="window.openConfessionsInbox()" class="liquid-glass p-3.5 rounded-3xl border-purple-500/45 text-right interactive-press hover:border-purple-400 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🎭</span>
+                        <span class="lg-pill text-[8px] text-purple-200 px-2 py-0.5 font-black">سري</span>
+                    </div>
+                    <h3 class="text-xs font-black text-white">صراحة سرية</h3>
+                    <p class="text-[9px] text-gray-400">الرسائل المجهولة وكشف الهوية</p>
+                </button>
+
+                <button type="button" onclick="window.openQuoteCardModal()" class="liquid-glass p-3.5 rounded-3xl border-fuchsia-500/45 text-right interactive-press hover:border-fuchsia-400 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🎨</span>
+                        <span class="lg-pill text-[8px] text-fuchsia-200 px-2 py-0.5 font-black">جديد</span>
+                    </div>
+                    <h3 class="text-xs font-black text-white">بطاقة اقتباس</h3>
+                    <p class="text-[9px] text-gray-400">صمم مقولة فخمة وانشرها</p>
+                </button>
+
+                <button type="button" onclick="window.openRouletteQuestionModal()" class="liquid-glass p-3.5 rounded-3xl border-orange-500/45 text-right interactive-press hover:border-orange-400 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🎲</span>
+                        <span class="lg-pill text-[8px] text-orange-200 px-2 py-0.5 font-black">جديد</span>
+                    </div>
+                    <h3 class="text-xs font-black text-white">روليت الأسئلة</h3>
+                    <p class="text-[9px] text-gray-400">سؤال عشوائي سريع للأصحاب</p>
+                </button>
+
+                <button type="button" onclick="window.openFortuneAuraModal()" class="liquid-glass p-3.5 rounded-3xl border-cyan-500/45 text-right interactive-press hover:border-cyan-400 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🔮</span>
+                        <span class="lg-pill text-[8px] text-cyan-200 px-2 py-0.5 font-black">طاقة</span>
+                    </div>
+                    <h3 class="text-xs font-black text-white">حظك اليوم</h3>
+                    <p class="text-[9px] text-gray-400">رسالة وطاقة اليوم الخاصة بك</p>
+                </button>
+
+                <button type="button" onclick="document.getElementById('nxl-ai-panel').classList.remove('hidden')" class="liquid-glass p-3.5 rounded-3xl border-[#ff2a85]/45 text-right interactive-press hover:border-pink-400 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🤖</span>
+                        <span class="lg-pill text-[8px] text-pink-200 px-2 py-0.5 font-black">AI</span>
+                    </div>
+                    <h3 class="text-xs font-black text-white">مساعد NXL</h3>
+                    <p class="text-[9px] text-gray-400">اسأل أو ابحث بذكاء</p>
                 </button>
 
                 <button type="button" onclick="window.openGameZone('leaderboard')" class="liquid-glass p-3.5 rounded-3xl border-emerald-500/45 text-right interactive-press hover:border-emerald-400 space-y-1 col-span-2">
@@ -1466,21 +1410,63 @@
                 </div>
             </div>
 
-            <!-- 3.2 اختبار مين عارفني أكثر -->
+            <!-- 3.2 اختبار مين عارفني أكثر (اختيارات متعددة) -->
             <div id="game-zone-friendquiz" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-fuchsia-500/50 shadow-xl space-y-3">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-fuchsia-300">🧠 اختبار مين عارفني أكثر؟</h2>
                     <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold">✕</button>
                 </div>
-                <div class="bg-black/35 p-3 rounded-2xl border border-white/10 space-y-2 text-xs">
-                    <p class="text-[10px] text-gray-300 font-bold">اكتب 3 أسئلة عنك وإجاباتها الصحيحة، وشارك الرابط مع أصحابك:</p>
-                    <input type="text" id="fq-q1" placeholder="السؤال 1 (مثال: أكتر لون بحبه؟)" class="w-full bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px]">
-                    <input type="text" id="fq-a1" placeholder="الإجابة الصحيحة 1..." class="w-full bg-black/45 border border-emerald-500/30 rounded-full px-3 py-1.5 text-emerald-200 text-[11px]">
-                    <input type="text" id="fq-q2" placeholder="السؤال 2 (مثال: أكلتي المفضلة؟)" class="w-full bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px]">
-                    <input type="text" id="fq-a2" placeholder="الإجابة الصحيحة 2..." class="w-full bg-black/45 border border-emerald-500/30 rounded-full px-3 py-1.5 text-emerald-200 text-[11px]">
-                    <input type="text" id="fq-q3" placeholder="السؤال 3 (مثال: حلمي في المستقبل؟)" class="w-full bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px]">
-                    <input type="text" id="fq-a3" placeholder="الإجابة الصحيحة 3..." class="w-full bg-black/45 border border-emerald-500/30 rounded-full px-3 py-1.5 text-emerald-200 text-[11px]">
-                    <button type="button" onclick="window.saveAndShareFriendQuiz()" class="w-full py-2 gradient-bg rounded-full text-xs font-black text-white">🔗 حفظ ومشاركة اختبارك</button>
+                <div class="bg-black/30 p-3 rounded-2xl border border-white/10 space-y-2.5 text-xs">
+                    <p class="text-[10px] text-gray-300 font-bold">اكتب 3 أسئلة و3 اختيارات لكل سؤال، واضغط على <span class="text-emerald-300 font-black">✓ صح</span> قدام الإجابة الصحيحة:</p>
+                    <div class="bg-black/35 p-2.5 rounded-2xl border border-white/10 space-y-1.5">
+                        <span class="text-[10px] font-black text-fuchsia-300 block">السؤال 1:</span>
+                        <input type="text" id="fq-q1" placeholder="السؤال 1 (مثال: أكتر لون بحبه؟)" class="w-full bg-black/50 border border-white/20 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none focus:border-fuchsia-400">
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="fq-q1-opt0" placeholder="الاختيار 1..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none">
+                            <button type="button" data-fq-q="1" data-fq-opt="0" onclick="window.selectFqCorrectOpt(1, 0)" class="fq-correct-btn-1 px-2.5 py-1.5 rounded-full lg-pill text-[10px] font-black text-gray-300 shrink-0 fq-opt-correct-active">✓ صح</button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="fq-q1-opt1" placeholder="الاختيار 2..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none">
+                            <button type="button" data-fq-q="1" data-fq-opt="1" onclick="window.selectFqCorrectOpt(1, 1)" class="fq-correct-btn-1 px-2.5 py-1.5 rounded-full lg-pill text-[10px] font-black text-gray-300 shrink-0">✓ صح</button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="fq-q1-opt2" placeholder="الاختيار 3..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none">
+                            <button type="button" data-fq-q="1" data-fq-opt="2" onclick="window.selectFqCorrectOpt(1, 2)" class="fq-correct-btn-1 px-2.5 py-1.5 rounded-full lg-pill text-[10px] font-black text-gray-300 shrink-0">✓ صح</button>
+                        </div>
+                    </div>
+                    <div class="bg-black/35 p-2.5 rounded-2xl border border-white/10 space-y-1.5">
+                        <span class="text-[10px] font-black text-fuchsia-300 block">السؤال 2:</span>
+                        <input type="text" id="fq-q2" placeholder="السؤال 2 (مثال: أكلتي المفضلة؟)" class="w-full bg-black/50 border border-white/20 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none focus:border-fuchsia-400">
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="fq-q2-opt0" placeholder="الاختيار 1..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none">
+                            <button type="button" data-fq-q="2" data-fq-opt="0" onclick="window.selectFqCorrectOpt(2, 0)" class="fq-correct-btn-2 px-2.5 py-1.5 rounded-full lg-pill text-[10px] font-black text-gray-300 shrink-0 fq-opt-correct-active">✓ صح</button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="fq-q2-opt1" placeholder="الاختيار 2..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none">
+                            <button type="button" data-fq-q="2" data-fq-opt="1" onclick="window.selectFqCorrectOpt(2, 1)" class="fq-correct-btn-2 px-2.5 py-1.5 rounded-full lg-pill text-[10px] font-black text-gray-300 shrink-0">✓ صح</button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="fq-q2-opt2" placeholder="الاختيار 3..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none">
+                            <button type="button" data-fq-q="2" data-fq-opt="2" onclick="window.selectFqCorrectOpt(2, 2)" class="fq-correct-btn-2 px-2.5 py-1.5 rounded-full lg-pill text-[10px] font-black text-gray-300 shrink-0">✓ صح</button>
+                        </div>
+                    </div>
+                    <div class="bg-black/35 p-2.5 rounded-2xl border border-white/10 space-y-1.5">
+                        <span class="text-[10px] font-black text-fuchsia-300 block">السؤال 3:</span>
+                        <input type="text" id="fq-q3" placeholder="السؤال 3 (مثال: أكتر حاجة بتفرحني؟)" class="w-full bg-black/50 border border-white/20 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none focus:border-fuchsia-400">
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="fq-q3-opt0" placeholder="الاختيار 1..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none">
+                            <button type="button" data-fq-q="3" data-fq-opt="0" onclick="window.selectFqCorrectOpt(3, 0)" class="fq-correct-btn-3 px-2.5 py-1.5 rounded-full lg-pill text-[10px] font-black text-gray-300 shrink-0 fq-opt-correct-active">✓ صح</button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="fq-q3-opt1" placeholder="الاختيار 2..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none">
+                            <button type="button" data-fq-q="3" data-fq-opt="1" onclick="window.selectFqCorrectOpt(3, 1)" class="fq-correct-btn-3 px-2.5 py-1.5 rounded-full lg-pill text-[10px] font-black text-gray-300 shrink-0">✓ صح</button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="fq-q3-opt2" placeholder="الاختيار 3..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px] focus:outline-none">
+                            <button type="button" data-fq-q="3" data-fq-opt="2" onclick="window.selectFqCorrectOpt(3, 2)" class="fq-correct-btn-3 px-2.5 py-1.5 rounded-full lg-pill text-[10px] font-black text-gray-300 shrink-0">✓ صح</button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="window.saveAndShareFriendQuiz()" class="w-full py-2.5 gradient-bg rounded-full text-xs font-black text-white">🔗 حفظ ومشاركة اختبارك</button>
                 </div>
                 <div id="fq-leaderboard-box" class="space-y-1.5 text-xs"></div>
             </div>
@@ -1576,7 +1562,14 @@
             <!-- شريط النوت بتصميم إنستجرام داخل شاتاتي -->
             <div id="chats-notes-tray" class="flex items-end gap-3.5 overflow-x-auto custom-scrollbar pt-3 pb-2 px-1"></div>
 
-            <div class="space-y-1.5">
+            <!-- أزرار منظمة للنوت والبحث والفلترة بدل الزحمة -->
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="window.toggleChatsPanel('note')" class="flex-1 lg-pill py-2 px-3 text-[11px] font-black text-pink-200 flex items-center justify-center gap-1.5"><span>📝</span><span>أضف نوت</span></button>
+                <button type="button" onclick="window.toggleChatsPanel('search')" class="flex-1 lg-pill py-2 px-3 text-[11px] font-black text-cyan-200 flex items-center justify-center gap-1.5"><span>🔍</span><span>بحث عن صديق</span></button>
+                <button type="button" onclick="window.toggleChatsPanel('filter')" class="lg-circle w-9 h-9 text-xs text-gray-200 shrink-0" title="فلترة الشاتات">⚙️</button>
+            </div>
+
+            <div id="chats-note-composer-box" class="hidden space-y-1.5 lg-sheet-enter">
                 <div class="liquid-glass p-2 rounded-full border-[#ff2a85]/40 flex gap-1.5 items-center">
                     <div id="my-note-avatar" class="w-8 h-8 rounded-full bg-gray-800 border border-white/20 shrink-0 overflow-hidden"></div>
                     <input type="text" id="my-note-input" placeholder="نوت سريعة (تختفي بعد 7 ساعات)..." class="flex-1 bg-transparent text-xs px-2 py-1.5 text-white focus:outline-none min-w-0">
@@ -1589,7 +1582,7 @@
                 </div>
             </div>
 
-            <div class="relative liquid-glass p-2 rounded-full z-20">
+            <div id="chats-search-user-box" class="hidden relative liquid-glass p-2 rounded-full z-20 lg-sheet-enter">
                 <div class="flex gap-2 items-center px-2">
                     <span class="text-gray-400 text-xs">🔍</span>
                     <input type="text" id="search-username-input" autocomplete="off" placeholder="ابحث عن صديق بالاسم أو اليوزر..." class="w-full bg-transparent text-xs py-1.5 text-white focus:outline-none">
@@ -1597,7 +1590,7 @@
                 <div id="search-dropdown" class="absolute left-0 right-0 top-full mt-1.5 liquid-glass rounded-2xl shadow-2xl overflow-hidden hidden max-h-44 overflow-y-auto"></div>
             </div>
 
-            <div class="liquid-glass p-2.5 rounded-3xl space-y-2">
+            <div id="chats-filter-box" class="hidden liquid-glass p-2.5 rounded-3xl space-y-2 lg-sheet-enter">
                 <input type="text" id="chat-list-filter-input" placeholder="فلترة محادثاتك المحفوظة بالاسم أو آخر رسالة..." class="w-full bg-black/35 text-[11px] rounded-full px-3.5 py-1.5 text-white border border-white/10 focus:outline-none focus:border-pink-500/50">
                 <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
                     <button type="button" id="cfilter-all" onclick="window.setChatListMode('all')" class="py-1.5 rounded-full gradient-bg text-white">💬 الكل</button>
@@ -1652,20 +1645,25 @@
                 <div id="profile-vibes-badges" class="flex flex-wrap justify-center gap-1 mb-1.5"></div>
                 <p id="profile-bio-display" class="text-[11px] text-gray-300 italic mb-3 px-3"></p>
 
-                <!-- بطاقة المعجب السري ورادار البروفايل -->
-                <div class="mb-3 bg-gradient-to-r from-pink-950/40 via-black/30 to-purple-950/40 border border-pink-400/40 rounded-2xl p-3 text-right space-y-2">
+                <div class="grid grid-cols-2 gap-1.5 mb-3">
+                    <button type="button" onclick="window.toggleProfileSubPanel('radar')" class="py-2 lg-pill text-[10px] font-black text-pink-200 flex items-center justify-center gap-1">👁️ رادار الزوار <span id="profile-radar-count-badge" class="text-[9px] px-1.5 py-0.2 rounded-full bg-pink-500/25">0</span></button>
+                    <button type="button" onclick="window.toggleProfileSubPanel('verify')" class="py-2 lg-pill text-[10px] font-black text-teal-200 flex items-center justify-center gap-1">💠 التوثيق <span id="profile-verify-status-label" class="text-[9px] px-1.5 py-0.2 rounded-full bg-gray-800 text-gray-400">غير موثق</span></button>
+                </div>
+
+                <!-- بطاقة المعجب السري ورادار البروفايل (تفتح بالزر) -->
+                <div id="profile-sub-radar" class="hidden mb-3 bg-gradient-to-r from-pink-950/40 via-black/30 to-purple-950/40 border border-pink-400/40 rounded-2xl p-3 text-right space-y-2 lg-sheet-enter">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-pink-200">👁️ رادار البروفايل والمعجب السري</span>
-                        <span id="profile-radar-count-badge" class="text-[9px] px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-200 font-black">0 زيارة</span>
+                        <button type="button" onclick="window.toggleProfileSubPanel('radar')" class="text-xs text-gray-400 font-bold">✕</button>
                     </div>
                     <p id="secret-admirer-summary" class="text-[10px] text-gray-300 leading-relaxed">جاري تحليل زيارات ملفك الشخصي...</p>
                     <button type="button" onclick="window.openProfileRadarModal()" class="w-full py-1.5 lg-pill text-[10px] font-black text-pink-100">🕵️ فتح رادار الزوار وكشف المعجب السري</button>
                 </div>
 
-                <div class="mb-3 bg-gradient-to-r from-teal-950/35 via-black/30 to-pink-950/35 border border-teal-400/35 rounded-2xl p-2.5 text-right space-y-2">
+                <div id="profile-sub-verify" class="hidden mb-3 bg-gradient-to-r from-teal-950/35 via-black/30 to-pink-950/35 border border-teal-400/35 rounded-2xl p-2.5 text-right space-y-2 lg-sheet-enter">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-black text-teal-300">💠 توثيق NXL الماسي وميزة الصورة الخاصة</span>
-                        <span id="profile-verify-status-label" class="text-[9px] px-2 py-0.5 rounded-full font-black bg-gray-800 text-gray-400">غير موثق</span>
+                        <button type="button" onclick="window.toggleProfileSubPanel('verify')" class="text-xs text-gray-400 font-bold">✕</button>
                     </div>
 
                     <div id="profile-verification-request-box" class="space-y-1.5">
@@ -2349,11 +2347,12 @@
     
     <!-- مودال حل اختبار صديق (?quiz=username) -->
     <div id="friend-quiz-play-modal" class="fixed inset-0 bg-black/85 z-[84] flex items-center justify-center hidden px-4 backdrop-blur-md">
-        <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-fuchsia-500/60 p-5 shadow-2xl relative space-y-3">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-fuchsia-500/60 p-5 shadow-2xl relative space-y-3 max-h-[85vh] overflow-y-auto custom-scrollbar">
             <button type="button" onclick="document.getElementById('friend-quiz-play-modal').classList.add('hidden')" class="lg-circle w-7 h-7 absolute top-3 left-3 text-gray-200 text-lg">&times;</button>
             <h3 class="text-sm font-black text-fuchsia-300 text-center">🧠 قد إيه تعرف <span id="fq-play-owner-name">@user</span>؟</h3>
             <div id="fq-play-questions" class="space-y-2.5 text-xs"></div>
-            <button type="button" onclick="window.submitFriendQuizAnswers()" class="w-full py-2.5 gradient-bg rounded-full text-xs font-black text-white">✅ عرض نتيجتي</button>
+            <button type="button" id="fq-play-submit-btn" onclick="window.submitFriendQuizAnswers()" class="w-full py-2.5 gradient-bg rounded-full text-xs font-black text-white">✅ عرض نتيجتي</button>
+            <div id="fq-play-result-box" class="hidden space-y-3 text-center pt-1"></div>
         </div>
     </div>
 
@@ -2472,6 +2471,227 @@
         </div>
     </div>
 
+    <!-- نافذة اختيار إنشاء منشور أو استوري (+ في الرئيسية) -->
+    <div id="home-create-sheet" class="fixed inset-0 bg-black/80 z-[88] flex items-end sm:items-center justify-center hidden px-4 pb-6 sm:p-4 backdrop-blur-md" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-pink-500/50 p-5 shadow-2xl relative space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="text-sm font-black text-white">✨ إنشاء محتوى جديد</h3>
+                <button type="button" onclick="document.getElementById('home-create-sheet').classList.add('hidden')" class="lg-circle w-7 h-7 text-gray-200 text-lg">&times;</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="document.getElementById('home-create-sheet').classList.add('hidden'); window.openPostComposerModal();" class="liquid-glass p-4 rounded-2xl border-pink-500/45 flex flex-col items-center gap-2 interactive-press hover:border-pink-400">
+                    <span class="text-3xl">✍️</span>
+                    <span class="text-xs font-black text-white">إضافة منشور</span>
+                    <span class="text-[9px] text-gray-400">نص • صورة • استفتاء • أغنية</span>
+                </button>
+                <button type="button" onclick="document.getElementById('home-create-sheet').classList.add('hidden'); window.openStoryCreatorModal();" class="liquid-glass p-4 rounded-2xl border-amber-500/45 flex flex-col items-center gap-2 interactive-press hover:border-amber-400">
+                    <span class="text-3xl">📸</span>
+                    <span class="text-xs font-black text-white">إضافة استوري</span>
+                    <span class="text-[9px] text-gray-400">صورة • موسيقى • 24 ساعة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال إنشاء منشور جديد (يحتفظ بكل المعرفات الأصلية) -->
+    <div id="post-composer-modal" class="fixed inset-0 bg-black/85 z-[89] flex items-end sm:items-center justify-center hidden px-3 pb-4 sm:p-4 backdrop-blur-md" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-md rounded-3xl border-pink-500/50 p-4 shadow-2xl relative space-y-2.5 max-h-[88vh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="text-sm font-black text-white">✍️ منشور جديد</h3>
+                <button type="button" onclick="document.getElementById('post-composer-modal').classList.add('hidden')" class="lg-circle w-7 h-7 text-gray-200 text-lg">&times;</button>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1">
+                <span class="text-[9.5px] text-gray-400 font-bold shrink-0">🎨 خلفية المنشور:</span>
+                <button type="button" onclick="window.setPostBgStyle('')" class="w-5 h-5 rounded-full bg-[#12121a] border border-white/40 shrink-0" title="عادي"></button>
+                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#ff2a85,#ff7300)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#ff2a85,#ff7300)" title="نيون"></button>
+                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#6366f1,#ec4899)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#6366f1,#ec4899)" title="ملكي"></button>
+                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#06b6d4,#3b82f6)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)" title="سايبر"></button>
+                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#10b981,#047857)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#10b981,#047857)" title="زمردي"></button>
+            </div>
+            <textarea id="post-input" maxlength="600" placeholder="شارك رأيك، اطرح سؤال نقاش، أو أنشئ استفتاء تفاعلي... (72 ساعة)" class="w-full bg-black/35 nxl-scalable-text text-white rounded-2xl p-3 focus:outline-none resize-none h-24 border border-white/10 focus:border-[#ff2a85]/50"></textarea>
+
+            <div id="poll-creator-box" class="hidden bg-black/35 p-2.5 rounded-2xl border border-pink-500/35 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] text-pink-300 font-bold">
+                    <span>📊 خيارات الاستفتاء (خياران على الأقل)</span>
+                    <button type="button" onclick="window.togglePollCreator(false)" class="lg-pill px-2 py-0.5 text-red-300 font-bold">إلغاء ✕</button>
+                </div>
+                <div class="flex gap-1 overflow-x-auto custom-scrollbar pb-1">
+                    <button type="button" onclick="window.fillQuickPoll('أهلي ولا زمالك؟', 'الأهلي 🔴', 'الزمالك ⚪')" class="lg-pill px-2 py-0.5 text-[9px] text-amber-200 shrink-0">⚽ أهلي/زمالك</button>
+                    <button type="button" onclick="window.fillQuickPoll('صيف ولا شتا؟', 'الصيف ☀️', 'الشتا ❄️')" class="lg-pill px-2 py-0.5 text-[9px] text-cyan-200 shrink-0">🌤️ صيف/شتا</button>
+                    <button type="button" onclick="window.fillQuickPoll('قهوة ولا شاي؟', 'قهوة ☕', 'شاي 🍵')" class="lg-pill px-2 py-0.5 text-[9px] text-pink-200 shrink-0">☕ قهوة/شاي</button>
+                </div>
+                <input type="text" id="poll-opt-1" placeholder="الخيار الأول..." class="w-full bg-[#060609]/80 text-[11px] rounded-full px-3 py-1.5 text-white border border-white/10 focus:outline-none">
+                <input type="text" id="poll-opt-2" placeholder="الخيار الثاني..." class="w-full bg-[#060609]/80 text-[11px] rounded-full px-3 py-1.5 text-white border border-white/10 focus:outline-none">
+                <input type="text" id="poll-opt-3" placeholder="الخيار الثالث (اختياري)..." class="w-full bg-[#060609]/80 text-[11px] rounded-full px-3 py-1.5 text-white border border-white/10 focus:outline-none">
+            </div>
+
+            <div class="flex justify-between items-center gap-1.5 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <label class="lg-pill cursor-pointer text-[10px] text-gray-200 px-2.5 py-1.5 flex gap-1 font-bold">
+                        🖼️ صورة
+                        <input type="file" id="post-file" accept="image/*" class="hidden">
+                    </label>
+                    <button type="button" onclick="window.togglePollCreator()" class="lg-pill text-[10px] text-pink-200 px-2.5 py-1.5 font-bold">📊 استفتاء</button>
+                    <button type="button" onclick="window.openNxlMusicPicker('post')" class="lg-pill text-[10px] text-cyan-200 px-2.5 py-1.5 font-bold">🎵 أغنية</button>
+                    <select id="post-mood-tag" class="lg-pill text-[10px] text-gray-200 px-2.5 py-1.5 focus:outline-none bg-transparent">
+                        <option value="" class="bg-[#12121a]">بدون تصنيف</option>
+                        <option value="🔥 نقاش حامي" class="bg-[#12121a]">🔥 نقاش حامي</option>
+                        <option value="🎭 صراحة ومجتمع" class="bg-[#12121a]">🎭 صراحة ومجتمع</option>
+                        <option value="📊 رأي الجمهور" class="bg-[#12121a]">📊 رأي الجمهور</option>
+                        <option value="💘 حب ووفاء" class="bg-[#12121a]">💘 حب ووفاء</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="post-char-counter" class="text-[9px] text-gray-400 font-bold">0/600</span>
+                    <button id="submit-post-btn" class="gradient-bg text-[11px] font-bold text-white px-4 py-1.5 rounded-full">نشر</button>
+                </div>
+            </div>
+            <div id="post-filter-bar" class="hidden mt-1 flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1">
+                <span class="text-[9px] text-gray-400 font-bold shrink-0">🎨 فلتر:</span>
+                <button type="button" onclick="window.applyPostPhotoFilter('none')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-white shrink-0">أصلي</button>
+                <button type="button" onclick="window.applyPostPhotoFilter('contrast(1.25) saturate(1.35)')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-pink-200 shrink-0">سينمائي</button>
+                <button type="button" onclick="window.applyPostPhotoFilter('grayscale(1) contrast(1.2)')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-gray-200 shrink-0">أبيض وأسود</button>
+                <button type="button" onclick="window.applyPostPhotoFilter('sepia(0.55) saturate(1.4)')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-amber-200 shrink-0">دافئ</button>
+                <button type="button" onclick="window.applyPostPhotoFilter('hue-rotate(35deg) saturate(1.5)')" class="lg-pill px-2.5 py-0.5 text-[9px] font-bold text-cyan-200 shrink-0">نيون</button>
+            </div>
+            <div id="post-music-preview" class="hidden bg-black/40 border border-pink-500/40 rounded-2xl p-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <img id="post-music-cover" src="" class="w-9 h-9 rounded-xl object-cover shrink-0 border border-white/15">
+                    <div class="min-w-0">
+                        <div id="post-music-title" class="text-[11px] font-black text-white truncate"></div>
+                        <div id="post-music-artist" class="text-[9.5px] text-pink-300 truncate"></div>
+                    </div>
+                </div>
+                <button type="button" onclick="window.clearSelectedMusic('post')" class="lg-circle w-6 h-6 text-rose-300 text-xs font-bold shrink-0">×</button>
+            </div>
+            <div id="post-preview-container" class="hidden relative w-max">
+                <img id="post-img-preview" class="h-16 w-16 object-cover rounded-xl border border-white/20">
+                <button id="cancel-post-img" class="lg-circle absolute -top-2 -right-2 bg-red-500 text-white w-5 h-5 text-xs font-bold">×</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال مركز المهام والحظ اليومي (منقول من الرئيسية إلى استكشف) -->
+    <div id="explore-daily-hub-modal" class="fixed inset-0 bg-black/85 z-[87] flex items-center justify-center hidden px-4 backdrop-blur-md" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-md rounded-3xl border-pink-500/50 p-4 shadow-2xl relative space-y-3 max-h-[85vh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="text-sm font-black text-white">🎁 المهام اليومية وصندوق الحظ</h3>
+                <button type="button" onclick="document.getElementById('explore-daily-hub-modal').classList.add('hidden')" class="lg-circle w-7 h-7 text-gray-200 text-lg">&times;</button>
+            </div>
+            <div class="liquid-glass p-3 rounded-2xl border-[#ff2a85]/45 bg-gradient-to-l from-pink-950/35 via-[#12121a]/80 to-amber-950/30 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="daily-gift-icon" class="text-xl shrink-0">🎁</span>
+                        <div class="min-w-0">
+                            <p id="curiosity-hook-text" class="text-[11px] font-black text-white truncate">👀 في حد زار ملفك النهاردة... افتح الرادار وشوف!</p>
+                            <p id="fomo-streak-warning" class="text-[9.5px] text-amber-300 font-bold truncate">🔥 افتح صندوق حظك اليومي واكسب لحد 50 عملة</p>
+                        </div>
+                    </div>
+                    <button type="button" id="daily-mystery-box-btn" onclick="window.openDailyMysteryBox()" class="px-3 py-1.5 rounded-full gradient-bg text-white text-[10px] font-black shrink-0 shadow-lg">افتح 🎁</button>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+                    <span class="text-[10px] text-cyan-200 font-bold truncate">🚀 ادعُ صاحبك بـ رابطك واكسبوا +25 عملة</span>
+                    <button type="button" onclick="window.shareReferralInvite()" class="lg-pill px-2.5 py-1 text-[10px] font-black text-cyan-100 shrink-0">📲 دعوة وشير</button>
+                </div>
+            </div>
+            <div class="liquid-glass p-2 rounded-full flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar">
+                <span class="text-[10px] font-bold text-gray-300 shrink-0 pr-1.5">مودك:</span>
+                <div class="flex gap-1.5 shrink-0">
+                    <button type="button" onclick="window.setQuickMood('🔥 في قمة الحماس')" class="lg-pill text-[10px] px-3 py-1 text-orange-200 font-bold">🔥 حماس</button>
+                    <button type="button" onclick="window.setQuickMood('🎧 أستمع للموسيقى')" class="lg-pill text-[10px] px-3 py-1 text-pink-200 font-bold">🎧 مزيكا</button>
+                    <button type="button" onclick="window.setQuickMood('🌙 وضع الهدوء')" class="lg-pill text-[10px] px-3 py-1 text-cyan-200 font-bold">🌙 رايق</button>
+                    <button type="button" onclick="window.setQuickMood('🟢 متاح الآن')" class="lg-pill text-[10px] px-3 py-1 text-emerald-200 font-bold">🟢 متاح</button>
+                </div>
+            </div>
+            <div class="liquid-glass p-3 rounded-2xl border-pink-500/30 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-black text-pink-300">💬 سؤال اليوم على NXL</span>
+                    <button type="button" onclick="document.getElementById('explore-daily-hub-modal').classList.add('hidden'); window.answerDailyPromptInFeed();" class="lg-pill text-[10px] text-pink-200 px-2.5 py-0.5 font-bold">جاوب في منشور</button>
+                </div>
+                <p id="daily-community-prompt-text" class="text-xs font-bold text-white leading-relaxed">جاري تحميل سؤال اليوم...</p>
+            </div>
+            <div class="liquid-glass p-3 rounded-2xl border-amber-500/30 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-black text-amber-300">🎯 مهام اليوم الذكية</span>
+                    <span id="daily-quests-progress-label" class="text-[10px] font-bold text-gray-300">0/3 مكتملة</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-[9px]">
+                    <div id="quest-item-post" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center">
+                        <div class="font-bold text-white">✍️ أول منشور</div>
+                        <div class="text-amber-300 font-black mt-0.5">+10 عملات</div>
+                    </div>
+                    <div id="quest-item-engage" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center">
+                        <div class="font-bold text-white">💬 3 تفاعلات</div>
+                        <div class="text-amber-300 font-black mt-0.5">+8 عملات</div>
+                    </div>
+                    <div id="quest-item-confess" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center">
+                        <div class="font-bold text-white">🎭 صراحة</div>
+                        <div class="text-amber-300 font-black mt-0.5">+7 عملات</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال الأعضاء النشطون -->
+    <div id="explore-suggested-modal" class="fixed inset-0 bg-black/85 z-[87] flex items-center justify-center hidden px-4 backdrop-blur-md" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-md rounded-3xl border-cyan-500/50 p-4 shadow-2xl relative space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="text-sm font-black text-cyan-200">👥 أعضاء نشطون على NXL</h3>
+                <button type="button" onclick="document.getElementById('explore-suggested-modal').classList.add('hidden')" class="lg-circle w-7 h-7 text-gray-200 text-lg">&times;</button>
+            </div>
+            <div id="suggested-friends-box" class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] text-gray-400">اضغط على أي عضو لزيارة ملفه أو مراسلته</span>
+                    <button type="button" onclick="window.refreshSuggestedFriends()" class="text-[10px] text-cyan-300 underline font-bold">🔄 تحديث</button>
+                </div>
+                <div id="suggested-friends-strip" class="flex gap-2 overflow-x-auto custom-scrollbar pb-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ميزة جديدة 1: صانع بطاقة الاقتباس -->
+    <div id="quote-card-modal" class="fixed inset-0 bg-black/85 z-[87] flex items-center justify-center hidden px-4 backdrop-blur-md" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-fuchsia-500/50 p-4 shadow-2xl relative space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="text-sm font-black text-fuchsia-300">🎨 صانع بطاقة الاقتباس</h3>
+                <button type="button" onclick="document.getElementById('quote-card-modal').classList.add('hidden')" class="lg-circle w-7 h-7 text-gray-200 text-lg">&times;</button>
+            </div>
+            <div id="quote-card-preview" class="rounded-2xl p-5 text-center border border-white/20 min-h-[120px] flex flex-col items-center justify-center gap-2" style="background:linear-gradient(135deg,#ff2a85,#ff7300)">
+                <p id="quote-card-preview-text" class="text-sm font-black text-white leading-relaxed">اكتب جملتك أو اختر اقتباس جاهز...</p>
+                <span id="quote-card-preview-author" class="text-[10px] text-white/80 font-bold">@NXL</span>
+            </div>
+            <textarea id="quote-card-input" rows="2" maxlength="180" oninput="window.updateQuoteCardPreview()" placeholder="اكتب مقولتك هنا..." class="w-full bg-black/45 border border-white/15 rounded-2xl p-2.5 text-xs text-white resize-none focus:outline-none"></textarea>
+            <div class="flex gap-1.5 justify-center">
+                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#ff2a85,#ff7300)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#ff2a85,#ff7300)"></button>
+                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#6366f1,#ec4899)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#6366f1,#ec4899)"></button>
+                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#06b6d4,#3b82f6)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)"></button>
+                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#10b981,#047857)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#10b981,#047857)"></button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="window.randomQuotePreset()" class="py-2 lg-pill text-xs font-bold text-amber-200">✨ اقتباس عشوائي</button>
+                <button type="button" onclick="window.publishQuoteCardToFeed()" class="py-2 gradient-bg rounded-full text-xs font-black text-white">📣 نشر في الرئيسية</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ميزة جديدة 2: روليت الأسئلة السريعة -->
+    <div id="roulette-question-modal" class="fixed inset-0 bg-black/85 z-[87] flex items-center justify-center hidden px-4 backdrop-blur-md" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-orange-500/50 p-4 shadow-2xl relative space-y-3 text-center">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="text-sm font-black text-orange-300">🎲 روليت الأسئلة السريعة</h3>
+                <button type="button" onclick="document.getElementById('roulette-question-modal').classList.add('hidden')" class="lg-circle w-7 h-7 text-gray-200 text-lg">&times;</button>
+            </div>
+            <div class="bg-black/40 border border-orange-400/35 rounded-2xl p-4 min-h-[90px] flex items-center justify-center">
+                <p id="roulette-q-text" class="text-xs font-black text-white leading-relaxed">اضغط "لف الروليت" عشان يظهرلك سؤال سريع!</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="window.spinQuestionRoulette()" class="py-2.5 gradient-bg rounded-full text-xs font-black text-white">🎲 لف الروليت</button>
+                <button type="button" onclick="window.postRouletteToFeed()" class="py-2.5 lg-pill text-xs font-bold text-cyan-200">📣 اسأله في منشور</button>
+            </div>
+        </div>
+    </div>
+
     <!-- شريط التنقل السفلي -->
     <nav id="nxl-bottom-nav" class="nxl-liquid-nav" aria-label="التنقل الرئيسي">
         <div id="nav-liquid-lens"></div>
@@ -2488,7 +2708,7 @@
         </button>
         <button type="button" id="nav-games-btn" data-tab="games" onclick="switchTab('games', this)" class="nav-btn">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            <span>ألعاب</span>
+            <span>استكشف</span>
         </button>
         <button type="button" id="nav-chats-btn" data-tab="chats" onclick="switchTab('chats', this)" class="nav-btn">
             <div class="relative flex items-center justify-center">
@@ -2507,7 +2727,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, reload, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getDatabase, ref, set, update, push, onValue, get, child, query, limitToLast, remove, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         /* ==================== 1. الإعدادات والثوابت ==================== */
@@ -3334,6 +3554,7 @@
 
         window.answerDailyPromptInFeed = () => {
             const q = document.getElementById('daily-community-prompt-text')?.innerText || '';
+            window.openPostComposerModal();
             const inp = document.getElementById('post-input');
             if (inp) {
                 inp.value = `💬 سؤال اليوم: ${q}\nإجابتي: `;
@@ -4802,17 +5023,106 @@
             if (e.target.closest('button') || e.target.closest('.interactive-press')) playAppSound('click');
         });
 
+        const BLOCKED_EMAIL_DOMAINS = new Set([
+            'test.com', 'example.com', 'example.org', 'example.net', 'fake.com', 'fakemail.com',
+            'tempmail.com', 'temp-mail.org', 'temp-mail.io', '10minutemail.com', '10minutemail.net',
+            'guerrillamail.com', 'guerrillamail.org', 'guerrillamail.net', 'sharklasers.com',
+            'mailinator.com', 'yopmail.com', 'yopmail.fr', 'trashmail.com', 'trashmail.net',
+            'getnada.com', 'dispostable.com', 'maildrop.cc', 'mohmal.com', 'throwawaymail.com',
+            'mintemail.com', 'emailondeck.com', 'fakeinbox.com', 'burnermail.io', 'tempail.com',
+            'moakt.com', 'mytemp.email', 'mailnesia.com', 'spamgourmet.com', 'asdf.com', 'aaa.com'
+        ]);
+        function isDisposableOrFakeEmail(email) {
+            const clean = String(email || '').trim().toLowerCase();
+            if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(clean)) return true;
+            const parts = clean.split('@');
+            const local = parts[0] || '';
+            const domain = parts[1] || '';
+            if (local.length < 2 || BLOCKED_EMAIL_DOMAINS.has(domain)) return true;
+            const domainLabel = domain.split('.')[0] || '';
+            if (/^\d+$/.test(domainLabel) || domainLabel.length < 2) return true;
+            if (local === domainLabel && ['test', 'fake', 'demo', 'admin', 'asdf', 'user'].includes(local)) return true;
+            return false;
+        }
+
+        let verifyEmailPollTimer = null;
+        function stopVerifyEmailPolling() {
+            if (verifyEmailPollTimer) { clearInterval(verifyEmailPollTimer); verifyEmailPollTimer = null; }
+        }
+        function startVerifyEmailPolling() {
+            stopVerifyEmailPolling();
+            verifyEmailPollTimer = setInterval(async () => {
+                if (!auth.currentUser) return stopVerifyEmailPolling();
+                try {
+                    await reload(auth.currentUser);
+                    if (auth.currentUser.emailVerified) {
+                        stopVerifyEmailPolling();
+                        localStorage.setItem('nxl_email_verified', '1');
+                        document.getElementById('verify-email-screen')?.classList.add('hidden');
+                        location.reload();
+                    }
+                } catch (_) {}
+            }, 5000);
+        }
+
+        window.checkEmailVerificationNow = async () => {
+            if (!auth.currentUser) return;
+            window.showNxlLoader('جاري التحقق من التفعيل...');
+            try {
+                await reload(auth.currentUser);
+                if (auth.currentUser.emailVerified) {
+                    stopVerifyEmailPolling();
+                    localStorage.setItem('nxl_email_verified', '1');
+                    document.getElementById('verify-email-screen')?.classList.add('hidden');
+                    showToast('✅ تم تأكيد بريدك الإلكتروني بنجاح!');
+                    location.reload();
+                } else {
+                    showToast('⏳ البريد لم يُفعّل بعد — اضغط على الرابط في بريدك أو Spam');
+                }
+            } catch (e) {
+                showToast(`⚠️ ${firebaseErrorMessage(e)}`);
+            } finally {
+                window.hideNxlLoader();
+            }
+        };
+
+        window.resendVerificationEmailNow = async () => {
+            if (!auth.currentUser) return;
+            window.showNxlLoader('جاري إعادة إرسال الرابط...');
+            try {
+                await sendEmailVerification(auth.currentUser);
+                showToast('📧 تم إرسال رابط التفعيل من جديد — راجع بريدك والـ Spam');
+            } catch (e) {
+                showToast(`⚠️ ${firebaseErrorMessage(e)}`);
+            } finally {
+                window.hideNxlLoader();
+            }
+        };
+
+        window.logoutFromVerifyScreen = async () => {
+            stopVerifyEmailPolling();
+            localStorage.removeItem('nxl_email_verified');
+            localStorage.removeItem('nxl_cached_uid');
+            document.getElementById('verify-email-screen')?.classList.add('hidden');
+            await signOut(auth).catch(() => {});
+            location.reload();
+        };
+
         signupBtn.addEventListener('click', async () => {
             const email = document.getElementById('auth-email').value.trim();
             const pass = document.getElementById('auth-password').value;
             const rawUname = (authSignupUsernameInput?.value || '').trim().toLowerCase().replace(/^@/, '');
             if (!email || pass.length < 6) return showToast("⚠️ بريد غير صحيح أو كلمة مرور أقل من 6 أحرف");
+            if (isDisposableOrFakeEmail(email)) return showToast("⚠️ استخدم بريد إلكتروني حقيقي (الإيميلات الوهمية والمؤقتة غير مسموحة)");
             if (rawUname && !/^[a-z0-9_]{3,20}$/.test(rawUname)) return showToast("⚠️ اليوزرنيم إنجليزي وأرقام فقط (3-20)");
 
             signupBtn.disabled = true;
-            window.showNxlLoader('جاري إنشاء حسابك...');
+            window.showNxlLoader('جاري إنشاء حسابك وإرسال رابط التفعيل...');
             try {
                 const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                if (cred?.user) {
+                    await sendEmailVerification(cred.user).catch(() => {});
+                }
                 if (rawUname && cred?.user?.uid) {
                     const existingSnap = await get(child(ref(db), `usernames/${rawUname}`)).catch(() => null);
                     if (!existingSnap || !existingSnap.exists()) {
@@ -4913,7 +5223,22 @@
 
         onAuthStateChanged(auth, async (user) => {
             checkDirectConfessQuery().catch(() => {});
+            if (user && !user.emailVerified) {
+                localStorage.removeItem('nxl_email_verified');
+                localStorage.removeItem('nxl_cached_uid');
+                document.getElementById('auth-screen')?.classList.add('hidden');
+                document.getElementById('setup-profile-screen')?.classList.add('hidden');
+                hideNxlSplash();
+                const veAddr = document.getElementById('verify-email-address');
+                if (veAddr) veAddr.innerText = user.email || '';
+                document.getElementById('verify-email-screen')?.classList.remove('hidden');
+                startVerifyEmailPolling();
+                return;
+            }
+            stopVerifyEmailPolling();
+            document.getElementById('verify-email-screen')?.classList.add('hidden');
             if (user) {
+                localStorage.setItem('nxl_email_verified', '1');
                 localStorage.setItem('nxl_cached_uid', user.uid);
                 document.getElementById('auth-screen')?.classList.add('hidden');
                 hideNxlSplash();
@@ -5559,6 +5884,7 @@ ${chUrl}`;
                     if (el) el.value = '';
                 });
 
+                document.getElementById('post-composer-modal')?.classList.add('hidden');
                 await completeDailyQuest('post', 10, 'أول منشور اليوم');
                 await awardStructuredExp(3, "نشر منشور جديد", 'post_create');
             } catch (err) { showToast(`⚠️ ${firebaseErrorMessage(err)}`); }
@@ -9273,16 +9599,34 @@ ${msgText}`,
         /* ==================== 35. اختبار مين عارفني أكثر (Friend Trivia Quiz) ==================== */
         let activePlayingQuizData = null;
 
+        const fqSelectedCorrect = { 1: 0, 2: 0, 3: 0 };
+        const fqPlayAnswers = {};
+
+        window.selectFqCorrectOpt = (qNum, optIdx) => {
+            fqSelectedCorrect[qNum] = optIdx;
+            document.querySelectorAll(`.fq-correct-btn-${qNum}`).forEach((btn, idx) => {
+                btn.classList.toggle('fq-opt-correct-active', idx === optIdx);
+            });
+        };
+
+        window.selectFqPlayOption = (qIdx, optIdx) => {
+            fqPlayAnswers[qIdx] = optIdx;
+            document.querySelectorAll(`.fq-play-opt-btn-${qIdx}`).forEach((btn, idx) => {
+                btn.classList.toggle('fq-play-choice-selected', idx === optIdx);
+            });
+        };
+
         window.saveAndShareFriendQuiz = async () => {
             if (!currentUser || !userData) return;
-            const q1 = (document.getElementById('fq-q1')?.value || '').trim();
-            const a1 = (document.getElementById('fq-a1')?.value || '').trim();
-            const q2 = (document.getElementById('fq-q2')?.value || '').trim();
-            const a2 = (document.getElementById('fq-a2')?.value || '').trim();
-            const q3 = (document.getElementById('fq-q3')?.value || '').trim();
-            const a3 = (document.getElementById('fq-a3')?.value || '').trim();
-            if (!q1 || !a1 || !q2 || !a2 || !q3 || !a3) {
-                return showToast('⚠️ اكتب الـ 3 أسئلة وإجاباتها بالكامل');
+            const questions = [];
+            for (let n = 1; n <= 3; n++) {
+                const qText = (document.getElementById(`fq-q${n}`)?.value || '').trim();
+                const opts = [0, 1, 2].map(oi => (document.getElementById(`fq-q${n}-opt${oi}`)?.value || '').trim());
+                if (!qText || opts.some(o => !o)) {
+                    return showToast(`⚠️ أكمل السؤال ${n} واختياراته الـ 3 بالكامل`);
+                }
+                const correctIndex = Number(fqSelectedCorrect[n] ?? 0);
+                questions.push({ q: qText, options: opts, correctIndex });
             }
             window.showNxlLoader('جاري حفظ اختبارك...');
             try {
@@ -9290,11 +9634,7 @@ ${msgText}`,
                     ownerUid: currentUser.uid,
                     ownerName: userData.nickname || 'صديقك',
                     ownerUsername: userData.username || '',
-                    questions: [
-                        { q: q1, a: a1 },
-                        { q: q2, a: a2 },
-                        { q: q3, a: a3 }
-                    ],
+                    questions,
                     updatedAt: Date.now()
                 });
                 const qUrl = `${APP_BASE_URL}?quiz=${encodeURIComponent(userData.username)}`;
@@ -9348,14 +9688,36 @@ ${msgText}`,
                 if (!quizSnap.exists()) return;
                 activePlayingQuizData = quizSnap.val();
                 document.getElementById('fq-play-owner-name').innerText = activePlayingQuizData.ownerName || `@${qUser}`;
+                Object.keys(fqPlayAnswers).forEach(k => delete fqPlayAnswers[k]);
                 const qBox = document.getElementById('fq-play-questions');
+                const resBox = document.getElementById('fq-play-result-box');
+                const subBtn = document.getElementById('fq-play-submit-btn');
+                qBox?.classList.remove('hidden');
+                subBtn?.classList.remove('hidden');
+                if (resBox) { resBox.classList.add('hidden'); resBox.innerHTML = ''; }
                 if (qBox) {
-                    qBox.innerHTML = (activePlayingQuizData.questions || []).map((item, idx) => `
-                        <div class="bg-black/35 p-2.5 rounded-2xl border border-white/10 space-y-1">
-                            <p class="font-bold text-white">${idx + 1}. ${escapeHTML(item.q)}</p>
-                            <input type="text" id="fq-play-ans-${idx}" placeholder="اكتب تخمينك..." class="w-full bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px]">
-                        </div>
-                    `).join('');
+                    qBox.innerHTML = (activePlayingQuizData.questions || []).map((item, idx) => {
+                        if (Array.isArray(item.options) && item.options.length) {
+                            return `
+                                <div class="bg-black/35 p-3 rounded-2xl border border-white/10 space-y-2">
+                                    <p class="font-bold text-white">${idx + 1}. ${escapeHTML(item.q)}</p>
+                                    <div class="space-y-1.5">
+                                        ${item.options.map((optText, oIdx) => `
+                                            <button type="button" onclick="window.selectFqPlayOption(${idx}, ${oIdx})" class="fq-play-opt-btn-${idx} w-full text-right bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-[11px] font-bold text-gray-200 transition interactive-press">
+                                                ${escapeHTML(optText)}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        return `
+                            <div class="bg-black/35 p-2.5 rounded-2xl border border-white/10 space-y-1">
+                                <p class="font-bold text-white">${idx + 1}. ${escapeHTML(item.q)}</p>
+                                <input type="text" id="fq-play-ans-${idx}" placeholder="اكتب تخمينك..." class="w-full bg-black/45 border border-white/15 rounded-full px-3 py-1.5 text-white text-[11px]">
+                            </div>
+                        `;
+                    }).join('');
                 }
                 document.getElementById('friend-quiz-play-modal')?.classList.remove('hidden');
             } catch (_) {}
@@ -9363,24 +9725,70 @@ ${msgText}`,
 
         window.submitFriendQuizAnswers = async () => {
             if (!activePlayingQuizData) return;
-            let score = 0;
-            (activePlayingQuizData.questions || []).forEach((item, idx) => {
-                const val = (document.getElementById(`fq-play-ans-${idx}`)?.value || '').trim().toLowerCase();
-                const expected = String(item.a || '').trim().toLowerCase();
-                if (val && expected && (val === expected || expected.includes(val) || val.includes(expected))) {
-                    score++;
+            const qs = activePlayingQuizData.questions || [];
+            for (let i = 0; i < qs.length; i++) {
+                if (Array.isArray(qs[i].options) && qs[i].options.length && fqPlayAnswers[i] === undefined) {
+                    return showToast(`⚠️ اختار إجابة للسؤال رقم ${i + 1}`);
                 }
-            });
+            }
+            let score = 0;
+            const breakdownHtml = qs.map((item, idx) => {
+                let isRight = false;
+                let correctLabel = '';
+                if (Array.isArray(item.options) && item.options.length) {
+                    const chosen = fqPlayAnswers[idx];
+                    const correctIdx = Number(item.correctIndex ?? 0);
+                    isRight = chosen === correctIdx;
+                    correctLabel = item.options[correctIdx] || '';
+                } else {
+                    const val = (document.getElementById(`fq-play-ans-${idx}`)?.value || '').trim().toLowerCase();
+                    const expected = String(item.a || '').trim().toLowerCase();
+                    isRight = !!(val && expected && (val === expected || expected.includes(val) || val.includes(expected)));
+                    correctLabel = item.a || '';
+                }
+                if (isRight) score++;
+                return `
+                    <div class="bg-black/40 border ${isRight ? 'border-emerald-500/45' : 'border-rose-500/40'} rounded-2xl p-2.5 text-right space-y-0.5">
+                        <div class="flex items-center justify-between text-[11px] font-bold">
+                            <span class="text-white">${idx + 1}. ${escapeHTML(item.q)}</span>
+                            <span>${isRight ? '✅' : '❌'}</span>
+                        </div>
+                        <p class="text-[10px] ${isRight ? 'text-emerald-300' : 'text-amber-300'} font-bold">الإجابة الصح: ${escapeHTML(correctLabel)}</p>
+                    </div>
+                `;
+            }).join('');
+
+            const total = qs.length || 3;
+            const pct = Math.round((score / total) * 100);
+            const rankTitle = pct === 100 ? '🏆 توأم روحي! عارفه 100%'
+                : pct >= 66 ? '🔥 صاحب جدع وعارفه كويس'
+                : pct >= 33 ? '😅 نص نص، محتاجين قعدة'
+                : '👀 غريب عني خالص!';
+
             if (activePlayingQuizData.ownerUid) {
                 await push(ref(db, `friend_quiz_scores/${activePlayingQuizData.ownerUid}`), {
                     playerName: userData?.nickname || 'زائر NXL',
                     score,
+                    total,
                     ts: Date.now()
                 }).catch(() => {});
             }
-            document.getElementById('friend-quiz-play-modal')?.classList.add('hidden');
+            document.getElementById('fq-play-questions')?.classList.add('hidden');
+            document.getElementById('fq-play-submit-btn')?.classList.add('hidden');
+            const resBox = document.getElementById('fq-play-result-box');
+            if (resBox) {
+                resBox.innerHTML = `
+                    <div class="bg-black/45 border border-fuchsia-400/50 rounded-3xl p-4 space-y-1.5">
+                        <div class="text-3xl font-black gradient-text">${score} / ${total}</div>
+                        <div class="text-xs font-black text-white">${rankTitle}</div>
+                        <div class="text-[10px] text-fuchsia-300 font-bold">نسبة معرفتك بـ ${escapeHTML(activePlayingQuizData.ownerName || 'صاحبك')}: ${pct}%</div>
+                    </div>
+                    <div class="space-y-1.5">${breakdownHtml}</div>
+                    <button type="button" onclick="document.getElementById('friend-quiz-play-modal').classList.add('hidden')" class="w-full py-2.5 gradient-bg rounded-full text-xs font-black text-white">تمام 👌</button>
+                `;
+                resBox.classList.remove('hidden');
+            }
             launchCelebrationSparkles();
-            showToast(`🧠 نتيجتك في اختبار ${activePlayingQuizData.ownerName}: ${score} من 3!`);
         };
 
         /* ==================== 36. كبسولة الزمن (Time Capsules) ==================== */
@@ -11048,10 +11456,120 @@ ${APP_BASE_URL}`);
             }
         });
 
+        window.openHomeCreateSheet = () => {
+            document.getElementById('home-create-sheet')?.classList.remove('hidden');
+        };
+        window.openPostComposerModal = () => {
+            document.getElementById('post-composer-modal')?.classList.remove('hidden');
+            setTimeout(() => document.getElementById('post-input')?.focus(), 80);
+        };
+        window.toggleHomeSearchBar = () => {
+            const wrap = document.getElementById('home-search-wrap');
+            if (!wrap) return;
+            wrap.classList.toggle('hidden');
+            if (!wrap.classList.contains('hidden')) document.getElementById('feed-search-input')?.focus();
+        };
+        window.openExploreDailyHubModal = () => {
+            document.getElementById('explore-daily-hub-modal')?.classList.remove('hidden');
+        };
+        window.openExploreSuggestedModal = () => {
+            if (typeof window.refreshSuggestedFriends === 'function') window.refreshSuggestedFriends();
+            document.getElementById('explore-suggested-modal')?.classList.remove('hidden');
+        };
+        window.toggleChatsPanel = (panel) => {
+            const map = {
+                note: 'chats-note-composer-box',
+                search: 'chats-search-user-box',
+                filter: 'chats-filter-box'
+            };
+            Object.entries(map).forEach(([k, id]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (k === panel) el.classList.toggle('hidden');
+                else el.classList.add('hidden');
+            });
+            if (panel === 'note') setTimeout(() => document.getElementById('my-note-input')?.focus(), 60);
+            if (panel === 'search') setTimeout(() => document.getElementById('search-username-input')?.focus(), 60);
+        };
+        window.toggleProfileSubPanel = (key) => {
+            const target = document.getElementById(`profile-sub-${key}`);
+            if (target) target.classList.toggle('hidden');
+        };
+
+        // ميزة جديدة 1: صانع بطاقة الاقتباس
+        let selectedQuoteCardBg = 'linear-gradient(135deg,#ff2a85,#ff7300)';
+        const QUOTE_PRESETS = [
+            "اللي جاي أحلى بكتير من اللي فات ✨",
+            "خليك دايماً النسخة اللي تفتخر بيها 🔥",
+            "الهدوء قوة، واللي فاهمك هيفهم سكوتك 🌙",
+            "ابدأ باللي معاك دلوقتي، الباقي هييجي في الطريق 🚀",
+            "وجود الناس الصح بيخلي اليوم كله يفرق 💛"
+        ];
+        window.openQuoteCardModal = () => {
+            const authEl = document.getElementById('quote-card-preview-author');
+            if (authEl) authEl.innerText = userData?.username ? `@${userData.username}` : '@NXL';
+            window.updateQuoteCardPreview();
+            document.getElementById('quote-card-modal')?.classList.remove('hidden');
+        };
+        window.updateQuoteCardPreview = () => {
+            const txt = (document.getElementById('quote-card-input')?.value || '').trim();
+            const prev = document.getElementById('quote-card-preview-text');
+            if (prev) prev.innerText = txt || 'اكتب جملتك أو اختر اقتباس جاهز...';
+        };
+        window.setQuoteCardBg = (bg) => {
+            selectedQuoteCardBg = bg;
+            const box = document.getElementById('quote-card-preview');
+            if (box) box.style.background = bg;
+        };
+        window.randomQuotePreset = () => {
+            const q = QUOTE_PRESETS[Math.floor(Math.random() * QUOTE_PRESETS.length)];
+            const inp = document.getElementById('quote-card-input');
+            if (inp) inp.value = q;
+            window.updateQuoteCardPreview();
+        };
+        window.publishQuoteCardToFeed = () => {
+            const txt = (document.getElementById('quote-card-input')?.value || '').trim();
+            if (!txt) return showToast('⚠️ اكتب مقولة أو اختر اقتباس أولاً');
+            document.getElementById('quote-card-modal')?.classList.add('hidden');
+            window.openPostComposerModal();
+            const postInp = document.getElementById('post-input');
+            if (postInp) postInp.value = `❝ ${txt} ❞`;
+            window.setPostBgStyle(selectedQuoteCardBg);
+        };
+
+        // ميزة جديدة 2: روليت الأسئلة السريعة
+        const ROULETTE_QUESTIONS = [
+            "لو معاك تذكرة سفر مجانية دلوقتي هتروح فين؟ ✈️",
+            "إيه أكتر أغنية بتسمعها اليومين دول؟ 🎧",
+            "أكتر موقف مضحك حصلك ومش قادر تنساه؟ 😂",
+            "لو تقدر ترجع ليوم واحد في حياتك، هتختار أنهي يوم؟ ⏳",
+            "قهوة الصبح ولا سهر بالليل؟ ☕🌙",
+            "إيه الحاجة اللي بتغير مودك في ثانيتين؟ ✨"
+        ];
+        window.openRouletteQuestionModal = () => {
+            document.getElementById('roulette-question-modal')?.classList.remove('hidden');
+            window.spinQuestionRoulette();
+        };
+        window.spinQuestionRoulette = () => {
+            const q = ROULETTE_QUESTIONS[Math.floor(Math.random() * ROULETTE_QUESTIONS.length)];
+            const el = document.getElementById('roulette-q-text');
+            if (el) el.innerText = q;
+        };
+        window.postRouletteToFeed = () => {
+            const q = document.getElementById('roulette-q-text')?.innerText || '';
+            if (!q) return;
+            document.getElementById('roulette-question-modal')?.classList.add('hidden');
+            window.openPostComposerModal();
+            const postInp = document.getElementById('post-input');
+            if (postInp) postInp.value = `🎲 سؤال الروليت: ${q}
+شاركوني رأيكم!`;
+        };
+
         (function hydrateInstantCacheOnBoot() {
             const cachedUid = localStorage.getItem('nxl_cached_uid');
+            const cachedVerified = localStorage.getItem('nxl_email_verified') === '1';
             const cachedUser = loadFastOfflineCache('nxl_cached_user');
-            if (cachedUid && cachedUser && cachedUser.username) {
+            if (cachedUid && cachedVerified && cachedUser && cachedUser.username) {
                 currentUser = { uid: cachedUid, email: cachedUser.email || '' };
                 userData = cachedUser;
                 const cUsers = loadFastOfflineCache('nxl_cached_users');
