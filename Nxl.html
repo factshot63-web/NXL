@@ -8318,14 +8318,17 @@ ${chUrl}`;
                 let aiReplyText = '';
                 if (runtimeGeminiKey) {
                     const endpointsToTry = [
-                        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(runtimeGeminiKey)}`,
-                        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(runtimeGeminiKey)}`,
-                        `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(runtimeGeminiKey)}`
+                        { url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', useHeader: true },
+                        { url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', useHeader: true },
+                        { url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(runtimeGeminiKey)}`, useHeader: false },
+                        { url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(runtimeGeminiKey)}`, useHeader: false }
                     ];
-                    for (const endpointUrl of endpointsToTry) {
-                        const res = await fetch(endpointUrl, {
+                    for (const ep of endpointsToTry) {
+                        const hdrs = { 'Content-Type': 'application/json' };
+                        if (ep.useHeader) hdrs['x-goog-api-key'] = runtimeGeminiKey;
+                        const res = await fetch(ep.url, {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
+                            headers: hdrs,
                             body: JSON.stringify(payload)
                         });
                         if (res.ok) {
