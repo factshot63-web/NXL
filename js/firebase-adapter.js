@@ -585,23 +585,71 @@
         }
         return Promise.reject(err('auth/network-request-failed', 'auth/network-request-failed'));
     }
+    /* Wait for a real Firebase session to appear (up to timeoutMs).
+       Needed at signup: createUser fires the local account immediately
+       while the real SDK account is still being created in the
+       background, so sdk.auth.currentUser may appear a few seconds
+       after loadSdk() resolves. Without this wait, send/reload would
+       wrongly report "no session" right after signup. */
+    function waitForSdkUser(timeoutMs) {
+        var start = Date.now();
+        return new Promise(function (resolve) {
+            (function tick() {
+                if (sdk && sdk.auth && sdk.auth.currentUser) return resolve(sdk.auth.currentUser);
+                if (Date.now() - start >= timeoutMs) return resolve(null);
+                setTimeout(tick, 400);
+            })();
+        });
+    }
     function sendEmailVerification(user) {
-        if (navigator.onLine && sdk && sdk.auth && sdk.auth.currentUser) {
-            try { return sdk.authMod.sendEmailVerification(sdk.auth.currentUser).catch(function () {}); } catch (e) {}
-        }
-        // offline: nothing to send; the verification screen's polling will
-        // keep working from the cached session once the user is back online.
-        return Promise.resolve();
+        // Honest errors only: previously this silently resolved when
+        // there was no SDK session (or swallowed real SDK errors), so
+        // the UI claimed "link sent" while nothing was ever sent.
+        if (!navigator.onLine) return Promise.reject(err('auth/network-request-failed', 'لا يوجد اتصال بالإنترنت — أعد المحاولة بعد عودة النت'));
+        return loadSdk().then(function () {
+            return waitForSdkUser(8000);
+        }).then(function (sdkUser) {
+            if (!sdkUser) throw err('auth/no-current-user', 'لا توجد جلسة Firebase حقيقية — سجّل خروجك ثم سجّل دخولك بالإيميل وأنت متصل بالإنترنت');
+            return sdk.authMod.sendEmailVerification(sdkUser);
+        }).catch(function (e) {
+            if (e && e.code && String(e.code).indexOf('auth/') === 0) throw e;
+            throw err('auth/network-request-failed', 'تعذّر إرسال رابط التفعيل — تأكد من الإنترنت وحاول مجدداً');
+        });
     }
     function reload(user) {
-        if (navigator.onLine && sdk && sdk.auth && sdk.auth.currentUser) {
-            return sdk.authMod.reload(sdk.auth.currentUser).then(function () {
-                if (sdk.auth.currentUser.emailVerified) {
-                    try { localStorage.setItem('nxl_email_verified', '1'); } catch (e) {}
+        // ROOT FIX: the old version only set a localStorage flag when
+        // the SDK user was verified, but never wrote emailVerified
+        // back to authObj.currentUser — the plain local object that
+        // checkEmailVerificationNow and the poller actually read.
+        // So the check saw stale `false` forever, even after the user
+        // clicked the real Firebase link. This version syncs the
+        // verified state onto the local user object AND the local
+        // accounts record, and throws real errors instead of
+        // silently resolving.
+        if (!navigator.onLine) return Promise.reject(err('auth/network-request-failed', 'لا يوجد اتصال بالإنترنت — أعد المحاولة بعد عودة النت'));
+        return loadSdk().then(function () {
+            return waitForSdkUser(5000);
+        }).then(function (sdkUser) {
+            if (!sdkUser) throw err('auth/no-current-user', 'لا توجد جلسة Firebase حقيقية — سجّل خروجك ثم سجّل دخولك بالإيميل وأنت متصل بالإنترنت');
+            return sdk.authMod.reload(sdkUser).then(function () {
+                var verified = !!sdkUser.emailVerified;
+                if (authObj.currentUser) authObj.currentUser.emailVerified = verified;
+                if (user && user !== authObj.currentUser) user.emailVerified = verified;
+                try {
+                    if (verified) localStorage.setItem('nxl_email_verified', '1');
+                    else localStorage.removeItem('nxl_email_verified');
+                } catch (e) {}
+                var email = String((sdkUser.email || (authObj.currentUser && authObj.currentUser.email) || '')).toLowerCase();
+                if (email) {
+                    NXLStore.get('accounts', email).then(function (acc) {
+                        if (acc) NXLStore.put('accounts', Object.assign({}, acc, { emailVerified: verified })).catch(function () {});
+                    }).catch(function () {});
                 }
-            }).catch(function () {});
-        }
-        return Promise.resolve();
+            });
+        }).catch(function (e) {
+            if (e && e.code && String(e.code).indexOf('auth/') === 0) throw e;
+            throw err('auth/network-request-failed', 'تعذّر التحقق من التفعيل — تأكد من الإنترنت وحاول مجدداً');
+        });
     }
     function signOut(auth) {
         try { localStorage.removeItem('nxl_cached_uid'); } catch (e) {}

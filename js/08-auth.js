@@ -263,7 +263,10 @@
             try {
                 const cred = await createUserWithEmailAndPassword(auth, email, pass);
                 if (cred?.user) {
-                    await sendEmailVerification(cred.user).catch(() => {});
+                    // Surface real send failures instead of swallowing
+                    // them: the old .catch(()=>{}) let the UI imply a
+                    // link was sent when nothing was ever sent.
+                    await sendEmailVerification(cred.user).catch((e) => { showToast(`⚠️ ${firebaseErrorMessage(e)}`); });
                 }
                 if (rawUname && cred?.user?.uid) {
                     const existingSnap = await get(child(ref(db), `usernames/${rawUname}`)).catch(() => null);
@@ -532,7 +535,9 @@
                 'auth/user-not-found': 'لا يوجد حساب بهذا البريد',
                 'auth/wrong-password': 'كلمة المرور غير صحيحة',
                 'auth/invalid-credential': 'البيانات أو كلمة المرور غير صحيحة',
-                'auth/network-request-failed': 'مشكلة في الاتصال بالإنترنت'
+                'auth/network-request-failed': 'مشكلة في الاتصال بالإنترنت',
+                'auth/no-current-user': 'لا توجد جلسة تحقق حقيقية — سجّل خروجك ثم سجّل دخولك بالإيميل وأنت متصل بالإنترنت',
+                'auth/too-many-requests': 'طلبات كثيرة — انتظر دقيقة وحاول مجدداً'
             };
             return messages[code] || err?.message || 'حدث خطأ غير متوقع';
         }
