@@ -8318,10 +8318,10 @@ ${chUrl}`;
                 let aiReplyText = '';
                 if (runtimeGeminiKey) {
                     const endpointsToTry = [
-                        { url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', useHeader: true },
+                        { url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', useHeader: true },
+                        { url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent', useHeader: true },
                         { url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', useHeader: true },
-                        { url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(runtimeGeminiKey)}`, useHeader: false },
-                        { url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(runtimeGeminiKey)}`, useHeader: false }
+                        { url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', useHeader: true }
                     ];
                     for (const ep of endpointsToTry) {
                         const hdrs = { 'Content-Type': 'application/json' };
