@@ -1374,16 +1374,19 @@
                 resEl.textContent = '⏳ جاري اختبار الاتصال بـ Gemini API...';
             }
             const endpoints = [
-                { name: 'AI Studio (2.5 Flash)', url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyVal)}` },
-                { name: 'AI Studio (2.0 Flash)', url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(keyVal)}` },
-                { name: 'Vertex Express (2.5 Flash)', url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyVal)}` }
+                { name: 'AI Studio (2.5 Flash)', url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', useHeader: true },
+                { name: 'AI Studio (Flash Latest)', url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', useHeader: true },
+                { name: 'AI Studio (2.0 Flash)', url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(keyVal)}`, useHeader: false },
+                { name: 'Vertex Express (2.5 Flash)', url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyVal)}`, useHeader: false }
             ];
-            let lastErr = '';
+            const errs = [];
             for (const ep of endpoints) {
                 try {
+                    const hdrs = { 'Content-Type': 'application/json' };
+                    if (ep.useHeader) hdrs['x-goog-api-key'] = keyVal;
                     const r = await fetch(ep.url, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: hdrs,
                         body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'قل: شغال تمام' }] }] })
                     });
                     const data = await r.json().catch(() => ({}));
@@ -1395,14 +1398,14 @@
                         }
                         return;
                     }
-                    lastErr = data?.error?.message || `HTTP ${r.status}`;
+                    errs.push(`${ep.name}: ${data?.error?.message || 'HTTP ' + r.status}`);
                 } catch (e) {
-                    lastErr = e.message || 'خطأ شبكة';
+                    errs.push(`${ep.name}: ${e.message || 'خطأ شبكة'}`);
                 }
             }
             if (resEl) {
-                resEl.className = 'text-xs font-bold rounded-xl p-2.5 bg-rose-950/40 border border-rose-500/40 text-rose-300';
-                resEl.textContent = `❌ المفتاح لم يعمل: ${lastErr}`;
+                resEl.className = 'text-xs font-bold rounded-xl p-2.5 bg-rose-950/40 border border-rose-500/40 text-rose-300 whitespace-pre-line';
+                resEl.textContent = `❌ المفتاح لم يعمل:\n${errs[0] || ''}`;
             }
         });
 
