@@ -16,7 +16,7 @@
    v32 adds js/ai.js (+ js/features2.js, missing before) for the Gemini/local assistant.
    Fonts are embedded as base64 in css/fonts.css (4 unique woff2), so no separate font files are precached.
 */
-var CACHE_NAME = 'nxl-ultimate-cache-v32';
+var CACHE_NAME = 'nxl-ultimate-cache-v33';
 var CORE_ASSETS = [
   './',
   './Nxl.html',
