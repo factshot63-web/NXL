@@ -8268,15 +8268,13 @@ ${chUrl}`;
             }
 
             let runtimeGeminiKey = (localStorage.getItem('nxl_gemini_api_key') || '').trim();
-            if (!runtimeGeminiKey) {
-                try {
-                    const kSnap = await get(child(ref(db), 'admin_config/geminiApiKey'));
-                    if (kSnap.exists() && kSnap.val()) {
-                        runtimeGeminiKey = String(kSnap.val()).trim();
-                        localStorage.setItem('nxl_gemini_api_key', runtimeGeminiKey);
-                    }
-                } catch (_) {}
-            }
+            try {
+                const kSnap = await get(child(ref(db), 'admin_config/geminiApiKey'));
+                if (kSnap.exists() && kSnap.val()) {
+                    runtimeGeminiKey = String(kSnap.val()).trim();
+                    localStorage.setItem('nxl_gemini_api_key', runtimeGeminiKey);
+                }
+            } catch (_) {}
             const contextualQuery = resolveContextualPrompt(rawText);
             const box = document.getElementById('ai-messages-box');
             const sendBtn = document.getElementById('send-ai-btn');
