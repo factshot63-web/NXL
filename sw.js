@@ -12,8 +12,11 @@
        DuckDuckGo, DiceBear): NOT intercepted — the app code handles
        their absence (local-first adapter + .catch() fallbacks).
    Version bump v29 -> v30 deletes the old cache on activate.
+   v31 adds the self-hosted fonts (css/fonts.css + fonts/*.woff2).
+   v32 adds js/ai.js (+ js/features2.js, missing before) for the Gemini/local assistant.
+   Fonts are embedded as base64 in css/fonts.css (4 unique woff2), so no separate font files are precached.
 */
-var CACHE_NAME = 'nxl-ultimate-cache-v30';
+var CACHE_NAME = 'nxl-ultimate-cache-v32';
 var CORE_ASSETS = [
   './',
   './Nxl.html',
@@ -21,6 +24,7 @@ var CORE_ASSETS = [
   './image.png',
   './css/tailwind.css',
   './css/app.css',
+  './css/fonts.css',
   './js/store.js',
   './js/firebase-adapter.js',
   './js/00-utils.js',
@@ -42,6 +46,9 @@ var CORE_ASSETS = [
   './js/16-extras.js',
   './js/17-finish.js',
   './js/features.js',
+  './js/features2.js',
+  './js/ai.js',
+  './js/nxl-config.local.js',
   './js/boot.js',
   './admin.html',
   './game.html'
@@ -88,7 +95,7 @@ self.addEventListener('fetch', function (event) {
 
   var isNavigate = event.request.mode === 'navigate';
   var isLocalAsset = url.origin === self.location.origin &&
-    (/\.(png|jpg|jpeg|webp|svg|css|js|mjs|json|html)$/i.test(url.pathname) || url.pathname === '/' || url.pathname === '');
+    (/\.(png|jpg|jpeg|webp|svg|css|js|mjs|json|html|woff|woff2|ttf|otf)$/i.test(url.pathname) || url.pathname === '/' || url.pathname === '');
 
   if (isNavigate || isLocalAsset) {
     event.respondWith(

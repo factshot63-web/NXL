@@ -14,8 +14,10 @@
     <!-- OFFLINE-FIRST: no CDN. Tailwind is a local subset generated
          from the classes actually used (css/tailwind.css, see
          tools/generate_tailwind.py); app styles are css/app.css.
-         Google Fonts removed: 'Cairo' stays first in the font stack
-         in css/app.css and falls back to system sans-serif offline. -->
+         Fonts are self-hosted: Cairo + Aref Ruqaa woff2 in fonts/,
+         declared in css/fonts.css (loaded first so @font-face is
+         ready before app styles use 'Cairo'). -->
+    <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/tailwind.css">
     <link rel="stylesheet" href="css/app.css">
     <style>html{background:#060609}html.nxl-is-offline #nxl-offline-banner{outline:1px solid rgba(255,255,255,.25)}</style>
@@ -2338,6 +2340,9 @@
     <script defer src="js/16-extras.js"></script>
     <script defer src="js/17-finish.js"></script>
     <script defer src="js/features.js"></script>
+    <script defer src="js/features2.js"></script>
+    <script defer src="js/features3.js"></script>
+    <script defer src="js/ai.js"></script>
     <script defer src="js/boot.js"></script>
 </body>
 </html>
