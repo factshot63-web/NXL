@@ -1,140 +1,124 @@
-const CACHE_NAME = 'nxl-ultimate-cache-v29';
-const CORE_ASSETS = [
+/* NXL service worker v30 — cache-first, fully offline (rewritten).
+   The original sw.js (v29) cached CDN URLs (Tailwind, Google Fonts,
+   Firebase SDK) with cache.add() at install time. On a first visit
+   WITHOUT network those adds fail, and — worse — the app shell itself
+   depended on those CDNs at runtime, so the app could never boot
+   offline. This version caches ONLY local files (all of them are in
+   the repo now), so install succeeds with zero network, and the shell
+   never waits on the network:
+     - navigation + same-origin HTML: cache-first, background refresh
+     - local CSS/JS/images/fonts: cache-first, background refresh
+     - live-data hosts (Firebase RTDB/Auth, iTunes, Deezer, Wikipedia,
+       DuckDuckGo, DiceBear): NOT intercepted — the app code handles
+       their absence (local-first adapter + .catch() fallbacks).
+   Version bump v29 -> v30 deletes the old cache on activate.
+*/
+var CACHE_NAME = 'nxl-ultimate-cache-v30';
+var CORE_ASSETS = [
   './',
-  './Nxl',
-  './index.html',
+  './Nxl.html',
   './manifest.json',
   './image.png',
-  'https://cdn.tailwindcss.com',
-  'https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@300;400;600;700;900&display=swap',
-  'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js',
-  'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js',
-  'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js'
+  './css/tailwind.css',
+  './css/app.css',
+  './js/store.js',
+  './js/firebase-adapter.js',
+  './js/00-utils.js',
+  './js/01-config.js',
+  './js/02-ui-core.js',
+  './js/03-state.js',
+  './js/04-notify-avatars.js',
+  './js/05-verify-hearts.js',
+  './js/06-wallet.js',
+  './js/07-love.js',
+  './js/08-auth.js',
+  './js/09-app-init.js',
+  './js/10-feed.js',
+  './js/11-social.js',
+  './js/12-chat.js',
+  './js/13-games.js',
+  './js/14-stories.js',
+  './js/15-tools.js',
+  './js/16-extras.js',
+  './js/17-finish.js',
+  './js/features.js',
+  './js/boot.js',
+  './admin.html',
+  './game.html'
 ];
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', function (event) {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(
-        CORE_ASSETS.map((asset) =>
-          cache.add(new Request(asset, { mode: asset.startsWith('http') ? 'cors' : 'same-origin' })).catch(() =>
-            cache.add(asset).catch(() => {})
-          )
-        )
-      )
-    )
+    caches.open(CACHE_NAME).then(function (cache) {
+      return Promise.allSettled(CORE_ASSETS.map(function (asset) {
+        return cache.add(asset).catch(function () { /* missing file must not fail install */ });
+      }));
+    })
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener('activate', function (event) {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE_NAME; }).map(function (k) { return caches.delete(k); }));
+    })
   );
   self.clients.claim();
 });
 
-function fetchWithTimeout(request, timeoutMs = 2500) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('timeout')), timeoutMs);
-    fetch(request)
-      .then((res) => {
-        clearTimeout(timer);
-        resolve(res);
-      })
-      .catch((err) => {
-        clearTimeout(timer);
-        reject(err);
-      });
-  });
+var LIVE_HOSTS = [
+  'firebaseio.com', 'identitytoolkit.googleapis.com', 'securetoken.googleapis.com',
+  'firestore.googleapis.com', 'itunes.apple.com', 'deezer.com',
+  'wikipedia.org', 'duckduckgo.com', 'api.dicebear.com', 'gstatic.com',
+  'googleapis.com', 'instagram.com'
+];
+
+function isLiveHost(hostname) {
+  return LIVE_HOSTS.some(function (h) { return hostname.indexOf(h) !== -1; });
 }
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
+  var url;
+  try { url = new URL(event.request.url); } catch (e) { return; }
+  // Live-data / third-party hosts: let the browser handle it; the app
+  // treats failures as "offline" and uses local data instead.
+  if (isLiveHost(url.hostname)) return;
 
-  const url = new URL(event.request.url);
+  var isNavigate = event.request.mode === 'navigate';
+  var isLocalAsset = url.origin === self.location.origin &&
+    (/\.(png|jpg|jpeg|webp|svg|css|js|mjs|json|html)$/i.test(url.pathname) || url.pathname === '/' || url.pathname === '');
 
-  // مسارات البيانات الحية فقط تفضل على الشبكة مباشرة
-  if (
-    url.hostname.includes('firebaseio.com') ||
-    url.hostname.includes('identitytoolkit.googleapis.com') ||
-    url.hostname.includes('securetoken.googleapis.com') ||
-    url.hostname.includes('itunes.apple.com') ||
-    url.hostname.includes('deezer.com') ||
-    url.hostname.includes('wikipedia.org') ||
-    url.hostname.includes('duckduckgo.com')
-  ) {
-    return;
-  }
-
-  // مكتبات التشغيل (Firebase SDK, Tailwind, Google Fonts) + الصور والملفات الثابتة: من الكاش أولاً مع تحديث في الخلفية
-  const isCdnRuntime =
-    url.hostname === 'www.gstatic.com' ||
-    url.hostname === 'cdn.tailwindcss.com' ||
-    url.hostname === 'fonts.googleapis.com' ||
-    url.hostname === 'fonts.gstatic.com';
-
-  const isStaticAsset =
-    /\.(png|jpg|jpeg|webp|svg|css|js|mjs|woff2?)$/i.test(url.pathname) ||
-    url.pathname.endsWith('manifest.json');
-
-  if (isCdnRuntime || (isStaticAsset && url.origin === self.location.origin)) {
+  if (isNavigate || isLocalAsset) {
     event.respondWith(
-      caches.match(event.request).then((cached) => {
-        const netFetch = fetch(event.request)
-          .then((res) => {
-            if (res && (res.status === 200 || res.type === 'opaque')) {
-              const clone = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(event.request, clone)).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || netFetch;
-      })
-    );
-    return;
-  }
-
-  // صفحات HTML: محاولة سريعة من الشبكة (2.5 ثانية حد أقصى) ثم فتح فوري من الكاش بدون نت
-  if (event.request.mode === 'navigate' || url.origin === self.location.origin) {
-    event.respondWith(
-      fetchWithTimeout(event.request, 2500)
-        .then((response) => {
-          if (response && response.status === 200 && url.origin === self.location.origin) {
-            const responseClone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone)).catch(() => {});
+      caches.match(event.request, { ignoreSearch: true }).then(function (cached) {
+        var network = fetch(event.request).then(function (res) {
+          if (res && res.status === 200) {
+            var copy = res.clone();
+            caches.open(CACHE_NAME).then(function (c) { c.put(event.request, copy).catch(function () {}); }).catch(function () {});
           }
-          return response;
-        })
-        .catch(() =>
-          caches.match(event.request, { ignoreSearch: true }).then(
-            (cached) =>
-              cached ||
-              caches.match('./Nxl', { ignoreSearch: true }) ||
-              caches.match('./index.html', { ignoreSearch: true }) ||
-              caches.match('./', { ignoreSearch: true })
-          )
-        )
+          return res;
+        }).catch(function () { return cached; });
+        // Cache-first: instant offline render; network only refreshes the cache.
+        if (cached) { network.catch(function () {}); return cached; }
+        return network.then(function (res) {
+          if (res) return res;
+          return caches.match('./Nxl.html', { ignoreSearch: true });
+        });
+      })
     );
   }
 });
 
-// فتح التطبيق عند الضغط على أي إشعار
-self.addEventListener('notificationclick', (event) => {
+self.addEventListener('notificationclick', function (event) {
   event.notification.close();
   event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const client of list) {
-        if ('focus' in client) return client.focus();
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        if ('focus' in list[i]) return list[i].focus();
       }
-      if (clients.openWindow) return clients.openWindow('./Nxl');
+      if (clients.openWindow) return clients.openWindow('./Nxl.html');
     })
   );
 });
