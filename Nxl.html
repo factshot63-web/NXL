@@ -488,24 +488,6 @@
         </div>
     </div>
 
-    <!-- شاشة تأكيد البريد الإلكتروني الحقيقي -->
-    <div id="verify-email-screen" class="fixed inset-0 z-[55] hidden flex flex-col items-center justify-center bg-[#060609]/95 backdrop-blur-xl px-6 safe-screen-top">
-        <div class="text-center max-w-sm w-full liquid-glass p-7 rounded-3xl border-amber-400/50 lg-sheet-enter space-y-4">
-            <div class="w-16 h-16 mx-auto rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-3xl shadow-lg">📧</div>
-            <div class="space-y-1">
-                <h2 class="text-lg font-black text-white">تأكيد البريد الإلكتروني</h2>
-                <p class="text-[11px] text-gray-300 leading-relaxed">تم إرسال رابط التفعيل إلى بريدك الحقيقي:</p>
-                <p id="verify-email-address" class="text-xs font-black text-amber-300 break-all" dir="ltr"></p>
-                <p class="text-[10px] text-gray-400 leading-relaxed pt-1">افتح البريد واضغط على رابط التفعيل (لو موصلش شوف مجلد الرسائل غير المرغوب فيها Spam)، وبعدها اضغط "تم التفعيل".</p>
-            </div>
-            <div class="space-y-2">
-                <button type="button" onclick="window.checkEmailVerificationNow()" class="w-full py-3 gradient-bg text-white font-black text-xs rounded-full interactive-press">✅ تم التفعيل — دخول الآن</button>
-                <button type="button" onclick="window.resendVerificationEmailNow()" class="w-full py-2.5 lg-pill text-cyan-200 font-bold text-xs">📩 إعادة إرسال رابط التفعيل</button>
-                <button type="button" onclick="window.logoutFromVerifyScreen()" class="w-full py-2 text-[11px] text-rose-300 font-bold underline">↩️ تغيير البريد / تسجيل الخروج</button>
-            </div>
-        </div>
-    </div>
-
     <!-- شاشة إعداد الملف الشخصي -->
     <div id="setup-profile-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060609]/90 backdrop-blur-md px-6 hidden safe-screen-top">
         <div class="max-w-sm w-full liquid-glass p-6 rounded-3xl border border-[#ff7300] shadow-2xl lg-sheet-enter">
@@ -1075,6 +1057,24 @@
                     <p class="text-[9px] text-gray-400">سؤال عشوائي سريع للأصحاب</p>
                 </button>
 
+                <button type="button" onclick="window.openAiPersonalityModal()" class="liquid-glass p-3.5 rounded-3xl border-purple-500/45 text-right interactive-press hover:border-purple-400 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🧠</span>
+                        <span class="lg-pill text-[8px] text-purple-200 px-2 py-0.5 font-black">AI</span>
+                    </div>
+                    <h3 class="text-xs font-black text-white">محلل شخصيتك</h3>
+                    <p class="text-[9px] text-gray-400">تحليل مودك وشخصيتك بالذكاء الاصطناعي</p>
+                </button>
+
+                <button type="button" onclick="window.openAiMessageWriterModal()" class="liquid-glass p-3.5 rounded-3xl border-rose-500/45 text-right interactive-press hover:border-rose-400 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">💌</span>
+                        <span class="lg-pill text-[8px] text-rose-200 px-2 py-0.5 font-black">AI</span>
+                    </div>
+                    <h3 class="text-xs font-black text-white">كاتب الرسائل الذكي</h3>
+                    <p class="text-[9px] text-gray-400">يكتبلك تهنئة أو اعتذار أو رد شيك</p>
+                </button>
+
                 <button type="button" onclick="window.openFortuneAuraModal()" class="liquid-glass p-3.5 rounded-3xl border-cyan-500/45 text-right interactive-press hover:border-cyan-400 space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="text-2xl">🔮</span>
@@ -1615,6 +1615,18 @@
                     </div>
                 </div>
                 <span class="lg-pill text-[10px] text-pink-200 px-3 py-1 font-bold">دردشة AI 🤖</span>
+            </div>
+
+            <!-- بطاقة صديقك الافتراضي في الشاتات -->
+            <div id="ai-friend-entry-card" onclick="window.openAiFriendEntry()" class="liquid-glass p-2.5 rounded-3xl border-emerald-500/45 flex items-center justify-between cursor-pointer hover:border-emerald-400 transition interactive-press">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="ai-friend-card-avatar" class="w-10 h-10 rounded-full overflow-hidden border border-emerald-400/50 bg-emerald-950/50 flex items-center justify-center text-lg shrink-0 shadow-md">🫂</div>
+                    <div class="min-w-0">
+                        <h4 id="ai-friend-card-title" class="font-bold text-white text-xs truncate">صديقك المفضل</h4>
+                        <p id="ai-friend-card-sub" class="text-[9px] text-emerald-300 font-semibold truncate">اضغط لإنشاء صديقك وتكلمه كأنه صاحبك الحقيقي ✨</p>
+                    </div>
+                </div>
+                <span id="ai-friend-card-badge" class="lg-pill text-[10px] text-emerald-200 px-3 py-1 font-bold shrink-0">إنشاء ✨</span>
             </div>
 
             <div id="confession-chat-threads-list" class="space-y-1.5 text-xs"></div>
@@ -2692,6 +2704,122 @@
         </div>
     </div>
 
+    <!-- مودال إعداد وإنشاء "صديقك" -->
+    <div id="ai-friend-setup-modal" class="fixed inset-0 bg-black/85 z-[90] flex items-center justify-center hidden px-4 backdrop-blur-md" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-emerald-500/50 p-5 shadow-2xl relative space-y-3 max-h-[88vh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="text-sm font-black text-emerald-300">🫂 صمّم صديقك الخاص</h3>
+                <button type="button" onclick="document.getElementById('ai-friend-setup-modal').classList.add('hidden')" class="lg-circle w-7 h-7 text-gray-200 text-lg">&times;</button>
+            </div>
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="text-[10px] text-gray-300 font-bold block mb-1">تحب تسميه إيه؟</label>
+                    <input type="text" id="aif-name-input" maxlength="20" placeholder="مثال: كريم، سارة، لؤي، ميرنا..." class="w-full bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-white text-xs focus:outline-none focus:border-emerald-400">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] text-gray-300 font-bold block mb-1">النوع</label>
+                        <select id="aif-gender-select" class="w-full bg-black/45 border border-white/15 rounded-full px-3 py-2 text-white text-xs">
+                            <option value="male" class="bg-[#12121a]">👦 ولد (صاحبي)</option>
+                            <option value="female" class="bg-[#12121a]">👧 بنت (صاحبتي)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-300 font-bold block mb-1">اللهجة والأسلوب</label>
+                        <select id="aif-dialect-select" class="w-full bg-black/45 border border-white/15 rounded-full px-3 py-2 text-white text-xs">
+                            <option value="مصري شبابي طبيعي" class="bg-[#12121a]">🇪🇬 مصري شبابي</option>
+                            <option value="مصري هادي وودود" class="bg-[#12121a]">💛 مصري رايق</option>
+                            <option value="خليجي لطيف" class="bg-[#12121a]">✨ خليجي ودي</option>
+                            <option value="عربي بسيط ولطيف" class="bg-[#12121a]">🌍 عربي بسيط</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-300 font-bold block mb-1">شخصيته وطبعُه معاك</label>
+                    <select id="aif-personality-select" class="w-full bg-black/45 border border-white/15 rounded-full px-3 py-2 text-white text-xs">
+                        <option value="دمه خفيف وبيهزر وبيحكي كأنه صاحب عمرك" class="bg-[#12121a]">😂 دمه خفيف وبيهزر</option>
+                        <option value="بيسمعلك ويفضفض معاك ويطمنك بحنية" class="bg-[#12121a]">🫂 بيسمعلك وبيطمنك</option>
+                        <option value="حماسي وبيشجعك ويديك طاقة إيجابية" class="bg-[#12121a]">🔥 حماسي وبيشجعك</option>
+                        <option value="ذكي وحكيم وبيديك نصائح عملية" class="bg-[#12121a]">🧠 حكيم وبيديك نصائح</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-300 font-bold block mb-1">اهتماماته أو حاجات يحب يتكلم فيها (اختياري)</label>
+                    <input type="text" id="aif-interests-input" maxlength="80" placeholder="مثال: الكورة، الأغاني، الأفلام، الجيمنج، الفضفضة..." class="w-full bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-white text-xs focus:outline-none focus:border-emerald-400">
+                </div>
+                <button type="button" onclick="window.saveAndCreateAiFriend()" class="w-full py-2.5 gradient-bg rounded-full text-xs font-black text-white shadow-lg">✨ إنشاء صديقي وبدء الشات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة شات "صديقك" كأنه شات خاص حقيقي -->
+    <div id="ai-friend-chat-modal" class="fixed inset-0 z-[91] bg-[#060609] flex flex-col hidden safe-screen-top">
+        <header class="nxl-header-glass px-3 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" onclick="document.getElementById('ai-friend-chat-modal').classList.add('hidden')" class="lg-circle w-8 h-8 text-white text-base font-bold shrink-0">➜</button>
+                <div class="relative shrink-0">
+                    <div id="aif-chat-avatar" class="w-9 h-9 rounded-full overflow-hidden border border-emerald-400/60 bg-emerald-950/40 flex items-center justify-center text-base">🫂</div>
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-400 border border-[#060609] rounded-full"></span>
+                </div>
+                <div class="min-w-0">
+                    <h3 id="aif-chat-name" class="text-xs font-black text-white truncate">صديقك</h3>
+                    <p id="aif-chat-status" class="text-[9.5px] text-emerald-300 font-bold truncate">متصل الآن</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="window.triggerAiFriendIcebreaker()" class="lg-pill px-2.5 py-1 text-[10px] font-bold text-amber-200" title="افتح موضوع جديد">🎲 موضوع</button>
+                <button type="button" onclick="window.openAiFriendSetup(true)" class="lg-circle w-8 h-8 text-xs text-gray-200" title="تعديل شخصية صديقك">⚙️</button>
+                <button type="button" onclick="window.clearAiFriendHistory()" class="lg-circle w-8 h-8 text-xs text-rose-300" title="مسح المحادثة">🗑️</button>
+            </div>
+        </header>
+
+        <div id="aif-messages-box" class="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar bg-[#060609]"></div>
+
+        <div class="p-2.5 safe-bottom-bar bg-black/40 border-t border-white/10 flex gap-2 items-center shrink-0">
+            <input type="text" id="aif-msg-input" placeholder="ابعت رسالة لصاحبك..." class="flex-1 bg-black/45 nxl-scalable-text rounded-full px-4 py-2.5 text-white focus:outline-none border border-white/15 focus:border-emerald-400">
+            <button type="button" id="aif-send-btn" onclick="window.sendMessageToAiFriend()" class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center text-white font-bold shrink-0">🚀</button>
+        </div>
+    </div>
+
+    <!-- ميزة جديدة 3: محلل الشخصية بالذكاء الاصطناعي -->
+    <div id="ai-personality-modal" class="fixed inset-0 bg-black/85 z-[87] flex items-center justify-center hidden px-4 backdrop-blur-md" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-purple-500/50 p-4 shadow-2xl relative space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="text-sm font-black text-purple-300">🧠 محلل شخصيتك بالـ AI</h3>
+                <button type="button" onclick="document.getElementById('ai-personality-modal').classList.add('hidden')" class="lg-circle w-7 h-7 text-gray-200 text-lg">&times;</button>
+            </div>
+            <input type="text" id="ai-pers-input" placeholder="اوصف يومك أو مودك في 3 كلمات (اختياري)..." class="w-full bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none">
+            <button type="button" id="ai-pers-run-btn" onclick="window.runAiPersonalityAnalysis()" class="w-full py-2.5 gradient-bg rounded-full text-xs font-black text-white">✨ حلّل شخصيتي دلوقتي</button>
+            <div id="ai-pers-result-box" class="hidden bg-black/40 border border-purple-400/35 rounded-2xl p-3 space-y-2 text-xs text-gray-100 leading-relaxed">
+                <p id="ai-pers-result-text"></p>
+                <button type="button" onclick="window.shareAiPersonalityToFeed()" class="w-full py-1.5 lg-pill text-[11px] font-black text-pink-200">📣 انشر التحليل في الرئيسية</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ميزة جديدة 4: كاتب الرسائل والاعتذارات الذكي -->
+    <div id="ai-message-writer-modal" class="fixed inset-0 bg-black/85 z-[87] flex items-center justify-center hidden px-4 backdrop-blur-md" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-rose-500/50 p-4 shadow-2xl relative space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="text-sm font-black text-rose-300">💌 كاتب الرسائل الذكي</h3>
+                <button type="button" onclick="document.getElementById('ai-message-writer-modal').classList.add('hidden')" class="lg-circle w-7 h-7 text-gray-200 text-lg">&times;</button>
+            </div>
+            <select id="ai-writer-type" class="w-full bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white">
+                <option value="رسالة اعتذار لطيفة ومصالحة" class="bg-[#12121a]">🤝 اعتذار ومصالحة</option>
+                <option value="رسالة تهنئة فخمة" class="bg-[#12121a]">🎉 تهنئة بمناسبة</option>
+                <option value="رسالة صباحية أو مسائية دافية" class="bg-[#12121a]">☀️ صباحية / مسائية</option>
+                <option value="رد شيك ومقنع" class="bg-[#12121a]">✨ رد شيك</option>
+                <option value="رسالة إعجاب خفيفة ولطيفة" class="bg-[#12121a]">💘 رسالة لطيفة للكراش</option>
+            </select>
+            <input type="text" id="ai-writer-hint" placeholder="تفاصيل صغيرة (مثال: لصاحبي عشان اتأخرت عليه)..." class="w-full bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none">
+            <button type="button" id="ai-writer-run-btn" onclick="window.runAiMessageWriter()" class="w-full py-2.5 gradient-bg rounded-full text-xs font-black text-white">✍️ اكتبلي الرسالة</button>
+            <div id="ai-writer-result-box" class="hidden bg-black/40 border border-rose-400/35 rounded-2xl p-3 space-y-2 text-xs text-white">
+                <p id="ai-writer-result-text" class="leading-relaxed whitespace-pre-line"></p>
+                <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('ai-writer-result-text').innerText); showToast('📋 تم نسخ الرسالة!');" class="w-full py-1.5 lg-pill text-[11px] font-black text-emerald-200">📋 نسخ الرسالة</button>
+            </div>
+        </div>
+    </div>
+
     <!-- شريط التنقل السفلي -->
     <nav id="nxl-bottom-nav" class="nxl-liquid-nav" aria-label="التنقل الرئيسي">
         <div id="nav-liquid-lens"></div>
@@ -2727,7 +2855,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, reload, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getDatabase, ref, set, update, push, onValue, get, child, query, limitToLast, remove, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         /* ==================== 1. الإعدادات والثوابت ==================== */
@@ -5023,106 +5151,17 @@
             if (e.target.closest('button') || e.target.closest('.interactive-press')) playAppSound('click');
         });
 
-        const BLOCKED_EMAIL_DOMAINS = new Set([
-            'test.com', 'example.com', 'example.org', 'example.net', 'fake.com', 'fakemail.com',
-            'tempmail.com', 'temp-mail.org', 'temp-mail.io', '10minutemail.com', '10minutemail.net',
-            'guerrillamail.com', 'guerrillamail.org', 'guerrillamail.net', 'sharklasers.com',
-            'mailinator.com', 'yopmail.com', 'yopmail.fr', 'trashmail.com', 'trashmail.net',
-            'getnada.com', 'dispostable.com', 'maildrop.cc', 'mohmal.com', 'throwawaymail.com',
-            'mintemail.com', 'emailondeck.com', 'fakeinbox.com', 'burnermail.io', 'tempail.com',
-            'moakt.com', 'mytemp.email', 'mailnesia.com', 'spamgourmet.com', 'asdf.com', 'aaa.com'
-        ]);
-        function isDisposableOrFakeEmail(email) {
-            const clean = String(email || '').trim().toLowerCase();
-            if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(clean)) return true;
-            const parts = clean.split('@');
-            const local = parts[0] || '';
-            const domain = parts[1] || '';
-            if (local.length < 2 || BLOCKED_EMAIL_DOMAINS.has(domain)) return true;
-            const domainLabel = domain.split('.')[0] || '';
-            if (/^\d+$/.test(domainLabel) || domainLabel.length < 2) return true;
-            if (local === domainLabel && ['test', 'fake', 'demo', 'admin', 'asdf', 'user'].includes(local)) return true;
-            return false;
-        }
-
-        let verifyEmailPollTimer = null;
-        function stopVerifyEmailPolling() {
-            if (verifyEmailPollTimer) { clearInterval(verifyEmailPollTimer); verifyEmailPollTimer = null; }
-        }
-        function startVerifyEmailPolling() {
-            stopVerifyEmailPolling();
-            verifyEmailPollTimer = setInterval(async () => {
-                if (!auth.currentUser) return stopVerifyEmailPolling();
-                try {
-                    await reload(auth.currentUser);
-                    if (auth.currentUser.emailVerified) {
-                        stopVerifyEmailPolling();
-                        localStorage.setItem('nxl_email_verified', '1');
-                        document.getElementById('verify-email-screen')?.classList.add('hidden');
-                        location.reload();
-                    }
-                } catch (_) {}
-            }, 5000);
-        }
-
-        window.checkEmailVerificationNow = async () => {
-            if (!auth.currentUser) return;
-            window.showNxlLoader('جاري التحقق من التفعيل...');
-            try {
-                await reload(auth.currentUser);
-                if (auth.currentUser.emailVerified) {
-                    stopVerifyEmailPolling();
-                    localStorage.setItem('nxl_email_verified', '1');
-                    document.getElementById('verify-email-screen')?.classList.add('hidden');
-                    showToast('✅ تم تأكيد بريدك الإلكتروني بنجاح!');
-                    location.reload();
-                } else {
-                    showToast('⏳ البريد لم يُفعّل بعد — اضغط على الرابط في بريدك أو Spam');
-                }
-            } catch (e) {
-                showToast(`⚠️ ${firebaseErrorMessage(e)}`);
-            } finally {
-                window.hideNxlLoader();
-            }
-        };
-
-        window.resendVerificationEmailNow = async () => {
-            if (!auth.currentUser) return;
-            window.showNxlLoader('جاري إعادة إرسال الرابط...');
-            try {
-                await sendEmailVerification(auth.currentUser);
-                showToast('📧 تم إرسال رابط التفعيل من جديد — راجع بريدك والـ Spam');
-            } catch (e) {
-                showToast(`⚠️ ${firebaseErrorMessage(e)}`);
-            } finally {
-                window.hideNxlLoader();
-            }
-        };
-
-        window.logoutFromVerifyScreen = async () => {
-            stopVerifyEmailPolling();
-            localStorage.removeItem('nxl_email_verified');
-            localStorage.removeItem('nxl_cached_uid');
-            document.getElementById('verify-email-screen')?.classList.add('hidden');
-            await signOut(auth).catch(() => {});
-            location.reload();
-        };
-
         signupBtn.addEventListener('click', async () => {
             const email = document.getElementById('auth-email').value.trim();
             const pass = document.getElementById('auth-password').value;
             const rawUname = (authSignupUsernameInput?.value || '').trim().toLowerCase().replace(/^@/, '');
-            if (!email || pass.length < 6) return showToast("⚠️ بريد غير صحيح أو كلمة مرور أقل من 6 أحرف");
-            if (isDisposableOrFakeEmail(email)) return showToast("⚠️ استخدم بريد إلكتروني حقيقي (الإيميلات الوهمية والمؤقتة غير مسموحة)");
+            if (!email || !email.includes('@') || pass.length < 6) return showToast("⚠️ بريد غير صحيح أو كلمة مرور أقل من 6 أحرف");
             if (rawUname && !/^[a-z0-9_]{3,20}$/.test(rawUname)) return showToast("⚠️ اليوزرنيم إنجليزي وأرقام فقط (3-20)");
 
             signupBtn.disabled = true;
-            window.showNxlLoader('جاري إنشاء حسابك وإرسال رابط التفعيل...');
+            window.showNxlLoader('جاري إنشاء حسابك...');
             try {
                 const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                if (cred?.user) {
-                    await sendEmailVerification(cred.user).catch(() => {});
-                }
                 if (rawUname && cred?.user?.uid) {
                     const existingSnap = await get(child(ref(db), `usernames/${rawUname}`)).catch(() => null);
                     if (!existingSnap || !existingSnap.exists()) {
@@ -5223,22 +5262,7 @@
 
         onAuthStateChanged(auth, async (user) => {
             checkDirectConfessQuery().catch(() => {});
-            if (user && !user.emailVerified) {
-                localStorage.removeItem('nxl_email_verified');
-                localStorage.removeItem('nxl_cached_uid');
-                document.getElementById('auth-screen')?.classList.add('hidden');
-                document.getElementById('setup-profile-screen')?.classList.add('hidden');
-                hideNxlSplash();
-                const veAddr = document.getElementById('verify-email-address');
-                if (veAddr) veAddr.innerText = user.email || '';
-                document.getElementById('verify-email-screen')?.classList.remove('hidden');
-                startVerifyEmailPolling();
-                return;
-            }
-            stopVerifyEmailPolling();
-            document.getElementById('verify-email-screen')?.classList.add('hidden');
             if (user) {
-                localStorage.setItem('nxl_email_verified', '1');
                 localStorage.setItem('nxl_cached_uid', user.uid);
                 document.getElementById('auth-screen')?.classList.add('hidden');
                 hideNxlSplash();
@@ -5483,6 +5507,7 @@
         /* ==================== 15. تهيئة واجهة المستخدم ==================== */
         function initAppUI() {
             if (!userData) return;
+            if (typeof renderAiFriendEntryCard === 'function') renderAiFriendEntryCard();
 
             const myAvatar = resolveSafeAvatar(userData.avatarUrl, userData.privateGender, userData.username || userData.nickname || currentUser?.uid, userData);
             const verified = isUserVerified(userData);
@@ -11642,11 +11667,304 @@ ${APP_BASE_URL}`);
 شاركوني رأيكم!`;
         };
 
+        // ================= دالة مساعدة موحدة للاتصال بـ Gemini AI =================
+        async function callNxlGeminiApi(systemText, contentsArr, maxTokens = 500, temp = 0.85) {
+            let runtimeGeminiKey = (localStorage.getItem('nxl_gemini_api_key') || '').trim();
+            try {
+                const kSnap = await get(child(ref(db), 'admin_config/geminiApiKey'));
+                if (kSnap.exists() && kSnap.val()) {
+                    runtimeGeminiKey = String(kSnap.val()).trim();
+                    localStorage.setItem('nxl_gemini_api_key', runtimeGeminiKey);
+                }
+            } catch (_) {}
+            if (!runtimeGeminiKey) return '';
+            const payload = {
+                systemInstruction: { parts: [{ text: systemText }] },
+                contents: contentsArr,
+                generationConfig: { temperature: temp, maxOutputTokens: maxTokens }
+            };
+            const endpointsToTry = [
+                'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+                'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent',
+                'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',
+                'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+            ];
+            for (const url of endpointsToTry) {
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': runtimeGeminiKey },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        const txt = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+                        if (txt) return txt;
+                    }
+                } catch (_) {}
+            }
+            return '';
+        }
+
+        // ================= ميزة "صديقك" الافتراضي في الشاتات =================
+        function getAiFriendConfigKey() { return `nxl_ai_friend_cfg_${currentUser?.uid || 'guest'}`; }
+        function getAiFriendMsgsKey() { return `nxl_ai_friend_msgs_${currentUser?.uid || 'guest'}`; }
+
+        function loadAiFriendConfig() {
+            try {
+                const raw = localStorage.getItem(getAiFriendConfigKey());
+                return raw ? JSON.parse(raw) : (userData?.aiFriendConfig || null);
+            } catch (_) { return null; }
+        }
+        function loadAiFriendMsgs() {
+            try {
+                const raw = localStorage.getItem(getAiFriendMsgsKey());
+                return raw ? JSON.parse(raw) : [];
+            } catch (_) { return []; }
+        }
+        function saveAiFriendMsgs(msgs) {
+            try { localStorage.setItem(getAiFriendMsgsKey(), JSON.stringify(msgs.slice(-40))); } catch (_) {}
+        }
+
+        function getAiFriendAvatarUrl(cfg) {
+            const seed = encodeURIComponent(`nxl_friend_${cfg?.name || 'buddy'}_${cfg?.gender || 'male'}`);
+            return `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}`;
+        }
+
+        function renderAiFriendEntryCard() {
+            const cfg = loadAiFriendConfig();
+            const titleEl = document.getElementById('ai-friend-card-title');
+            const subEl = document.getElementById('ai-friend-card-sub');
+            const badgeEl = document.getElementById('ai-friend-card-badge');
+            const avEl = document.getElementById('ai-friend-card-avatar');
+            if (!titleEl || !subEl) return;
+            if (!cfg || !cfg.name) {
+                titleEl.innerText = 'صديقك المفضل';
+                subEl.innerText = 'اضغط لإنشاء صديقك وتكلمه كأنه صاحبك الحقيقي ✨';
+                if (badgeEl) badgeEl.innerText = 'إنشاء ✨';
+                if (avEl) avEl.innerHTML = '🫂';
+                return;
+            }
+            const msgs = loadAiFriendMsgs();
+            const lastMsg = msgs.length ? msgs[msgs.length - 1].text : `متصل الآن • ${cfg.personality?.split(' ')[0] || 'صديقك'}`;
+            titleEl.innerText = `${cfg.name} (صديقك)`;
+            subEl.innerText = lastMsg;
+            if (badgeEl) badgeEl.innerText = 'فتح الشات 💬';
+            if (avEl) avEl.innerHTML = `<img src="${escapeHTML(getAiFriendAvatarUrl(cfg))}" class="w-full h-full object-cover">`;
+        }
+
+        window.openAiFriendSetup = (isEdit = false) => {
+            const cfg = loadAiFriendConfig();
+            if (cfg && isEdit) {
+                if (document.getElementById('aif-name-input')) document.getElementById('aif-name-input').value = cfg.name || '';
+                if (document.getElementById('aif-gender-select')) document.getElementById('aif-gender-select').value = cfg.gender || 'male';
+                if (document.getElementById('aif-dialect-select')) document.getElementById('aif-dialect-select').value = cfg.dialect || 'مصري شبابي طبيعي';
+                if (document.getElementById('aif-personality-select')) document.getElementById('aif-personality-select').value = cfg.personality || 'دمه خفيف وبيهزر وبيحكي كأنه صاحب عمرك';
+                if (document.getElementById('aif-interests-input')) document.getElementById('aif-interests-input').value = cfg.interests || '';
+            }
+            document.getElementById('ai-friend-setup-modal')?.classList.remove('hidden');
+        };
+
+        window.saveAndCreateAiFriend = async () => {
+            const name = (document.getElementById('aif-name-input')?.value || '').trim();
+            if (!name) return showToast('⚠️ اكتب اسم صديقك الأول');
+            const cfg = {
+                name,
+                gender: document.getElementById('aif-gender-select')?.value || 'male',
+                dialect: document.getElementById('aif-dialect-select')?.value || 'مصري شبابي طبيعي',
+                personality: document.getElementById('aif-personality-select')?.value || 'دمه خفيف وبيهزر وبيحكي كأنه صاحب عمرك',
+                interests: (document.getElementById('aif-interests-input')?.value || '').trim(),
+                createdAt: Date.now()
+            };
+            localStorage.setItem(getAiFriendConfigKey(), JSON.stringify(cfg));
+            if (currentUser?.uid) {
+                update(ref(db, `users/${currentUser.uid}`), { aiFriendConfig: cfg }).catch(() => {});
+            }
+            const existingMsgs = loadAiFriendMsgs();
+            if (!existingMsgs.length) {
+                const greet = cfg.gender === 'female'
+                    ? `أهلاً يا ${userData?.nickname || 'صاحبي'}! أنا ${cfg.name} 😊 أخيرًا بقينا صحاب هنا، عامل إيه النهاردة؟`
+                    : `أهلاً يا ${userData?.nickname || 'صاحبي'}! أنا ${cfg.name} 😎 مبسوط إننا بنتكلم، عامل إيه النهاردة؟`;
+                saveAiFriendMsgs([{ role: 'model', text: greet, ts: Date.now() }]);
+            }
+            document.getElementById('ai-friend-setup-modal')?.classList.add('hidden');
+            renderAiFriendEntryCard();
+            showToast(`🎉 تم إنشاء صديقك "${cfg.name}" بنجاح!`);
+            window.openAiFriendChat();
+        };
+
+        window.openAiFriendEntry = () => {
+            const cfg = loadAiFriendConfig();
+            if (!cfg || !cfg.name) return window.openAiFriendSetup(false);
+            window.openAiFriendChat();
+        };
+
+        function renderAiFriendMessages() {
+            const box = document.getElementById('aif-messages-box');
+            if (!box) return;
+            const msgs = loadAiFriendMsgs();
+            box.innerHTML = msgs.map(m => {
+                const isMe = m.role === 'user';
+                const timeStr = new Date(m.ts || Date.now()).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+                return `
+                    <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${isMe ? 'gradient-bg text-white rounded-br-none' : 'liquid-glass text-white rounded-tl-none'}">
+                            <div>${escapeHTML(m.text)}</div>
+                            <div class="text-[8.5px] opacity-65 mt-1 text-left">${escapeHTML(timeStr)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        window.openAiFriendChat = () => {
+            const cfg = loadAiFriendConfig();
+            if (!cfg) return window.openAiFriendSetup(false);
+            const nameEl = document.getElementById('aif-chat-name');
+            const avEl = document.getElementById('aif-chat-avatar');
+            const stEl = document.getElementById('aif-chat-status');
+            if (nameEl) nameEl.innerText = cfg.name;
+            if (avEl) avEl.innerHTML = `<img src="${escapeHTML(getAiFriendAvatarUrl(cfg))}" class="w-full h-full object-cover">`;
+            if (stEl) stEl.innerText = 'متصل الآن';
+            renderAiFriendMessages();
+            document.getElementById('ai-friend-chat-modal')?.classList.remove('hidden');
+            setTimeout(() => document.getElementById('aif-msg-input')?.focus(), 80);
+        };
+
+        window.clearAiFriendHistory = () => {
+            const cfg = loadAiFriendConfig();
+            if (!cfg) return;
+            saveAiFriendMsgs([{
+                role: 'model',
+                text: `رجعنا من الأول يا ${userData?.nickname || 'صاحبي'} 😄 احكيلي الجديد عندك!`,
+                ts: Date.now()
+            }]);
+            renderAiFriendMessages();
+            renderAiFriendEntryCard();
+            showToast('🧹 تم مسح رسائل المحادثة');
+        };
+
+        window.triggerAiFriendIcebreaker = () => {
+            const topics = [
+                'قولي أكتر حاجة حصلتلك النهاردة ضحكتك أو فرحتك؟',
+                'لو قدامنا دلوقتي نسافر أي مكان، تحب نروح فين؟',
+                'بتسمع إيه اليومين دول؟ رشحلي أغنية على ذوقك!',
+                'إيه أكتر هدف نفسك تحققه الفترة الجاية؟'
+            ];
+            const inp = document.getElementById('aif-msg-input');
+            if (inp) {
+                inp.value = topics[Math.floor(Math.random() * topics.length)];
+                window.sendMessageToAiFriend();
+            }
+        };
+
+        window.sendMessageToAiFriend = async () => {
+            const cfg = loadAiFriendConfig();
+            const inp = document.getElementById('aif-msg-input');
+            const sendBtn = document.getElementById('aif-send-btn');
+            const stEl = document.getElementById('aif-chat-status');
+            if (!cfg || !inp) return;
+            const txt = inp.value.trim();
+            if (!txt) return;
+            inp.value = '';
+
+            const msgs = loadAiFriendMsgs();
+            msgs.push({ role: 'user', text: txt, ts: Date.now() });
+            saveAiFriendMsgs(msgs);
+            renderAiFriendMessages();
+            renderAiFriendEntryCard();
+
+            if (sendBtn) sendBtn.disabled = true;
+            if (stEl) stEl.innerText = 'يكتب الآن...';
+
+            const genderRule = cfg.gender === 'female'
+                ? 'أنتِ بنت واسمك ' + cfg.name + '، تحدثي بصيغة المؤنث.'
+                : 'أنت شاب واسمك ' + cfg.name + '، تحدث بصيغة المذكر.';
+            const sysPrompt = [
+                `أنت لست مساعداً ولست روبوتاً؛ أنت صديق مقرب وحقيقي للشخص الذي يحادثك في شات خاص.`,
+                genderRule,
+                `شخصيتك: ${cfg.personality}.`,
+                `لهجتك: ${cfg.dialect}.`,
+                cfg.interests ? `اهتماماتك المشتركة: ${cfg.interests}.` : '',
+                `اسم صديقك الذي تكلمه: ${userData?.nickname || 'صاحبي'}.`,
+                `تفاعل بعفوية ودفء واستخدم رسائل قصيرة وطبيعية زي شات الواتساب تماماً (سطر أو سطرين غالباً)، وتذكر كلامكم السابق، ولا تقل أبداً أنك ذكاء اصطناعي.`
+            ].filter(Boolean).join('\n');
+
+            const contents = msgs.slice(-16).map(m => ({
+                role: m.role === 'user' ? 'user' : 'model',
+                parts: [{ text: String(m.text || '') }]
+            }));
+
+            let reply = await callNxlGeminiApi(sysPrompt, contents, 300, 0.9);
+            if (!reply) {
+                reply = 'معلش الشبكة عندي معلقة لحظة، قولي تاني كنت بتقول إيه؟ 😅';
+            }
+
+            msgs.push({ role: 'model', text: reply, ts: Date.now() });
+            saveAiFriendMsgs(msgs);
+            renderAiFriendMessages();
+            renderAiFriendEntryCard();
+            if (stEl) stEl.innerText = 'متصل الآن';
+            if (sendBtn) sendBtn.disabled = false;
+        };
+
+        document.getElementById('aif-msg-input')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') window.sendMessageToAiFriend();
+        });
+
+        // ================= ميزة جديدة 3: محلل الشخصية بالـ AI =================
+        window.openAiPersonalityModal = () => {
+            document.getElementById('ai-personality-modal')?.classList.remove('hidden');
+        };
+        window.runAiPersonalityAnalysis = async () => {
+            const hint = (document.getElementById('ai-pers-input')?.value || '').trim();
+            const btn = document.getElementById('ai-pers-run-btn');
+            const box = document.getElementById('ai-pers-result-box');
+            const txtEl = document.getElementById('ai-pers-result-text');
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري التحليل...'; }
+            const prompt = `حلل شخصية ومود ${userData?.nickname || 'المستخدم'} بأسلوب مصري لطيف ومشجع في 3 أسطر مع لقب ظريف. ${hint ? 'وصفه ليومه: ' + hint : 'عملاته على NXL: ' + Number(userData?.points || 0) + ' وموده الحالي: ' + (userData?.statusMood || 'رايق')}`;
+            const res = await callNxlGeminiApi('أنت محلل شخصيات لطيف ومبهج باللهجة المصرية.', [{ role: 'user', parts: [{ text: prompt }] }], 260, 0.85);
+            if (btn) { btn.disabled = false; btn.innerText = '✨ حلّل شخصيتي دلوقتي'; }
+            if (txtEl && box) {
+                txtEl.innerText = res || '✨ شخصيتك هادية وذكية وبتحب التفاصيل الحلوة — يومك النهاردة مليان طاقة إيجابية!';
+                box.classList.remove('hidden');
+            }
+        };
+        window.shareAiPersonalityToFeed = () => {
+            const res = document.getElementById('ai-pers-result-text')?.innerText || '';
+            if (!res) return;
+            document.getElementById('ai-personality-modal')?.classList.add('hidden');
+            window.openPostComposerModal();
+            const inp = document.getElementById('post-input');
+            if (inp) inp.value = `🧠 تحليل شخصيتي النهاردة على NXL:
+${res}`;
+        };
+
+        // ================= ميزة جديدة 4: كاتب الرسائل الذكي =================
+        window.openAiMessageWriterModal = () => {
+            document.getElementById('ai-message-writer-modal')?.classList.remove('hidden');
+        };
+        window.runAiMessageWriter = async () => {
+            const type = document.getElementById('ai-writer-type')?.value || 'رسالة لطيفة';
+            const hint = (document.getElementById('ai-writer-hint')?.value || '').trim();
+            const btn = document.getElementById('ai-writer-run-btn');
+            const box = document.getElementById('ai-writer-result-box');
+            const txtEl = document.getElementById('ai-writer-result-text');
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري الكتابة...'; }
+            const prompt = `اكتبلي ${type} جاهزة للإرسال مباشرة بدون مقدمات وبأسلوب طبيعي ومؤثر. ${hint ? 'التفاصيل: ' + hint : ''}`;
+            const res = await callNxlGeminiApi('أنت كاتب رسائل اجتماعية شيك وطبيعي باللهجة المصرية.', [{ role: 'user', parts: [{ text: prompt }] }], 240, 0.85);
+            if (btn) { btn.disabled = false; btn.innerText = '✍️ اكتبلي الرسالة'; }
+            if (txtEl && box) {
+                txtEl.innerText = res || 'مساء الفل! حبيت أطمن عليك وأقولك إن وجودك دايماً بيفرق ✨';
+                box.classList.remove('hidden');
+            }
+        };
+
         (function hydrateInstantCacheOnBoot() {
             const cachedUid = localStorage.getItem('nxl_cached_uid');
-            const cachedVerified = localStorage.getItem('nxl_email_verified') === '1';
             const cachedUser = loadFastOfflineCache('nxl_cached_user');
-            if (cachedUid && cachedVerified && cachedUser && cachedUser.username) {
+            if (cachedUid && cachedUser && cachedUser.username) {
                 currentUser = { uid: cachedUid, email: cachedUser.email || '' };
                 userData = cachedUser;
                 const cUsers = loadFastOfflineCache('nxl_cached_users');
