@@ -382,6 +382,23 @@
 
         <!-- 9) قسم الإعدادات، AI، وقاعدة البيانات RAW -->
         <section id="admin-section-system" class="admin-section glass-card rounded-3xl p-4 sm:p-5 space-y-5 hidden">
+            <!-- بطاقة مفتاح الذكاء الاصطناعي الحقيقي Gemini API Key -->
+            <div class="bg-[#0b0b12] border border-emerald-500/40 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-black text-emerald-300">🔑 مفتاح الذكاء الاصطناعي الحقيقي (Gemini API Key)</h2>
+                        <p class="text-[11px] text-gray-400">الصق المفتاح هنا واضغط حفظ — هيشتغل في التطبيق فوراً بدون ما يكون ظاهر في كود GitHub!</p>
+                    </div>
+                    <span id="gemini-key-status-badge" class="text-[10px] px-3 py-1 rounded-full font-black bg-amber-500/20 text-amber-300 border border-amber-500/40">غير مضاف ⚠️</span>
+                </div>
+                <input type="text" id="setting-gemini-api-key" placeholder="الصق مفتاح Gemini API هنا (مثال: AQ.... أو AIza....)" class="w-full bg-[#12121d] border border-gray-800 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-emerald-200 font-mono text-left focus:outline-none" dir="ltr">
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="save-gemini-key-btn" class="flex-1 gradient-bg text-white text-xs font-black px-4 py-2.5 rounded-xl">💾 حفظ وتفعيل المفتاح الآن</button>
+                    <button type="button" id="test-gemini-key-btn" class="bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-xs font-black px-4 py-2.5 rounded-xl">🧪 تجربة المفتاح</button>
+                </div>
+                <p id="gemini-test-result" class="hidden text-xs font-bold rounded-xl p-2.5 bg-black/40 border border-white/10"></p>
+            </div>
+
             <div class="bg-[#0b0b12] border border-pink-500/30 rounded-2xl p-4 space-y-3">
                 <h2 class="text-sm font-black text-pink-300">⚙️ إعدادات التطبيق وسؤال اليوم</h2>
                 <div class="flex flex-col sm:flex-row gap-2">
@@ -658,6 +675,23 @@
 
         // ================= بدء كل المستمعين اللحظيين =================
         function startAllAdminListeners() {
+            // 0. Gemini API Key
+            onValue(ref(db, 'admin_config/geminiApiKey'), (snap) => {
+                const keyVal = snap.exists() && snap.val() ? String(snap.val()).trim() : '';
+                const inp = document.getElementById('setting-gemini-api-key');
+                const badge = document.getElementById('gemini-key-status-badge');
+                if (inp && document.activeElement !== inp) inp.value = keyVal;
+                if (badge) {
+                    if (keyVal) {
+                        badge.textContent = 'مفعل ✅';
+                        badge.className = 'text-[10px] px-3 py-1 rounded-full font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                    } else {
+                        badge.textContent = 'غير مضاف ⚠️';
+                        badge.className = 'text-[10px] px-3 py-1 rounded-full font-black bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                    }
+                }
+            });
+
             // 1. Users
             onValue(ref(db, 'users'), (snap) => {
                 usersData = [];
@@ -1317,6 +1351,60 @@
                 </div>
             `).join('') || '<div class="col-span-full text-center text-xs text-gray-500 py-4">لا توجد جمل.</div>';
         }
+
+        // ================= حفظ وتجربة مفتاح Gemini API =================
+        document.getElementById('save-gemini-key-btn').addEventListener('click', async () => {
+            const keyVal = (document.getElementById('setting-gemini-api-key')?.value || '').trim();
+            if (!keyVal) return showToast('⚠️ الصق مفتاح الـ API أولاً');
+            try {
+                await set(ref(db, 'admin_config/geminiApiKey'), keyVal);
+                showToast('✅ تم حفظ وتفعيل مفتاح الذكاء الاصطناعي بنجاح!');
+            } catch (err) {
+                showToast(`⚠️ تعذر الحفظ: ${err.message || 'تحقق من صلاحيات الأدمن'}`);
+            }
+        });
+
+        document.getElementById('test-gemini-key-btn').addEventListener('click', async () => {
+            const keyVal = (document.getElementById('setting-gemini-api-key')?.value || '').trim();
+            const resEl = document.getElementById('gemini-test-result');
+            if (!keyVal) return showToast('⚠️ الصق المفتاح أولاً لتجربته');
+            if (resEl) {
+                resEl.classList.remove('hidden');
+                resEl.className = 'text-xs font-bold rounded-xl p-2.5 bg-black/40 border border-white/10 text-amber-300';
+                resEl.textContent = '⏳ جاري اختبار الاتصال بـ Gemini API...';
+            }
+            const endpoints = [
+                { name: 'AI Studio (2.5 Flash)', url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyVal)}` },
+                { name: 'AI Studio (2.0 Flash)', url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(keyVal)}` },
+                { name: 'Vertex Express (2.5 Flash)', url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyVal)}` }
+            ];
+            let lastErr = '';
+            for (const ep of endpoints) {
+                try {
+                    const r = await fetch(ep.url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'قل: شغال تمام' }] }] })
+                    });
+                    const data = await r.json().catch(() => ({}));
+                    if (r.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+                        const txt = data.candidates[0].content.parts[0].text.trim();
+                        if (resEl) {
+                            resEl.className = 'text-xs font-bold rounded-xl p-2.5 bg-emerald-950/40 border border-emerald-500/40 text-emerald-300';
+                            resEl.textContent = `✅ المفتاح شغال تمام عبر ${ep.name}! الرد: "${txt}"`;
+                        }
+                        return;
+                    }
+                    lastErr = data?.error?.message || `HTTP ${r.status}`;
+                } catch (e) {
+                    lastErr = e.message || 'خطأ شبكة';
+                }
+            }
+            if (resEl) {
+                resEl.className = 'text-xs font-bold rounded-xl p-2.5 bg-rose-950/40 border border-rose-500/40 text-rose-300';
+                resEl.textContent = `❌ المفتاح لم يعمل: ${lastErr}`;
+            }
+        });
 
         // ================= الإعدادات، AI، و RAW DB =================
         document.getElementById('save-daily-question-btn').addEventListener('click', async () => {
