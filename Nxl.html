@@ -865,6 +865,25 @@
             <div id="home-posts-feed" class="space-y-4"></div>
         </section>
 
+        <!-- 1.5 تبويب ريلزات NXL الحصري -->
+        <section id="tab-reels" class="tab-content hidden relative max-w-md mx-auto h-[calc(100dvh-5.4rem)] bg-[#050508] overflow-hidden">
+            <!-- شريط علوي زجاجي عائم خاص بـ NXL -->
+            <div class="absolute top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
+                <div class="pointer-events-auto flex items-center gap-1 bg-[#10101a]/80 backdrop-blur-xl border border-white/15 rounded-full p-1 shadow-lg">
+                    <button type="button" id="reels-mode-algo" onclick="window.setReelsAlgoMode('algo')" class="px-2.5 py-1 rounded-full text-[10px] font-black gradient-bg text-white">🔥 لك</button>
+                    <button type="button" id="reels-mode-recent" onclick="window.setReelsAlgoMode('recent')" class="px-2.5 py-1 rounded-full text-[10px] font-bold text-gray-300">🆕 الأحدث</button>
+                    <button type="button" id="reels-mode-trend" onclick="window.setReelsAlgoMode('trend')" class="px-2.5 py-1 rounded-full text-[10px] font-bold text-gray-300">⚡ تريند</button>
+                </div>
+                <button type="button" onclick="window.openReelUploadModal()" class="pointer-events-auto gradient-bg px-3 py-1.5 rounded-full text-[11px] font-black text-white shadow-lg flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                    <span>نشر ريل</span>
+                </button>
+            </div>
+
+            <!-- حاوية الريلزات العمودية (Snap Scroll) -->
+            <div id="reels-feed-container" class="h-full w-full overflow-y-auto snap-y snap-mandatory custom-scrollbar"></div>
+        </section>
+
         <!-- 2. تبويب الشات العام -->
         <section id="tab-global" class="tab-content hidden h-full flex flex-col max-w-md mx-auto pb-[calc(5.25rem+var(--safe-bottom))] relative">
             <div class="mx-3 mt-2 liquid-glass rounded-full px-3.5 py-2 flex items-center justify-between shrink-0">
@@ -3194,12 +3213,59 @@
         </div>
     </div>
 
+    <!-- مودال رفع ريل جديد عبر Cloudinary -->
+    <div id="reel-upload-modal" class="fixed inset-0 bg-black/85 z-[90] flex items-center justify-center hidden px-4 backdrop-blur-md" onclick="if(event.target===this) document.getElementById('reel-upload-modal').classList.add('hidden')">
+        <div class="liquid-glass lg-sheet-enter w-full max-w-sm rounded-3xl border-pink-500/50 p-4 shadow-2xl relative space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="text-sm font-black text-white">🎬 نشر ريل جديد على <span class="gradient-text">NXL</span></h3>
+                <button type="button" onclick="document.getElementById('reel-upload-modal').classList.add('hidden')" class="lg-circle w-7 h-7 text-gray-200 text-lg">&times;</button>
+            </div>
+            <label class="block w-full py-6 rounded-2xl border-2 border-dashed border-pink-500/45 bg-black/35 text-center cursor-pointer hover:border-pink-400 transition">
+                <span class="text-2xl block mb-1">🎥</span>
+                <span id="reel-file-label" class="text-xs font-bold text-gray-200">اضغط لاختيار فيديو (MP4 / MOV / WebM)</span>
+                <input type="file" id="reel-video-file-input" accept="video/*" class="hidden">
+            </label>
+            <video id="reel-upload-preview" class="hidden w-full max-h-44 rounded-2xl bg-black object-contain border border-white/15" controls muted playsinline></video>
+            <div class="grid grid-cols-2 gap-1.5">
+                <select id="reel-category-select" class="bg-black/45 border border-white/15 rounded-full px-3 py-2 text-xs text-white">
+                    <option value="ترفيه" class="bg-[#12121a]">🎭 ترفيه وضحك</option>
+                    <option value="موسيقى" class="bg-[#12121a]">🎵 موسيقى وأغاني</option>
+                    <option value="يوميات" class="bg-[#12121a]">✨ يوميات ولقطات</option>
+                    <option value="ألعاب" class="bg-[#12121a]">🎮 ألعاب وإثارة</option>
+                    <option value="إبداع" class="bg-[#12121a]">🎨 إبداع ومونتاج</option>
+                </select>
+                <button type="button" id="reel-ai-caption-btn" onclick="window.generateAiReelCaption()" class="lg-pill px-3 py-2 text-[10.5px] font-black text-pink-200 border-pink-400/35">🤖 كابشن AI</button>
+            </div>
+            <textarea id="reel-caption-input" rows="2" maxlength="220" placeholder="اكتب وصفاً جذاباً للريل..." class="w-full bg-black/45 border border-white/15 rounded-2xl p-3 text-xs text-white focus:outline-none resize-none"></textarea>
+            <button type="button" id="submit-reel-btn" onclick="window.publishNxlReel()" class="w-full py-2.5 gradient-bg rounded-full text-xs font-black text-white">🚀 رفع ونشر الريل</button>
+        </div>
+    </div>
+
+    <!-- مودال تعليقات الريل -->
+    <div id="reel-comments-modal" class="fixed inset-0 bg-black/80 z-[92] flex items-end sm:items-center justify-center hidden backdrop-blur-sm" onclick="if(event.target===this) document.getElementById('reel-comments-modal').classList.add('hidden')">
+        <div class="w-full max-w-md bg-[#12121a] border border-white/15 rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[70vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="text-xs font-black text-white">💬 تعليقات الريل</h3>
+                <button type="button" onclick="document.getElementById('reel-comments-modal').classList.add('hidden')" class="lg-circle w-7 h-7 text-gray-300 text-base">&times;</button>
+            </div>
+            <div id="reel-comments-list" class="flex-1 overflow-y-auto custom-scrollbar space-y-2 text-xs min-h-[140px]"></div>
+            <div class="flex gap-2">
+                <input type="text" id="reel-comment-input" placeholder="أضف تعليقاً..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none">
+                <button type="button" onclick="window.submitReelComment()" class="gradient-bg px-4 py-2 rounded-full text-xs font-black text-white">إرسال</button>
+            </div>
+        </div>
+    </div>
+
     <!-- شريط التنقل السفلي -->
     <nav id="nxl-bottom-nav" class="nxl-liquid-nav" aria-label="التنقل الرئيسي">
         <div id="nav-liquid-lens"></div>
         <button type="button" id="nav-home-btn" data-tab="home" onclick="switchTab('home', this)" class="nav-btn is-active">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
             <span>الرئيسية</span>
+        </button>
+        <button type="button" id="nav-reels-btn" data-tab="reels" onclick="switchTab('reels', this)" class="nav-btn">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 9l5 3-5 3V9z"/></svg>
+            <span>ريلز</span>
         </button>
         <button type="button" id="nav-global-btn" data-tab="global" onclick="switchTab('global', this)" class="nav-btn">
             <div class="relative flex items-center justify-center">
@@ -6157,6 +6223,11 @@ ${chUrl}`;
             }
             document.getElementById('nxl-ai-btn')?.classList.toggle('hidden', tabId === 'global' || tabId === 'chats');
 
+            if (tabId !== 'reels') {
+                document.querySelectorAll('#reels-feed-container video').forEach(v => { try { v.pause(); } catch (_) {} });
+            } else {
+                window.renderNxlReelsFeed?.();
+            }
             if (tabId === 'global') {
                 document.getElementById('global-unread-dot')?.classList.add('hidden');
                 const box = document.getElementById('global-messages-box');
@@ -13328,6 +13399,308 @@ ${res}`;
                 openForRow(row);
             });
         })();
+
+
+        // ================= نظام ريلزات NXL الحصري + خوارزمية الترتيب الذكية + Cloudinary =================
+        const CLOUD_NAME = "mmwnaryk";
+        const UPLOAD_PRESET = "nxl_reels";
+
+        async function uploadReel(file) {
+            const form = new FormData();
+            form.append("file", file);
+            form.append("upload_preset", UPLOAD_PRESET);
+            form.append("folder", "nxl-reels");
+
+            const res = await fetch(
+                `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`,
+                { method: "POST", body: form }
+            );
+            const data = await res.json();
+            if (!data.secure_url) throw new Error(data?.error?.message || 'فشل رفع الفيديو إلى Cloudinary');
+            return data.secure_url;
+        }
+
+        let allReelsList = [];
+        let activeReelsAlgoMode = 'algo';
+        let reelsMuted = false;
+        let activeReelCommentId = null;
+        let reelVideoObserver = null;
+        const viewedReelsSession = new Set();
+
+        function getReelPrefMap() {
+            try { return JSON.parse(localStorage.getItem('nxl_reel_prefs') || '{}'); } catch (_) { return {}; }
+        }
+        function bumpReelCategoryPref(cat) {
+            if (!cat) return;
+            const m = getReelPrefMap();
+            m[cat] = (Number(m[cat]) || 0) + 1;
+            try { localStorage.setItem('nxl_reel_prefs', JSON.stringify(m)); } catch (_) {}
+        }
+
+        function scoreNxlReel(reel) {
+            const likes = Object.keys(reel.likes || {}).length;
+            const comments = Object.keys(reel.comments || {}).length;
+            const views = Number(reel.views) || 0;
+            const hoursOld = Math.max(0, (Date.now() - (Number(reel.timestamp) || Date.now())) / 3600000);
+            const engagement = (likes * 3.5) + (comments * 5) + (views * 0.4) + 2;
+            const decay = 1 / Math.pow(hoursOld + 2, 1.2);
+            const prefs = getReelPrefMap();
+            const prefBoost = Math.min(25, (Number(prefs[reel.category]) || 0) * 4);
+            return (engagement * decay * 10) + prefBoost;
+        }
+
+        onValue(query(ref(db, 'reels'), limitToLast(35)), (snap) => {
+            const arr = [];
+            if (snap.exists()) {
+                snap.forEach(c => {
+                    const v = c.val();
+                    if (v && v.videoUrl) arr.push({ id: c.key, ...v });
+                });
+            }
+            allReelsList = arr;
+            if (window.activeTabId === 'reels') window.renderNxlReelsFeed();
+            if (activeReelCommentId) renderReelCommentsList(activeReelCommentId);
+        });
+
+        window.setReelsAlgoMode = (mode) => {
+            activeReelsAlgoMode = mode;
+            ['algo', 'recent', 'trend'].forEach(m => {
+                const b = document.getElementById(`reels-mode-${m}`);
+                if (!b) return;
+                const on = m === mode;
+                b.className = on ? 'px-2.5 py-1 rounded-full text-[10px] font-black gradient-bg text-white' : 'px-2.5 py-1 rounded-full text-[10px] font-bold text-gray-300';
+            });
+            window.renderNxlReelsFeed();
+        };
+
+        window.openReelUploadModal = () => {
+            document.getElementById('reel-video-file-input').value = '';
+            document.getElementById('reel-file-label').innerText = 'اضغط لاختيار فيديو (MP4 / MOV / WebM)';
+            const prev = document.getElementById('reel-upload-preview');
+            if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+            document.getElementById('reel-caption-input').value = '';
+            document.getElementById('reel-upload-modal')?.classList.remove('hidden');
+        };
+
+        document.getElementById('reel-video-file-input')?.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            document.getElementById('reel-file-label').innerText = `✅ ${file.name}`;
+            const prev = document.getElementById('reel-upload-preview');
+            if (prev) {
+                prev.src = URL.createObjectURL(file);
+                prev.classList.remove('hidden');
+            }
+        });
+
+        window.generateAiReelCaption = async () => {
+            const cat = document.getElementById('reel-category-select')?.value || 'ترفيه';
+            const inp = document.getElementById('reel-caption-input');
+            const btn = document.getElementById('reel-ai-caption-btn');
+            if (!inp) return;
+            if (btn) { btn.disabled = true; btn.innerText = '⏳...'; }
+            const res = await callNxlGeminiApi(
+                'اكتب كابشن ريل قصير وجذاب بالمصري مع إيموجي وهاشتاجين مناسبين فقط بدون مقدمات.',
+                [{ role: 'user', parts: [{ text: `التصنيف: ${cat}. فكرة المستخدم: ${inp.value.trim() || 'لقطة جامدة'}` }] }],
+                100,
+                0.9
+            );
+            if (btn) { btn.disabled = false; btn.innerText = '🤖 كابشن AI'; }
+            if (res) inp.value = res.slice(0, 200);
+        };
+
+        window.publishNxlReel = async () => {
+            if (!currentUser || !userData) return showToast('⚠️ سجل الدخول أولاً');
+            const file = document.getElementById('reel-video-file-input')?.files?.[0];
+            if (!file) return showToast('⚠️ اختر فيديو الريل أولاً');
+            const caption = (document.getElementById('reel-caption-input')?.value || '').trim();
+            const category = document.getElementById('reel-category-select')?.value || 'ترفيه';
+            const btn = document.getElementById('submit-reel-btn');
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري رفع الفيديو...'; }
+            window.showNxlLoader('جاري رفع الريل على سحابة NXL...');
+            try {
+                const secureUrl = await uploadReel(file);
+                const av = resolveSafeAvatar(userData.avatarUrl, userData.privateGender, userData.username || currentUser.uid, userData);
+                await push(ref(db, 'reels'), {
+                    userId: currentUser.uid,
+                    nickname: userData.nickname || 'مستخدم',
+                    username: userData.username || '',
+                    avatarUrl: av,
+                    isVerified: isUserVerified(userData),
+                    videoUrl: secureUrl,
+                    caption,
+                    category,
+                    views: 0,
+                    likes: {},
+                    comments: {},
+                    timestamp: Date.now()
+                });
+                document.getElementById('reel-upload-modal')?.classList.add('hidden');
+                showToast('🎬 تم نشر الريل بنجاح!');
+                await awardStructuredExp(3, 'نشر ريل جديد', 'reel_create');
+            } catch (err) {
+                showToast(`⚠️ ${err?.message || 'تعذر رفع الريل'}`);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = '🚀 رفع ونشر الريل'; }
+                window.hideNxlLoader();
+            }
+        };
+
+        window.toggleReelLike = async (reelId) => {
+            if (!currentUser || !reelId) return;
+            const r = allReelsList.find(x => x.id === reelId);
+            const liked = Boolean(r?.likes && r.likes[currentUser.uid]);
+            if (!liked && r?.category) bumpReelCategoryPref(r.category);
+            await set(ref(db, `reels/${reelId}/likes/${currentUser.uid}`), liked ? null : true).catch(() => {});
+        };
+
+        window.toggleReelsMute = () => {
+            reelsMuted = !reelsMuted;
+            document.querySelectorAll('#reels-feed-container video').forEach(v => { v.muted = reelsMuted; });
+            document.querySelectorAll('.reel-mute-label').forEach(el => { el.innerText = reelsMuted ? '🔇' : '🔊'; });
+        };
+
+        window.deleteNxlReel = async (reelId) => {
+            if (!currentUser || !reelId) return;
+            await remove(ref(db, `reels/${reelId}`)).catch(() => {});
+            showToast('🗑️ تم حذف الريل');
+        };
+
+        window.openReelCommentsModal = (reelId) => {
+            activeReelCommentId = reelId;
+            renderReelCommentsList(reelId);
+            document.getElementById('reel-comments-modal')?.classList.remove('hidden');
+        };
+
+        function renderReelCommentsList(reelId) {
+            const box = document.getElementById('reel-comments-list');
+            if (!box) return;
+            const r = allReelsList.find(x => x.id === reelId);
+            const comments = Object.values(r?.comments || {}).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+            box.innerHTML = comments.length
+                ? comments.map(c => `<div class="bg-black/35 border border-white/10 rounded-2xl p-2.5"><span class="font-black text-pink-300">@${escapeHTML(c.username || c.nickname || 'عضو')}: </span><span class="text-gray-100">${escapeHTML(c.text || '')}</span></div>`).join('')
+                : `<p class="text-center text-gray-500 py-8">كن أول من يعلق على هذا الريل 🎬</p>`;
+        }
+
+        window.submitReelComment = async () => {
+            if (!currentUser || !userData || !activeReelCommentId) return;
+            const inp = document.getElementById('reel-comment-input');
+            const text = (inp?.value || '').trim();
+            if (!text) return;
+            inp.value = '';
+            await push(ref(db, `reels/${activeReelCommentId}/comments`), {
+                userId: currentUser.uid,
+                nickname: userData.nickname || 'مستخدم',
+                username: userData.username || '',
+                text,
+                timestamp: Date.now()
+            }).catch(() => {});
+        };
+
+        window.handleReelDoubleTap = (wrapEl, reelId) => {
+            if (!wrapEl || !reelId) return;
+            const h = document.createElement('div');
+            h.className = 'nxl-dtap-heart';
+            h.innerText = '❤️';
+            wrapEl.appendChild(h);
+            setTimeout(() => h.remove(), 800);
+            const r = allReelsList.find(x => x.id === reelId);
+            if (!r?.likes?.[currentUser?.uid]) window.toggleReelLike(reelId);
+        };
+
+        window.renderNxlReelsFeed = () => {
+            const box = document.getElementById('reels-feed-container');
+            if (!box) return;
+            const blockedMap = userData?.blockedUsers || {};
+            let list = allReelsList.filter(r => !blockedMap[r.userId]);
+
+            if (activeReelsAlgoMode === 'recent') {
+                list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            } else if (activeReelsAlgoMode === 'trend') {
+                list.sort((a, b) => (Object.keys(b.likes || {}).length * 3 + (Number(b.views) || 0)) - (Object.keys(a.likes || {}).length * 3 + (Number(a.views) || 0)));
+            } else {
+                list.sort((a, b) => scoreNxlReel(b) - scoreNxlReel(a));
+            }
+
+            if (!list.length) {
+                box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center p-6 space-y-3"><div class="w-16 h-16 rounded-3xl gradient-bg flex items-center justify-center text-3xl shadow-xl">🎬</div><h3 class="text-sm font-black text-white">لا توجد ريلزات بعد على NXL</h3><p class="text-xs text-gray-400">كن أول من يشارك ريل مميز بتصميم NXL الحصري!</p><button type="button" onclick="window.openReelUploadModal()" class="gradient-bg px-5 py-2.5 rounded-full text-xs font-black text-white">+ انشر أول ريل</button></div>`;
+                return;
+            }
+
+            box.innerHTML = list.map(r => {
+                const likesCount = Object.keys(r.likes || {}).length;
+                const commentsCount = Object.keys(r.comments || {}).length;
+                const isLiked = Boolean(currentUser && r.likes && r.likes[currentUser.uid]);
+                const isOwner = Boolean(currentUser && r.userId === currentUser.uid);
+                const av = resolveSafeAvatar(r.avatarUrl, 'male', r.username || r.userId);
+                return `
+                    <div data-reel-id="${escapeHTML(r.id)}" ondblclick="window.handleReelDoubleTap(this, '${escapeHTML(r.id)}')" class="nxl-reel-slide relative w-full h-[calc(100dvh-5.4rem)] snap-start shrink-0 bg-black overflow-hidden flex items-center justify-center">
+                        <!-- شريط التقدم النيون الخاص بـ NXL -->
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-white/15 z-20"><div class="nxl-reel-progress h-full gradient-bg w-0 transition-all duration-150"></div></div>
+                        <video src="${escapeHTML(r.videoUrl)}" loop playsinline preload="metadata" ${reelsMuted ? 'muted' : ''} onclick="this.paused ? this.play() : this.pause()" class="w-full h-full object-cover"></video>
+
+                        <!-- كبسولة الأدوات الزجاجية الجانبية الخاصة بـ NXL -->
+                        <div class="absolute left-3 bottom-24 z-20 flex flex-col items-center gap-3 bg-[#10101a]/70 backdrop-blur-xl border border-white/15 rounded-full py-3 px-2 shadow-2xl">
+                            <button type="button" onclick="window.toggleReelLike('${escapeHTML(r.id)}')" class="flex flex-col items-center gap-0.5 text-white">
+                                <span class="text-xl ${isLiked ? 'nxl-heart-pop' : ''}">${isLiked ? '❤️' : '🤍'}</span>
+                                <span class="text-[10px] font-black">${likesCount}</span>
+                            </button>
+                            <button type="button" onclick="window.openReelCommentsModal('${escapeHTML(r.id)}')" class="flex flex-col items-center gap-0.5 text-white">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+                                <span class="text-[10px] font-black">${commentsCount}</span>
+                            </button>
+                            <button type="button" onclick="window.toggleReelsMute()" class="flex flex-col items-center gap-0.5 text-white">
+                                <span class="reel-mute-label text-base">${reelsMuted ? '🔇' : '🔊'}</span>
+                            </button>
+                            <button type="button" onclick="navigator.clipboard?.writeText('${escapeHTML(r.videoUrl)}'); showToast('🔗 تم نسخ رابط الريل!');" class="flex flex-col items-center gap-0.5 text-white">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                            </button>
+                            ${isOwner ? `<button type="button" onclick="window.deleteNxlReel('${escapeHTML(r.id)}')" class="text-rose-400 text-xs font-black">🗑️</button>` : ''}
+                        </div>
+
+                        <!-- كبسولة المعلومات السفلية الزجاجية الخاصة بـ NXL -->
+                        <div class="absolute right-3 left-16 bottom-4 z-20 bg-[#10101a]/75 backdrop-blur-xl border border-white/15 rounded-3xl p-3 space-y-1.5 shadow-2xl">
+                            <div class="flex items-center justify-between gap-2">
+                                <div onclick="openUserProfileModal('${escapeHTML(r.userId)}')" class="flex items-center gap-2 min-w-0 cursor-pointer">
+                                    <div class="w-8 h-8 rounded-full overflow-hidden border border-pink-400/60 shrink-0">${renderAvatarImgHTML(av, 'male', r.username || r.userId)}</div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-black text-white truncate">@${escapeHTML(r.username || r.nickname || 'عضو')}</div>
+                                        <div class="text-[9px] text-gray-300">👁️ ${Number(r.views) || 0} مشاهدة</div>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/40 text-[9px] font-black text-pink-200 shrink-0">#${escapeHTML(r.category || 'NXL')}</span>
+                            </div>
+                            ${r.caption ? `<p class="text-[11px] text-gray-100 leading-relaxed line-clamp-2">${escapeHTML(r.caption)}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (reelVideoObserver) reelVideoObserver.disconnect();
+            reelVideoObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const slide = entry.target;
+                    const vid = slide.querySelector('video');
+                    const bar = slide.querySelector('.nxl-reel-progress');
+                    const rId = slide.dataset.reelId;
+                    if (!vid) return;
+                    if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+                        vid.play().catch(() => {});
+                        if (rId && !viewedReelsSession.has(rId)) {
+                            viewedReelsSession.add(rId);
+                            runTransaction(ref(db, `reels/${rId}/views`), c => (Number(c) || 0) + 1).catch(() => {});
+                        }
+                        vid.ontimeupdate = () => {
+                            if (bar && vid.duration) bar.style.width = `${(vid.currentTime / vid.duration) * 100}%`;
+                        };
+                    } else {
+                        vid.pause();
+                    }
+                });
+            }, { root: box, threshold: 0.65 });
+
+            box.querySelectorAll('.nxl-reel-slide').forEach(s => reelVideoObserver.observe(s));
+        };
 
     </script>
 </body>
