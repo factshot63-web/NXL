@@ -1,0 +1,88 @@
+name: Build NXL Native APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'flutter-native/**'
+      - '.github/workflows/build-native-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate app icons from repo image.png
+        working-directory: flutter-native
+        run: |
+          python3 -m pip install --quiet pillow
+          curl -fsSL -o /tmp/icon-source.png https://raw.githubusercontent.com/${{ github.repository }}/main/image.png \
+            || curl -fsSL -o /tmp/icon-source.png https://factshot63-web.github.io/NXL/image.png
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          src = Image.open('/tmp/icon-source.png').convert('RGBA')
+          # center-crop to square
+          w, h = src.size
+          side = min(w, h)
+          src = src.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2))
+                    sizes = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
+          for density, size in sizes.items():
+              d = f'android/app/src/main/res/mipmap-{density}'
+              os.makedirs(d, exist_ok=True)
+              src.resize((size, size), Image.LANCZOS).save(f'{d}/ic_launcher.png')
+              src.resize((size * 2, size * 2), Image.LANCZOS).save(f'{d}/ic_launcher_foreground.png')
+          for d in ('android/app/src/main/res/drawable', 'android/app/src/main/res/drawable-v21'):
+              os.makedirs(d, exist_ok=True)
+              src.resize((192, 192), Image.LANCZOS).save(f'{d}/splash_icon.png')
+          print('icons generated')
+          PY
+
+      - name: Write local.properties
+        working-directory: flutter-native
+        run: |
+          FLUTTER_SDK="$(dirname "$(dirname "$(which flutter)")")"
+          {
+            echo "sdk.dir=$ANDROID_SDK_ROOT"
+            echo "flutter.sdk=$FLUTTER_SDK"
+          } > android/local.properties
+          cat android/local.properties
+
+      - name: Generate Gradle wrapper jar
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.0'
+
+      - name: Create gradle wrapper
+        working-directory: flutter-native/android
+        run: gradle wrapper --gradle-version 9.5.0 && ls -l gradle/wrapper/
+
+      - name: Flutter pub get
+        working-directory: flutter-native
+        run: flutter pub get
+
+      - name: Build release APK (debug signing)
+        working-directory: flutter-native
+        run: flutter build apk --release --no-shrink
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NXL-native-apk
+          path: flutter-native/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
