@@ -53,3 +53,26 @@ gradle.buildFinished {
         println("::error::BUILDFAIL " + msg.replace("\n", " | ").take(900))
     }
 }
+
+// AGP sets javac target from each project's android.compileOptions, which
+// overrides JavaCompile task settings; align those to 17 as well.
+subprojects {
+    afterEvaluate {
+        val androidExt = extensions.findByName("android")
+        if (androidExt != null) {
+            try {
+                val compileOptions =
+                    androidExt.javaClass.getMethod("getCompileOptions").invoke(androidExt)
+                compileOptions.javaClass
+                    .getMethod("setSourceCompatibility", JavaVersion::class.java)
+                    .invoke(compileOptions, JavaVersion.VERSION_17)
+                compileOptions.javaClass
+                    .getMethod("setTargetCompatibility", JavaVersion::class.java)
+                    .invoke(compileOptions, JavaVersion.VERSION_17)
+                println("::notice::compileOptions aligned to 17 for " + project.name)
+            } catch (e: Exception) {
+                println("::warning::compileOptions align failed for " + project.name + ": " + e.message)
+            }
+        }
+    }
+}
