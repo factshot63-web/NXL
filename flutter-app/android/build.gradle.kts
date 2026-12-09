@@ -39,3 +39,17 @@ subprojects {
         }
     }
 }
+
+// Surface build failure reason as a GitHub Actions annotation.
+gradle.buildFinished {
+    val f = failure
+    if (f != null) {
+        var msg = f.message ?: f.toString()
+        var cause = f.cause
+        while (cause != null) {
+            msg += " CAUSE: " + (cause.message ?: cause.toString())
+            cause = cause.cause
+        }
+        println("::error::BUILDFAIL " + msg.replace("\n", " | ").take(900))
+    }
+}
