@@ -141,8 +141,8 @@
 
         /* ==================== خامات Liquid Glass للبطاقات والأزرار ==================== */
         .liquid-glass {
-            background: linear-gradient(160deg, rgba(30, 30, 46, 0.88) 0%, rgba(14, 14, 24, 0.94) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: linear-gradient(160deg, rgba(26, 26, 36, 0.92) 0%, rgba(18, 18, 26, 0.96) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             box-shadow:
                 0 8px 22px rgba(0, 0, 0, 0.42),
                 inset 0 1px 0 rgba(255, 255, 255, 0.18),
@@ -271,13 +271,47 @@
             align-items: center;
             justify-content: center;
             gap: 2px;
-            color: rgba(255, 255, 255, 0.68);
+            color: #8e8e98;
             font-size: 10px;
             font-weight: 800;
-            transition: color 0.2s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: color 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .nav-btn.is-active { color: #ffffff; transform: scale(1.04); }
-        .nav-btn.is-active svg { color: #ffffff; filter: drop-shadow(0 0 8px rgba(255, 42, 133, 0.5)); }
+        .nav-btn.is-active { color: #ff2a85; transform: scale(1.15); }
+        .nav-btn.is-active svg { color: #ff2a85; filter: drop-shadow(0 0 10px rgba(255, 42, 133, 0.6)); }
+
+        @keyframes nxlHeartPop {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.45); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        .nxl-heart-pop { animation: nxlHeartPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); display: inline-block; }
+
+        @keyframes nxlDoubleTapHeart {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+            25% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+            65% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -65%) scale(1.35); }
+        }
+        .nxl-dtap-heart {
+            position: absolute; left: 50%; top: 50%; z-index: 30;
+            font-size: 64px; pointer-events: none;
+            filter: drop-shadow(0 6px 22px rgba(255, 42, 133, 0.7));
+            animation: nxlDoubleTapHeart 0.78s ease-out forwards;
+        }
+        .nxl-wordmark {
+            font-family: 'Grand Hotel', 'Brush Script MT', cursive;
+            font-size: 28px;
+            line-height: 1;
+            letter-spacing: 0.4px;
+            background: linear-gradient(135deg, #ffffff 15%, #ff85b8 65%, #ffb36b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        @media (max-width: 768px) {
+            .lg-pill { min-height: 34px; }
+            .lg-circle { min-width: 36px; min-height: 36px; }
+        }
 
         @keyframes crestAura {
             0%, 100% { filter: drop-shadow(0 0 6px rgba(0, 245, 212, 0.6)); transform: scale(1); }
@@ -385,11 +419,11 @@
             animation: voicePulseBar 0.8s infinite ease-in-out;
         }
         .story-ring-unseen {
-            background: linear-gradient(135deg, #ff2a85, #ff7300, #00f5d4);
+            background: linear-gradient(135deg, #ff2a85, #ff7300, #fbbf24);
             padding: 2.5px;
         }
         .story-ring-seen {
-            background: rgba(255, 255, 255, 0.25);
+            background: rgba(148, 163, 184, 0.35);
             padding: 2px;
         }
         @keyframes nxlSpinDisc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -429,6 +463,26 @@
     </style>
 </head>
 <body class="select-none">
+    <!-- شاشة التحميل بشعار NXL -->
+    <div id="nxl-boot-splash" class="fixed inset-0 z-[200] bg-[#060609] flex flex-col items-center justify-center gap-3 transition-opacity duration-300">
+        <div class="w-20 h-20 rounded-3xl overflow-hidden border-2 border-pink-500/70 shadow-2xl shadow-pink-500/30 animate-pulse">
+            <img src="image.png" alt="NXL" class="w-full h-full object-cover">
+        </div>
+        <span class="text-xl font-black gradient-text tracking-widest">NXL</span>
+    </div>
+
+    <!-- شريط تنبيهات علوي منزلق بصورة المرسل -->
+    <div id="nxl-live-banner" class="fixed top-3 left-1/2 -translate-x-1/2 -translate-y-24 opacity-0 z-[190] w-[92%] max-w-sm bg-[#161622]/95 backdrop-blur-xl border border-pink-500/45 rounded-full px-3 py-2 shadow-2xl flex items-center gap-2.5 transition-all duration-300 pointer-events-none">
+        <img id="nxl-live-banner-avatar" src="image.png" class="w-9 h-9 rounded-full object-cover border border-white/20 shrink-0">
+        <div class="min-w-0 flex-1 text-right">
+            <div id="nxl-live-banner-title" class="text-[11px] font-black text-white truncate">NXL</div>
+            <div id="nxl-live-banner-text" class="text-[10px] text-gray-300 truncate"></div>
+        </div>
+    </div>
+
+    <!-- زر القفز للأعلى -->
+    <button type="button" id="nxl-scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="hidden fixed bottom-24 left-4 z-40 w-10 h-10 rounded-full gradient-bg text-white font-black shadow-xl flex items-center justify-center text-base">↑</button>
+
 
     <!-- شاشة البداية الاحترافية (Splash Screen - from HOMOS) -->
     <div id="nxl-splash-screen" class="fixed inset-0 z-[120] bg-[#060609] flex flex-col items-center justify-between py-12 px-6 safe-screen-top safe-bottom-bar">
@@ -771,15 +825,29 @@
                 <button type="button" onclick="window.switchTab('games'); window.openGameZone('lovecard');" class="px-3 py-1 rounded-full gradient-bg text-white font-black shrink-0">الكارت</button>
             </div>
 
-            <!-- شريط الفلاتر العلوي + زر + أعلى اليسار تحت صورة البروفايل -->
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex gap-1.5 text-[10px] items-center overflow-x-auto custom-scrollbar">
-                    <button id="filter-smart-btn" class="px-3 py-1.5 rounded-full gradient-bg text-white font-bold shrink-0">✨ الأكثر تفاعلاً</button>
-                    <button id="filter-recent-btn" class="px-3 py-1.5 rounded-full lg-pill text-gray-200 font-bold shrink-0">🕒 الأحدث</button>
-                    <button id="filter-saved-btn" class="px-3 py-1.5 rounded-full lg-pill text-amber-200 font-bold shrink-0">🔖 المحفوظة</button>
-                    <button type="button" onclick="window.toggleHomeSearchBar()" class="lg-circle w-8 h-8 text-xs text-gray-200 shrink-0" title="بحث في المنشورات">🔍</button>
+            <!-- شريط إنستغرام العلوي بشعار Nxl Ultimate -->
+            <div class="flex items-center justify-between px-1 pt-0.5 pb-1">
+                <button type="button" id="home-fab-create-btn" onclick="window.openHomeCreateSheet()" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-white shrink-0" title="إضافة منشور أو استوري">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <button type="button" onclick="document.getElementById('home-filters-bar')?.classList.toggle('hidden')" class="flex items-center gap-1 select-none" dir="ltr">
+                    <span class="nxl-wordmark">Nxl Ultimate</span>
+                    <svg class="w-4 h-4 text-gray-300 mt-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="window.toggleHomeSearchBar()" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-white" title="بحث">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+                    </button>
+                    <button type="button" onclick="window.openProfileRadarModal()" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-white" title="النشاطات والزوار">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    </button>
                 </div>
-                <button type="button" id="home-fab-create-btn" onclick="window.openHomeCreateSheet()" class="w-10 h-10 rounded-full gradient-bg text-white text-2xl font-black flex items-center justify-center shadow-lg shadow-[#ff2a85]/40 shrink-0 interactive-press leading-none" title="إضافة منشور أو استوري">+</button>
+            </div>
+
+            <div id="home-filters-bar" class="hidden flex gap-1.5 text-[10px] items-center overflow-x-auto custom-scrollbar pb-1">
+                <button id="filter-smart-btn" class="px-3 py-1.5 rounded-full gradient-bg text-white font-bold shrink-0">✨ الأكثر تفاعلاً</button>
+                <button id="filter-recent-btn" class="px-3 py-1.5 rounded-full lg-pill text-gray-200 font-bold shrink-0">🕒 الأحدث</button>
+                <button id="filter-saved-btn" class="px-3 py-1.5 rounded-full lg-pill text-amber-200 font-bold shrink-0">🔖 المحفوظة</button>
             </div>
 
             <div id="home-search-wrap" class="hidden liquid-glass px-3 py-1.5 rounded-full flex items-center gap-2">
@@ -788,11 +856,13 @@
                 <button type="button" id="clear-feed-search-btn" onclick="window.clearFeedSearch()" class="hidden text-[10px] text-pink-300 font-bold px-1.5">✕</button>
             </div>
 
-            <!-- شريط الاستوريهات -->
-            <div id="stories-container" class="flex gap-3 overflow-x-auto pb-2 pt-1 custom-scrollbar"></div>
+            <!-- شريط الاستوريهات بحجم إنستغرام الكبير -->
+            <div id="stories-container" class="flex gap-3.5 overflow-x-auto pb-2.5 pt-1 px-1 custom-scrollbar border-b border-white/10"></div>
 
+            <!-- مؤشر السحب للتحديث -->
+            <div id="home-ptr-indicator" class="hidden text-center py-2 text-[11px] font-bold text-pink-300">⏳ جاري تحديث المنشورات...</div>
             <!-- شريط المنشورات -->
-            <div id="home-posts-feed" class="space-y-3"></div>
+            <div id="home-posts-feed" class="space-y-4"></div>
         </section>
 
         <!-- 2. تبويب الشات العام -->
@@ -842,6 +912,15 @@
                     <p class="text-[10px] text-gray-400">اختر النشاط لفتحه وإغلاقه بسهولة دون فوضى</p>
                 </div>
                 <span class="lg-pill text-[10px] text-pink-200 px-2.5 py-1 font-black">EXPLORE</span>
+            </div>
+
+            <!-- بحث سريع في الاستكشاف + أشخاص قد تعرفهم -->
+            <div class="sticky top-2 z-20 space-y-2">
+                <div class="bg-[#1a1a24]/95 backdrop-blur-md border border-white/10 rounded-full px-3.5 py-2 flex items-center gap-2 shadow-lg">
+                    <svg class="w-4 h-4 text-pink-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+                    <input type="text" id="explore-fast-search" oninput="window.filterExploreCardsAndPeople(this.value)" placeholder="ابحث عن لعبة، ميزة، أو شخص..." class="flex-1 bg-transparent text-xs text-white placeholder-gray-400 focus:outline-none">
+                </div>
+                <div id="explore-people-strip" class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1"></div>
             </div>
 
             <!-- تبويبات تنظيم الألعاب والمميزات بدون زحمة -->
@@ -1715,11 +1794,13 @@
 
         <!-- 5. تبويب الملف الشخصي -->
         <section id="tab-profile" class="tab-content hidden p-3 pb-28 max-w-md mx-auto space-y-3">
-            <div class="liquid-glass p-5 rounded-3xl relative shadow-xl text-center">
-                <button type="button" onclick="window.openSettingsDrawer()" class="lg-pill absolute top-3 left-3 text-[10px] text-white px-3 py-1 font-bold">☰ الإعدادات</button>
-                <span id="profile-status-pill" class="lg-pill absolute top-3 right-3 text-[10px] text-emerald-300 px-2.5 py-1 font-bold">🟢 متاح الآن</span>
-
-                <div class="relative w-20 h-20 mx-auto mb-2">
+            <div class="liquid-glass rounded-3xl relative shadow-xl text-center overflow-hidden">
+                <div id="profile-cover-banner" class="h-24 w-full bg-gradient-to-r from-[#ff2a85]/45 via-purple-700/45 to-[#ff7300]/45 relative">
+                    <button type="button" onclick="window.openSettingsDrawer()" class="lg-pill absolute top-3 left-3 text-[10px] text-white px-3 py-1 font-bold">☰ الإعدادات</button>
+                    <span id="profile-status-pill" class="lg-pill absolute top-3 right-3 text-[10px] text-emerald-300 px-2.5 py-1 font-bold">🟢 متاح الآن</span>
+                </div>
+                <div class="px-5 pb-5">
+                <div class="relative w-20 h-20 mx-auto -mt-10 mb-2">
                     <div id="profile-avatar-container" class="w-full h-full rounded-full bg-gray-800 border-2 border-[#ff2a85] overflow-hidden shadow-lg"></div>
                     <button type="button" onclick="window.regenerateMyAvatar()" class="lg-circle absolute -bottom-1 -left-1 w-7 h-7 gradient-bg text-white text-xs" title="تغيير شكل الأفاتار">🎲</button>
                 </div>
@@ -1773,14 +1854,15 @@
                         <div class="text-gray-400 text-[9px]">منشوراتي</div>
                     </div>
                     <div class="bg-black/30 border border-white/10 rounded-2xl p-2">
-                        <div id="profile-stat-confessions" class="font-black text-purple-300 text-xs">0</div>
-                        <div class="text-gray-400 text-[9px]">رسائل صراحة</div>
+                        <div id="profile-stat-followers" class="font-black text-purple-300 text-xs">0</div>
+                        <div class="text-gray-400 text-[9px]">المتابعين</div>
                     </div>
                     <div class="bg-black/30 border border-white/10 rounded-2xl p-2">
                         <div id="profile-stat-chats" class="font-black text-cyan-300 text-xs">0</div>
                         <div class="text-gray-400 text-[9px]">شاتات خاصة</div>
                     </div>
                 </div>
+                <span id="profile-stat-confessions" class="hidden">0</span>
 
                 <div class="bg-black/30 border border-amber-500/35 p-3 rounded-2xl text-right space-y-2">
                     <div class="flex justify-between items-center text-xs">
@@ -1832,6 +1914,17 @@
                     </div>
                     <button type="button" onclick="window.openConfessionsInbox()" class="w-full py-2 lg-pill text-[11px] font-bold text-purple-100">📬 فتح صندوق الصراحة والردود</button>
                 </div>
+                </div>
+            </div>
+
+            <!-- تبويبات البروفايل المرتبة: منشوراتي / المحفوظة / الألعاب -->
+            <div class="liquid-glass rounded-3xl p-3 space-y-2.5">
+                <div class="grid grid-cols-3 gap-1.5 bg-black/35 p-1 rounded-full border border-white/10 text-[10.5px] font-black">
+                    <button type="button" id="ptab-btn-posts" onclick="window.switchSelfProfileTab('posts')" class="py-1.5 rounded-full gradient-bg text-white">📝 منشوراتي</button>
+                    <button type="button" id="ptab-btn-saved" onclick="window.switchSelfProfileTab('saved')" class="py-1.5 rounded-full text-gray-300">🔖 المحفوظة</button>
+                    <button type="button" id="ptab-btn-games" onclick="window.switchSelfProfileTab('games')" class="py-1.5 rounded-full text-gray-300">🎮 الألعاب</button>
+                </div>
+                <div id="self-profile-tab-content" class="space-y-2 text-xs"></div>
             </div>
 
             <div class="space-y-2">
@@ -2020,7 +2113,25 @@
             <button type="button" onclick="window.clearPrivateChatSearch()" class="lg-pill px-2.5 py-1 text-[10px] text-gray-200 font-bold">إلغاء</button>
         </div>
 
-        <div id="private-messages-box" class="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar wa-chat-bg flex flex-col relative"></div>
+                <!-- شريط الرياكت العائم بالضغط المطول على الرسالة -->
+        <div id="private-msg-react-bar" class="hidden fixed inset-0 z-[95] bg-black/55 backdrop-blur-sm flex items-center justify-center px-4" onclick="if(event.target===this) window.closeLongPressReactBar()">
+            <div class="bg-[#1b1b26] border border-white/15 rounded-3xl p-3 shadow-2xl space-y-2.5 w-full max-w-xs text-center">
+                <div class="flex items-center justify-around text-2xl py-1">
+                    <button type="button" onclick="window.pickLongPressReaction('❤️')" class="hover:scale-125 transition">❤️</button>
+                    <button type="button" onclick="window.pickLongPressReaction('😂')" class="hover:scale-125 transition">😂</button>
+                    <button type="button" onclick="window.pickLongPressReaction('😮')" class="hover:scale-125 transition">😮</button>
+                    <button type="button" onclick="window.pickLongPressReaction('😢')" class="hover:scale-125 transition">😢</button>
+                    <button type="button" onclick="window.pickLongPressReaction('🔥')" class="hover:scale-125 transition">🔥</button>
+                    <button type="button" onclick="window.pickLongPressReaction('👍')" class="hover:scale-125 transition">👍</button>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold border-t border-white/10 pt-2">
+                    <button type="button" onclick="window.longPressAction('reply')" class="lg-pill py-1.5 text-cyan-200">↩️ رد</button>
+                    <button type="button" onclick="window.longPressAction('copy')" class="lg-pill py-1.5 text-gray-200">📋 نسخ</button>
+                    <button type="button" onclick="window.longPressAction('delete')" class="lg-pill py-1.5 text-rose-300">🗑️ حذف</button>
+                </div>
+            </div>
+        </div>
+<div id="private-messages-box" class="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar wa-chat-bg flex flex-col relative"></div>
 
         <button type="button" id="private-scroll-bottom-btn" onclick="window.scrollChatToBottom('private-messages-box')" class="hidden fixed left-4 bottom-[calc(8.5rem+var(--safe-bottom))] z-30 lg-pill border-pink-400/50 text-white text-[10px] font-black px-3 py-1.5 shadow-xl">⬇️ أحدث الرسائل</button>
 
@@ -6320,7 +6431,7 @@ ${chUrl}`;
                         imgHTML = `<button type="button" onclick="window.openPostLightbox('${escapeHTML(p.id)}')" class="mt-2.5 w-full py-2 lg-pill text-[11px] font-bold text-emerald-200">🖼️ اضغط لعرض الصورة (توفير النت ⚡)</button>`;
                     } else {
                         musicEmbeddedInImage = hasMusic;
-                        imgHTML = `<div class="mt-2.5 relative rounded-2xl overflow-hidden border border-white/10"><img src="${escapeHTML(p.imageUrl)}" loading="lazy" decoding="async" class="w-full h-56 object-cover cursor-pointer" onclick="window.openPostLightbox('${escapeHTML(p.id)}')">${hasMusic ? renderPostMusicBarHTML(p.id, p.music, true) : ''}</div>`;
+                        imgHTML = `<div class="mt-2 -mx-4 relative overflow-hidden bg-black"><img src="${escapeHTML(p.imageUrl)}" loading="lazy" decoding="async" class="w-full aspect-[4/5] max-h-[440px] object-cover cursor-pointer" onclick="window.openPostLightbox('${escapeHTML(p.id)}')">${hasMusic ? renderPostMusicBarHTML(p.id, p.music, true) : ''}</div>`;
                     }
                 }
 
@@ -6364,45 +6475,50 @@ ${chUrl}`;
 
                 const isCommentsExpanded = Boolean(expandedPostComments[p.id]);
                 return `
-                    <article data-post-id="${escapeHTML(p.id)}" data-author-uid="${escapeHTML(p.userId)}" class="liquid-glass p-3.5 rounded-3xl nxl-card-enter relative overflow-hidden">
-                        <div class="flex items-center justify-between gap-2">
+                    <article data-post-id="${escapeHTML(p.id)}" data-author-uid="${escapeHTML(p.userId)}" ondblclick="window.handlePostDoubleTap(this, '${escapeHTML(p.id)}')" class="-mx-3 bg-[#09090d] px-4 py-3 border-b border-white/10 nxl-card-enter relative overflow-hidden">
+                        <div class="flex items-center justify-between gap-2 pb-1.5">
                             <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="openUserProfileModal('${escapeHTML(p.userId)}')">
-                                <div class="w-9 h-9 rounded-full overflow-hidden bg-gray-800 border border-[#ff2a85]/50 shrink-0 ${postVerified ? 'nxl-verified-avatar-ring' : ''}">
+                                <div class="w-10 h-10 rounded-full overflow-hidden bg-gray-800 border border-[#ff2a85]/50 shrink-0 ${postVerified ? 'nxl-verified-avatar-ring' : ''}">
                                     ${renderAvatarImgHTML(postAvatar, p.privateGender, p.username || p.nickname || p.userId)}
                                 </div>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1 flex-wrap">
-                                        <h4 class="font-bold text-xs text-white truncate">${escapeHTML(p.nickname || 'مستخدم')}</h4>
+                                        <h4 class="font-bold text-xs text-white truncate">${escapeHTML(p.username || p.nickname || 'مستخدم')}</h4>
                                         ${postBadge}
                                         ${p.moodTag ? `<span class="text-[9px] bg-pink-500/15 text-pink-200 border border-pink-500/30 px-2 py-0.5 rounded-full font-bold">${escapeHTML(p.moodTag)}</span>` : ''}
                                     </div>
-                                    <p class="text-[10px] text-gray-400">@${escapeHTML(p.username || '')} • ${escapeHTML(formatRelativeTime(p.timestamp))}</p>
+                                    <p class="text-[10px] text-gray-400">${escapeHTML(formatRelativeTime(p.timestamp))}</p>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" onclick="window.toggleSavePost('${escapeHTML(p.id)}')" class="lg-circle w-7 h-7 text-xs ${isSaved ? 'text-amber-300 border-amber-400/50' : 'text-gray-300'}" title="حفظ">🔖</button>
-                                ${isOwner ? `<button type="button" onclick="window.deletePost('${escapeHTML(p.id)}')" class="lg-pill text-[10px] text-red-300 font-bold px-2.5 py-1">حذف</button>` : ''}
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${!isOwner ? `<button type="button" onclick="openUserProfileModal('${escapeHTML(p.userId)}')" class="px-3 py-1 rounded-lg bg-[#1c1c24] border border-white/10 text-[11px] font-bold text-white">متابعة</button>` : ''}
+                                ${isOwner ? `<button type="button" onclick="window.deletePost('${escapeHTML(p.id)}')" class="text-[11px] text-rose-400 font-bold px-2 py-1">حذف</button>` : ''}
                             </div>
                         </div>
-                        ${p.text ? (p.bgStyle ? `<div style="background:${escapeHTML(p.bgStyle)}" class="mt-2.5 p-5 rounded-2xl text-center font-black text-white text-sm leading-relaxed whitespace-pre-line break-words select-text shadow-lg">${formatTextWithMentions(p.text)}</div>` : `<p class="mt-2.5 nxl-scalable-text text-gray-100 leading-relaxed whitespace-pre-line break-words select-text">${formatTextWithMentions(p.text)}</p>`) : ''}
                         ${imgHTML}
+                        ${p.text ? (p.bgStyle ? `<div style="background:${escapeHTML(p.bgStyle)}" class="mt-2 p-5 rounded-2xl text-center font-black text-white text-sm leading-relaxed whitespace-pre-line break-words select-text shadow-lg">${formatTextWithMentions(p.text)}</div>` : (!p.imageUrl ? `<p class="mt-2 nxl-scalable-text text-gray-100 leading-relaxed whitespace-pre-line break-words select-text">${formatTextWithMentions(p.text)}</p>` : '')) : ''}
                         ${pollHTML}
                         ${(hasMusic && !musicEmbeddedInImage) ? renderPostMusicBarHTML(p.id, p.music, false) : ''}
-                        ${reactionsBarHTML}
-                        <div class="flex items-center justify-between mt-2.5 pt-2.5 border-t border-white/10 text-xs">
-                            <button type="button" onclick="window.togglePostLike('${escapeHTML(p.id)}')" class="lg-pill px-3 py-1 flex items-center gap-1.5 font-bold ${isLiked ? 'text-[#ff2a85] border-pink-400/50' : 'text-gray-200'}">
-                                <span>${isLiked ? '❤️' : '🤍'}</span>
-                                <span>${likeCount}</span>
-                            </button>
-                            <button type="button" onclick="window.togglePostComments('${escapeHTML(p.id)}')" class="lg-pill px-3 py-1 flex items-center gap-1.5 text-gray-200 font-bold">
-                                <span>💬</span>
-                                <span>تعليقات (${commentsArr.length})</span>
-                            </button>
-                            <button type="button" onclick="window.sharePostText('${escapeHTML(p.id)}')" class="lg-pill px-3 py-1 flex items-center gap-1 text-gray-200 font-bold">
-                                <span>↗️</span>
-                                <span>مشاركة</span>
+                        <div class="flex items-center justify-between mt-2.5 pt-1 text-white">
+                            <div class="flex items-center gap-4">
+                                <button type="button" onclick="this.querySelector('.heart-ico')?.classList.add('nxl-heart-pop'); window.togglePostLike('${escapeHTML(p.id)}')" class="flex items-center gap-1.5 font-bold text-xs ${isLiked ? 'text-[#ff2a85]' : 'text-white'}">
+                                    <svg class="heart-ico w-6 h-6 ${isLiked ? 'nxl-heart-pop' : ''}" fill="${isLiked ? '#ff2a85' : 'none'}" stroke="${isLiked ? '#ff2a85' : 'currentColor'}" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                                    <span>${likeCount}</span>
+                                </button>
+                                <button type="button" onclick="window.togglePostComments('${escapeHTML(p.id)}')" class="flex items-center gap-1.5 font-bold text-xs text-white">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+                                    <span>${commentsArr.length}</span>
+                                </button>
+                                <button type="button" onclick="window.sharePostText('${escapeHTML(p.id)}')" class="flex items-center gap-1 font-bold text-xs text-white" title="مشاركة">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                                </button>
+                            </div>
+                            <button type="button" onclick="window.toggleSavePost('${escapeHTML(p.id)}')" class="${isSaved ? 'text-amber-300' : 'text-white'}" title="حفظ">
+                                <svg class="w-6 h-6" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
                             </button>
                         </div>
+                        ${(p.text && p.imageUrl && !p.bgStyle) ? `<p class="mt-1.5 text-xs text-gray-100 leading-relaxed"><span class="font-black text-white ml-1">${escapeHTML(p.username || p.nickname || '')}</span>${formatTextWithMentions(p.text)}</p>` : ''}
+                        ${reactionsBarHTML}
                         <div id="comments-box-${escapeHTML(p.id)}" class="${isCommentsExpanded ? '' : 'hidden'} mt-2.5 pt-2.5 border-t border-white/10 space-y-2">
                             <div class="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar">
                                 ${commentsArr.map(c => `
@@ -6718,25 +6834,33 @@ ${chUrl}`;
                 .sort((a, b) => (b.note?.timestamp || 0) - (a.note?.timestamp || 0));
 
             if (container) {
-                const photoStoriesHtml = visibleStories.map(st => {
-                    const seen = Boolean(currentUser && st.views && st.views[currentUser.uid]);
-                    const av = resolveSafeAvatar(st.avatarUrl, 'male', st.username || st.userId);
-                    return `
-                        <div onclick="window.openPhotoStoryViewer('${escapeHTML(st.id)}')" class="flex flex-col items-center shrink-0 cursor-pointer w-16 interactive-press">
-                            <div class="text-[9px] font-black text-pink-200 bg-pink-500/20 border border-pink-400/40 px-2 py-0.5 rounded-full mb-1">📸 استوري</div>
-                            <div class="w-12 h-12 rounded-full ${seen ? 'story-ring-seen' : 'story-ring-unseen'}">
-                                <div class="w-full h-full rounded-full overflow-hidden bg-gray-900">${renderAvatarImgHTML(av, 'male', st.username || st.userId)}</div>
-                            </div>
-                            <span class="text-[10px] text-white mt-1 truncate w-full text-center font-bold">${escapeHTML(st.nickname || '')}</span>
+                const myAv = resolveSafeAvatar(userData?.avatarUrl, userData?.privateGender, userData?.username || currentUser?.uid, userData);
+                const myStory = visibleStories.find(st => st.userId === currentUser?.uid);
+                const myStoryCard = `
+                    <div onclick="${myStory ? `window.openPhotoStoryViewer('${escapeHTML(myStory.id)}')` : `window.openHomeCreateSheet()`}" class="flex flex-col items-center shrink-0 cursor-pointer w-[76px] interactive-press">
+                        <div class="relative w-[72px] h-[72px] rounded-full ${myStory ? 'story-ring-unseen' : 'p-[2px] border border-white/20'}">
+                            <div class="w-full h-full rounded-full overflow-hidden bg-gray-900 border-2 border-[#060609]">${renderAvatarImgHTML(myAv, userData?.privateGender, userData?.username || currentUser?.uid)}</div>
+                            <span onclick="event.stopPropagation(); window.openHomeCreateSheet();" class="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-[#0095f6] text-white text-sm font-black flex items-center justify-center border-2 border-[#060609] shadow">+</span>
                         </div>
-                    `;
-                }).join('');
-                if (!visibleStories.length) {
-                    container.classList.add('hidden');
-                } else {
-                    container.classList.remove('hidden');
-                    container.innerHTML = photoStoriesHtml;
-                }
+                        <span class="text-[11px] text-gray-300 mt-1.5 truncate w-full text-center font-semibold">قصتك</span>
+                    </div>
+                `;
+                const photoStoriesHtml = visibleStories
+                    .filter(st => st.userId !== currentUser?.uid)
+                    .map(st => {
+                        const seen = Boolean(currentUser && st.views && st.views[currentUser.uid]);
+                        const av = resolveSafeAvatar(st.avatarUrl, 'male', st.username || st.userId);
+                        return `
+                            <div onclick="window.openPhotoStoryViewer('${escapeHTML(st.id)}')" class="flex flex-col items-center shrink-0 cursor-pointer w-[76px] interactive-press">
+                                <div class="w-[72px] h-[72px] rounded-full ${seen ? 'story-ring-seen' : 'story-ring-unseen'}">
+                                    <div class="w-full h-full rounded-full overflow-hidden bg-gray-900 border-2 border-[#060609]">${renderAvatarImgHTML(av, 'male', st.username || st.userId)}</div>
+                                </div>
+                                <span class="text-[11px] text-white mt-1.5 truncate w-full text-center font-semibold">${escapeHTML(st.username || st.nickname || '')}</span>
+                            </div>
+                        `;
+                    }).join('');
+                container.classList.remove('hidden');
+                container.innerHTML = myStoryCard + photoStoriesHtml;
             }
 
             if (notesTray) {
@@ -13001,6 +13125,209 @@ ${res}`;
                 await awardStructuredExp(2, '🧩 حل فزورة الذكاء الاصطناعي', 'riddle_win');
             }
         };
+
+
+        // ================= شاشة البداية + التنبيه المنزلق + قفزة للأعلى + سحب للتحديث + سحب للرد =================
+        (function initNxlProUiPolish() {
+            const splash = document.getElementById('nxl-boot-splash');
+            if (splash) {
+                setTimeout(() => {
+                    splash.style.opacity = '0';
+                    setTimeout(() => splash.classList.add('hidden'), 320);
+                }, 850);
+            }
+
+            const topBtn = document.getElementById('nxl-scroll-top-btn');
+            window.addEventListener('scroll', () => {
+                if (!topBtn) return;
+                topBtn.classList.toggle('hidden', window.scrollY < 420);
+            }, { passive: true });
+
+            // سحب لتحديث الرئيسية (Pull-to-Refresh)
+            let ptrStartY = 0;
+            const homeTab = document.getElementById('tab-home');
+            const ptrEl = document.getElementById('home-ptr-indicator');
+            homeTab?.addEventListener('touchstart', (e) => {
+                if (window.scrollY <= 5) ptrStartY = e.touches[0].clientY;
+                else ptrStartY = 0;
+            }, { passive: true });
+            homeTab?.addEventListener('touchmove', (e) => {
+                if (!ptrStartY || window.scrollY > 5) return;
+                if (e.touches[0].clientY - ptrStartY > 75) {
+                    ptrEl?.classList.remove('hidden');
+                }
+            }, { passive: true });
+            homeTab?.addEventListener('touchend', () => {
+                if (ptrEl && !ptrEl.classList.contains('hidden')) {
+                    setTimeout(() => {
+                        ptrEl.classList.add('hidden');
+                        if (typeof renderPostsFeed === 'function' && Array.isArray(allPostsList)) {
+                            renderPostsFeed(allPostsList);
+                        }
+                        showToast('✨ تم تحديث المنشورات');
+                    }, 550);
+                }
+                ptrStartY = 0;
+            }, { passive: true });
+
+            // سحب لليمين للرد على الرسالة في الشات الخاص (WhatsApp Swipe-to-Reply)
+            const privBox = document.getElementById('private-messages-box');
+            let swStartX = 0, swRow = null;
+            privBox?.addEventListener('touchstart', (e) => {
+                const row = e.target.closest('.wa-msg-row');
+                if (!row) return;
+                swRow = row;
+                swStartX = e.touches[0].clientX;
+            }, { passive: true });
+            privBox?.addEventListener('touchmove', (e) => {
+                if (!swRow) return;
+                const dx = e.touches[0].clientX - swStartX;
+                if (dx > 12 && dx < 72) swRow.style.transform = `translateX(${dx}px)`;
+            }, { passive: true });
+            privBox?.addEventListener('touchend', (e) => {
+                if (!swRow) return;
+                const dx = (e.changedTouches?.[0]?.clientX || swStartX) - swStartX;
+                swRow.style.transform = '';
+                if (dx > 48) {
+                    const replyBtn = swRow.querySelector('button[onclick*="setPrivateReply"]');
+                    replyBtn?.click();
+                    triggerHaptic(10);
+                }
+                swRow = null;
+            }, { passive: true });
+        })();
+
+        let liveBannerTimer = null;
+        window.showNxlLiveBanner = (title, text, avatarUrl = 'image.png') => {
+            const b = document.getElementById('nxl-live-banner');
+            if (!b) return;
+            document.getElementById('nxl-live-banner-title').innerText = title || 'NXL';
+            document.getElementById('nxl-live-banner-text').innerText = text || '';
+            const img = document.getElementById('nxl-live-banner-avatar');
+            if (img) img.src = avatarUrl || 'image.png';
+            b.classList.remove('-translate-y-24', 'opacity-0');
+            b.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(liveBannerTimer);
+            liveBannerTimer = setTimeout(() => {
+                b.classList.add('-translate-y-24', 'opacity-0');
+                b.classList.remove('translate-y-0', 'opacity-100');
+            }, 3200);
+        };
+
+        window.handlePostDoubleTap = (articleEl, postId) => {
+            if (!articleEl || !postId) return;
+            const heart = document.createElement('div');
+            heart.className = 'nxl-dtap-heart';
+            heart.innerText = '❤️';
+            articleEl.appendChild(heart);
+            setTimeout(() => heart.remove(), 800);
+            const post = (allPostsList || []).find(x => x.id === postId);
+            const alreadyLiked = post && currentUser && post.likes && post.likes[currentUser.uid];
+            if (!alreadyLiked) window.togglePostLike(postId);
+        };
+
+        window.filterExploreCardsAndPeople = (q = '') => {
+            const term = String(q || '').trim().toLowerCase();
+            document.querySelectorAll('#tab-games .gcat-grid > button, #tab-games .gcat-grid > a').forEach(card => {
+                const txt = (card.innerText || '').toLowerCase();
+                card.classList.toggle('hidden', Boolean(term && !txt.includes(term)));
+            });
+            if (term) {
+                document.querySelectorAll('#tab-games .gcat-grid').forEach(g => g.classList.remove('hidden'));
+            }
+            const strip = document.getElementById('explore-people-strip');
+            if (!strip) return;
+            const people = (allKnownUsersCache || [])
+                .filter(u => u.uid !== currentUser?.uid)
+                .filter(u => !term || (u.nickname || '').toLowerCase().includes(term) || (u.username || '').toLowerCase().includes(term))
+                .slice(0, 10);
+            strip.innerHTML = people.map(u => {
+                const av = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.uid, u);
+                return `<button type="button" onclick="openUserProfileModal('${escapeHTML(u.uid)}')" class="flex flex-col items-center gap-1 shrink-0 w-14"><div class="w-11 h-11 rounded-full overflow-hidden border border-pink-500/50 bg-gray-800">${renderAvatarImgHTML(av, u.privateGender, u.username || u.uid)}</div><span class="text-[9px] text-gray-200 font-bold truncate w-full text-center">${escapeHTML(u.nickname || u.username || 'عضو')}</span></button>`;
+            }).join('');
+        };
+
+        window.switchSelfProfileTab = (tab = 'posts') => {
+            ['posts', 'saved', 'games'].forEach(t => {
+                const b = document.getElementById(`ptab-btn-${t}`);
+                if (!b) return;
+                const active = t === tab;
+                b.className = active ? 'py-1.5 rounded-full gradient-bg text-white' : 'py-1.5 rounded-full text-gray-300';
+            });
+            const box = document.getElementById('self-profile-tab-content');
+            if (!box) return;
+            if (tab === 'posts') {
+                const myPosts = (allPostsList || []).filter(p => p.userId === currentUser?.uid);
+                box.innerHTML = myPosts.length
+                    ? myPosts.slice(0, 8).map(p => `<div class="bg-black/30 border border-white/10 rounded-2xl p-2.5 text-right"><div class="text-[11px] text-gray-100 line-clamp-2">${escapeHTML(p.text || '📷 منشور بصورة')}</div><div class="text-[9px] text-gray-400 mt-1">❤️ ${Object.keys(p.likes || {}).length} • 💬 ${Object.keys(p.comments || {}).length}</div></div>`).join('')
+                    : `<p class="text-center text-gray-400 py-4 text-[11px]">لم تنشر أي منشورات بعد</p>`;
+            } else if (tab === 'saved') {
+                const saved = (allPostsList || []).filter(p => savedPostIds.has(p.id));
+                box.innerHTML = saved.length
+                    ? saved.slice(0, 8).map(p => `<div class="bg-black/30 border border-white/10 rounded-2xl p-2.5 text-right"><div class="text-[10px] text-pink-300 font-bold">@${escapeHTML(p.username || 'user')}</div><div class="text-[11px] text-gray-100 line-clamp-2">${escapeHTML(p.text || '📷 منشور محفوظ')}</div></div>`).join('')
+                    : `<p class="text-center text-gray-400 py-4 text-[11px]">لا توجد منشورات محفوظة بعد</p>`;
+            } else {
+                box.innerHTML = `<div class="grid grid-cols-2 gap-1.5 text-[10.5px] font-bold">
+                    <button type="button" onclick="window.openReflexGameModal()" class="lg-pill py-2 text-cyan-200">⚡ تحدي السرعة (أفضل: ${Number(userData?.bestReflexScore) || 0})</button>
+                    <button type="button" onclick="window.openSpinWheelModal()" class="lg-pill py-2 text-amber-200">🎰 عجلة الحظ</button>
+                    <button type="button" onclick="window.switchTab('games'); window.openGameZone('xo');" class="lg-pill py-2 text-pink-200">⭕ XO النيون</button>
+                    <button type="button" onclick="window.switchTab('games'); window.openGameZone('memory');" class="lg-pill py-2 text-emerald-200">🃏 الذاكرة 4×4</button>
+                </div>`;
+            }
+        };
+
+
+        // ================= التفاعل بالضغط المطول على الرسائل في الشات الخاص =================
+        let activeLongPressMsg = null;
+        window.closeLongPressReactBar = () => {
+            document.getElementById('private-msg-react-bar')?.classList.add('hidden');
+            activeLongPressMsg = null;
+        };
+        window.pickLongPressReaction = (emoji) => {
+            if (!activeLongPressMsg?.id) return;
+            const id = activeLongPressMsg.id;
+            window.closeLongPressReactBar();
+            window.reactToPrivateMsg(id, emoji);
+            triggerHaptic(12);
+        };
+        window.longPressAction = (act) => {
+            if (!activeLongPressMsg?.id) return;
+            const m = activeLongPressMsg;
+            window.closeLongPressReactBar();
+            if (act === 'reply') window.setPrivateReply(m.id, m.nick, m.text);
+            else if (act === 'copy') window.copyPrivateMessageText(m.id);
+            else if (act === 'delete') window.deletePrivateMessage(m.id);
+        };
+
+        (function initLongPressChatReactions() {
+            const box = document.getElementById('private-messages-box');
+            if (!box) return;
+            let pressTimer = null;
+            const openForRow = (row) => {
+                if (!row) return;
+                activeLongPressMsg = {
+                    id: row.dataset.swipeMsgId,
+                    nick: row.dataset.swipeNick || '',
+                    text: row.dataset.swipeText || ''
+                };
+                triggerHaptic(15);
+                document.getElementById('private-msg-react-bar')?.classList.remove('hidden');
+            };
+            box.addEventListener('touchstart', (e) => {
+                const row = e.target.closest('.wa-msg-row');
+                if (!row || e.target.closest('button')) return;
+                clearTimeout(pressTimer);
+                pressTimer = setTimeout(() => openForRow(row), 420);
+            }, { passive: true });
+            box.addEventListener('touchmove', () => clearTimeout(pressTimer), { passive: true });
+            box.addEventListener('touchend', () => clearTimeout(pressTimer), { passive: true });
+            box.addEventListener('contextmenu', (e) => {
+                const row = e.target.closest('.wa-msg-row');
+                if (!row) return;
+                e.preventDefault();
+                openForRow(row);
+            });
+        })();
 
     </script>
 </body>
