@@ -13405,9 +13405,89 @@ ${res}`;
         const CLOUD_NAME = "mmwnaryk";
         const UPLOAD_PRESET = "nxl_reels";
 
+        const MAX_REEL_SIZE_MB = 40;
+
+        function optimizeCloudinaryReelUrl(url) {
+            const s = String(url || '');
+            if (!s.includes('res.cloudinary.com/') || !s.includes('/video/upload/')) return s;
+            if (s.includes('/video/upload/f_auto') || s.includes('/video/upload/q_auto')) return s;
+            return s.replace('/video/upload/', '/video/upload/f_auto,q_auto:eco,w_720/');
+        }
+
+        async function compressReelVideoClientSide(file) {
+            if (!file || file.size <= 3.5 * 1024 * 1024) return file;
+            if (typeof MediaRecorder === 'undefined') return file;
+            const testVid = document.createElement('video');
+            const canCapture = typeof testVid.captureStream === 'function' || typeof testVid.mozCaptureStream === 'function';
+            if (!canCapture) return file;
+
+            return new Promise((resolve) => {
+                const url = URL.createObjectURL(file);
+                const vid = document.createElement('video');
+                vid.src = url;
+                vid.muted = true;
+                vid.playsInline = true;
+
+                const cleanup = () => { try { URL.revokeObjectURL(url); } catch (_) {} };
+                vid.onerror = () => { cleanup(); resolve(file); };
+
+                vid.onloadedmetadata = () => {
+                    const dur = vid.duration || 0;
+                    if (!dur || dur > 95) { cleanup(); resolve(file); return; }
+                    const scale = Math.min(1, 720 / Math.max(vid.videoWidth || 720, vid.videoHeight || 720));
+                    const w = Math.max(2, Math.round((vid.videoWidth || 540) * scale / 2) * 2);
+                    const h = Math.max(2, Math.round((vid.videoHeight || 960) * scale / 2) * 2);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+
+                    const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+                        .find(m => MediaRecorder.isTypeSupported(m)) || '';
+                    if (!mime) { cleanup(); resolve(file); return; }
+
+                    const cStream = canvas.captureStream(24);
+                    try {
+                        const vStream = vid.captureStream ? vid.captureStream() : vid.mozCaptureStream();
+                        vStream.getAudioTracks().forEach(t => cStream.addTrack(t));
+                    } catch (_) {}
+
+                    const chunks = [];
+                    let rec;
+                    try {
+                        rec = new MediaRecorder(cStream, { mimeType: mime, videoBitsPerSecond: 850000 });
+                    } catch (_) { cleanup(); resolve(file); return; }
+
+                    rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+                    rec.onstop = () => {
+                        cleanup();
+                        const blob = new Blob(chunks, { type: mime.split(';')[0] });
+                        if (blob.size > 50000 && blob.size < file.size * 0.92) {
+                            resolve(new File([blob], 'reel_compressed.webm', { type: blob.type }));
+                        } else {
+                            resolve(file);
+                        }
+                    };
+
+                    let rafId;
+                    const draw = () => {
+                        if (vid.paused || vid.ended) return;
+                        ctx.drawImage(vid, 0, 0, w, h);
+                        rafId = requestAnimationFrame(draw);
+                    };
+                    vid.onended = () => { cancelAnimationFrame(rafId); if (rec.state === 'recording') rec.stop(); };
+                    rec.start(400);
+                    vid.play().then(draw).catch(() => { cleanup(); resolve(file); });
+                };
+            });
+        }
+
         async function uploadReel(file) {
+            if (file.size > MAX_REEL_SIZE_MB * 1024 * 1024) {
+                throw new Error(`حجم الفيديو كبير جداً (الحد الأقصى ${MAX_REEL_SIZE_MB} ميجا للحفاظ على الباقة)`);
+            }
+            const compressedFile = await compressReelVideoClientSide(file);
             const form = new FormData();
-            form.append("file", file);
+            form.append("file", compressedFile);
             form.append("upload_preset", UPLOAD_PRESET);
             form.append("folder", "nxl-reels");
 
@@ -13417,7 +13497,7 @@ ${res}`;
             );
             const data = await res.json();
             if (!data.secure_url) throw new Error(data?.error?.message || 'فشل رفع الفيديو إلى Cloudinary');
-            return data.secure_url;
+            return optimizeCloudinaryReelUrl(data.secure_url);
         }
 
         let allReelsList = [];
@@ -13637,7 +13717,7 @@ ${res}`;
                     <div data-reel-id="${escapeHTML(r.id)}" ondblclick="window.handleReelDoubleTap(this, '${escapeHTML(r.id)}')" class="nxl-reel-slide relative w-full h-[calc(100dvh-5.4rem)] snap-start shrink-0 bg-black overflow-hidden flex items-center justify-center">
                         <!-- شريط التقدم النيون الخاص بـ NXL -->
                         <div class="absolute top-0 left-0 right-0 h-1 bg-white/15 z-20"><div class="nxl-reel-progress h-full gradient-bg w-0 transition-all duration-150"></div></div>
-                        <video src="${escapeHTML(r.videoUrl)}" loop playsinline preload="metadata" ${reelsMuted ? 'muted' : ''} onclick="this.paused ? this.play() : this.pause()" class="w-full h-full object-cover"></video>
+                        <video src="${escapeHTML(optimizeCloudinaryReelUrl(r.videoUrl))}" loop playsinline preload="none" ${reelsMuted ? 'muted' : ''} onclick="this.paused ? this.play() : this.pause()" class="w-full h-full object-cover"></video>
 
                         <!-- كبسولة الأدوات الزجاجية الجانبية الخاصة بـ NXL -->
                         <div class="absolute left-3 bottom-24 z-20 flex flex-col items-center gap-3 bg-[#10101a]/70 backdrop-blur-xl border border-white/15 rounded-full py-3 px-2 shadow-2xl">
