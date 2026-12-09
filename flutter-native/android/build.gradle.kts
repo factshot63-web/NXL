@@ -57,7 +57,7 @@ gradle.buildFinished {
 // AGP sets javac target from each project's android.compileOptions, which
 // overrides JavaCompile task settings; align those to 17 as well.
 subprojects {
-    afterEvaluate {
+    val alignCompileOptions = {
         val androidExt = extensions.findByName("android")
         if (androidExt != null) {
             try {
@@ -74,5 +74,10 @@ subprojects {
                 println("::warning::compileOptions align failed for " + project.name + ": " + e.message)
             }
         }
+    }
+    if (state.executed) {
+        alignCompileOptions()
+    } else {
+        afterEvaluate { alignCompileOptions() }
     }
 }
