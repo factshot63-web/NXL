@@ -1955,6 +1955,8 @@
             </div>
         </div>
         <div id="private-quick-phrases-bar" class="px-2.5 py-1.5 bg-[#0b0b12]/90 border-t border-white/10 flex gap-1.5 overflow-x-auto custom-scrollbar shrink-0 items-center">
+            <button type="button" id="ai-suggest-reply-btn" onclick="window.suggestAiChatReplies()" class="lg-pill text-[10px] bg-gradient-to-r from-pink-500/25 to-purple-500/25 border border-pink-400/40 text-pink-200 px-2.5 py-0.5 font-black whitespace-nowrap">🤖 اقترح رد</button>
+            <div id="ai-suggested-replies-row" class="flex items-center gap-1.5 shrink-0"></div>
             <button type="button" onclick="window.openChatQuotesLibrary()" class="lg-pill text-[10px] text-cyan-200 px-2.5 py-0.5 font-black whitespace-nowrap">📚 ردود جاهزة</button>
             <button type="button" onclick="window.insertChatEmoji('❤️')" class="lg-pill text-xs px-2.5 py-0.5">❤️</button>
             <button type="button" onclick="window.insertChatEmoji('😂')" class="lg-pill text-xs px-2.5 py-0.5">😂</button>
@@ -2112,37 +2114,104 @@
         </div>
     </div>
 
-    <!-- مودال معلومات المستخدم -->
-    <div id="user-modal" class="fixed inset-0 bg-black/80 z-[65] flex items-center justify-center hidden px-4 backdrop-blur-md">
-        <div class="liquid-glass lg-sheet-enter w-full max-w-xs rounded-3xl p-5 relative text-center shadow-2xl" id="user-modal-content">
-            <button id="close-modal-btn" class="lg-circle w-7 h-7 absolute top-3 left-3 text-gray-200 text-lg">&times;</button>
-            <div class="w-16 h-16 mx-auto mb-2.5 relative">
-                <div id="modal-avatar" class="w-full h-full rounded-full bg-gray-800 border-2 border-[#ff7300] overflow-hidden"></div>
-                <span id="modal-online-dot" class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-[#060609] rounded-full hidden"></span>
-            </div>
-            <div class="flex items-center justify-center gap-1.5 flex-wrap">
-                <h3 id="modal-nickname" class="font-bold text-sm">اللقب</h3>
-                <span id="modal-verified-badge-slot"></span>
-            </div>
-            <p id="modal-username-txt" class="text-xs text-[#ff7300] mb-1 font-medium">@username</p>
-            <span id="modal-mood-txt" class="inline-block text-[10px] text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-full mb-2">🟢 متاح الآن</span>
-            <div id="modal-vibes-display" class="flex flex-wrap justify-center gap-1 mb-2"></div>
-            <p id="modal-bio" class="text-[11px] text-gray-400 italic mb-3 px-2 line-clamp-3">لا توجد نبذة شخصية.</p>
-            <div class="bg-black/35 p-1.5 rounded-full mb-3 text-[11px] text-[#ff2a85] font-bold border border-white/10" id="modal-points">0 عملة • LVL 1</div>
-            <div id="modal-note-area" class="hidden bg-white text-black p-2.5 rounded-2xl text-[11px] font-bold mb-3 text-right shadow-md note-bubble"></div>
-            <div class="space-y-2">
-                <button id="modal-chat-btn" class="w-full py-2.5 gradient-bg rounded-full text-xs font-bold text-white">مراسلة خاصة 💬</button>
-                <button id="modal-love-req-btn" class="w-full py-2 lg-pill text-[11px] font-bold text-pink-200">💘 طلب كارت حب معه</button>
-                <div id="modal-vibe-rater" class="grid grid-cols-2 gap-1 text-[9.5px]">
-                    <button type="button" onclick="window.sendUserVibeTag('دمه خفيف 😂')" class="lg-pill py-1 text-amber-200 font-bold">😂 دمه خفيف</button>
-                    <button type="button" onclick="window.sendUserVibeTag('جدع 🤝')" class="lg-pill py-1 text-emerald-200 font-bold">🤝 جدع</button>
-                    <button type="button" onclick="window.sendUserVibeTag('كاريزما 👑')" class="lg-pill py-1 text-pink-200 font-bold">👑 كاريزما</button>
-                    <button type="button" onclick="window.sendUserVibeTag('غامض 🕵️')" class="lg-pill py-1 text-purple-200 font-bold">🕵️ غامض</button>
+    <!-- مودال ملف المستخدم بتصميم إنستغرام -->
+    <div id="user-modal" class="fixed inset-0 bg-black/85 z-[65] flex items-end sm:items-center justify-center hidden backdrop-blur-md">
+        <div class="w-full max-w-md h-[93vh] sm:h-[88vh] bg-[#0b0b10] border border-white/10 rounded-t-3xl sm:rounded-3xl relative shadow-2xl flex flex-col overflow-hidden" id="user-modal-content">
+            <!-- الشريط العلوي -->
+            <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button id="close-modal-btn" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white text-xl font-bold shrink-0" title="رجوع">‹</button>
+                    <span id="modal-username-txt" class="font-black text-sm text-white truncate" dir="ltr">username</span>
+                    <span id="modal-verified-badge-slot" class="shrink-0"></span>
                 </div>
-                <button id="modal-block-user-btn" type="button" class="w-full py-1.5 lg-pill text-[10px] font-bold text-rose-300 border-rose-500/35">🚫 حظر هذا المستخدم</button>
-                <div id="modal-confess-box" class="pt-2 border-t border-white/10 space-y-1.5">
-                    <input type="text" id="modal-confess-input" placeholder="ابعتله رسالة صراحة مجهولة 🎭..." class="w-full bg-black/35 text-[11px] rounded-full px-3.5 py-2 text-white border border-white/15 focus:outline-none">
-                    <button id="modal-send-confess-btn" class="w-full py-2 lg-pill text-[11px] font-bold text-purple-200">إرسال بدون اسم 🎭</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="modal-notify-bell-btn" onclick="window.toggleProfileBellAlert()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-base text-gray-200" title="تنبيهات الحساب">🔔</button>
+                    <button type="button" id="modal-more-btn" onclick="window.toggleUserModalMoreSheet()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-base font-black text-gray-200" title="المزيد">•••</button>
+                </div>
+            </div>
+
+            <!-- محتوى الملف الشخصي -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar pb-6">
+                <div class="px-4 pt-4 pb-3 space-y-3">
+                    <!-- صف الصورة والإحصائيات -->
+                    <div class="flex items-center gap-4">
+                        <div class="relative shrink-0 mt-2">
+                            <div id="modal-note-area" class="hidden absolute -top-5 right-0 left-0 mx-auto w-max max-w-[125px] z-10 bg-[#22222c] border border-white/15 text-white px-2.5 py-1 rounded-2xl text-[9.5px] font-bold shadow-lg truncate text-center"></div>
+                            <div class="w-20 h-20 relative">
+                                <div id="modal-avatar" class="w-full h-full rounded-full bg-gray-800 border-2 border-pink-500/80 overflow-hidden"></div>
+                                <span id="modal-online-dot" class="absolute bottom-0.5 right-0.5 w-4 h-4 bg-green-500 border-2 border-[#0b0b10] rounded-full hidden"></span>
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0 space-y-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h3 id="modal-nickname" class="font-black text-sm text-white truncate">اللقب</h3>
+                                <span id="modal-mood-txt" class="text-[9.5px] text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-full">🟢 متاح</span>
+                            </div>
+                            <div class="grid grid-cols-3 text-center gap-1">
+                                <div>
+                                    <div id="modal-posts-count" class="text-sm font-black text-white">0</div>
+                                    <div class="text-[10px] text-gray-400 font-semibold">المنشورات</div>
+                                </div>
+                                <div>
+                                    <div id="modal-followers-count" class="text-sm font-black text-white">0</div>
+                                    <div class="text-[10px] text-gray-400 font-semibold">المتابعين</div>
+                                </div>
+                                <div>
+                                    <div id="modal-following-count" class="text-sm font-black text-white">0</div>
+                                    <div class="text-[10px] text-gray-400 font-semibold">يتابع</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- البايو والترجمة -->
+                    <div class="space-y-1 text-right">
+                        <p id="modal-bio" class="text-xs text-gray-200 leading-relaxed whitespace-pre-line">لا توجد نبذة شخصية.</p>
+                        <button type="button" id="modal-translate-bio-btn" onclick="window.translateProfileBioWithAi()" class="text-[10.5px] font-bold text-gray-400 hover:text-white">عرض الترجمة</button>
+                    </div>
+
+                    <!-- شريط الأغنية -->
+                    <div id="modal-music-pill" class="hidden"></div>
+
+                    <!-- المتابعون المشتركون -->
+                    <div id="modal-mutual-followers" class="hidden flex items-center gap-2 text-[11px] text-gray-300"></div>
+
+                    <!-- أزرار متابعة ومراسلة -->
+                    <div id="modal-actions-row" class="grid grid-cols-2 gap-2 pt-0.5">
+                        <button type="button" id="modal-follow-btn" class="py-2 rounded-xl bg-white/12 hover:bg-white/20 text-xs font-black text-white transition">متابعة</button>
+                        <button type="button" id="modal-chat-btn" class="py-2 rounded-xl bg-white/12 hover:bg-white/20 text-xs font-black text-white transition">مراسلة</button>
+                    </div>
+                </div>
+
+                <!-- تبويبات المحتوى (منشورات / فايبز / تفاصيل) -->
+                <div class="grid grid-cols-3 border-t border-b border-white/10 mt-1">
+                    <button type="button" id="modal-tab-btn-posts" onclick="window.switchUserModalTab('posts')" class="py-2.5 flex items-center justify-center border-b-2 border-white text-white text-base">⊞</button>
+                    <button type="button" id="modal-tab-btn-vibes" onclick="window.switchUserModalTab('vibes')" class="py-2.5 flex items-center justify-center border-b-2 border-transparent text-gray-500 text-base">🔁</button>
+                    <button type="button" id="modal-tab-btn-info" onclick="window.switchUserModalTab('info')" class="py-2.5 flex items-center justify-center border-b-2 border-transparent text-gray-500 text-base">🏷️</button>
+                </div>
+
+                <div id="modal-tab-content" class="min-h-[210px]"></div>
+            </div>
+
+            <!-- قائمة المزيد (•••) -->
+            <div id="user-modal-more-sheet" class="hidden absolute inset-0 z-30 bg-black/75 backdrop-blur-sm flex items-end" onclick="if(event.target===this) window.toggleUserModalMoreSheet(false)">
+                <div class="w-full bg-[#15151e] border-t border-white/15 rounded-t-3xl p-4 space-y-2.5 max-h-[80vh] overflow-y-auto">
+                    <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-1"></div>
+                    <div class="bg-black/40 p-2 rounded-2xl text-center text-[11px] text-[#ff2a85] font-bold border border-white/10" id="modal-points">0 عملة • LVL 1</div>
+                    <div id="modal-vibes-display" class="flex flex-wrap justify-center gap-1"></div>
+                    <div id="modal-vibe-rater" class="grid grid-cols-2 gap-1.5 text-[10px]">
+                        <button type="button" onclick="window.sendUserVibeTag('دمه خفيف 😂')" class="lg-pill py-1.5 text-amber-200 font-bold">😂 دمه خفيف</button>
+                        <button type="button" onclick="window.sendUserVibeTag('جدع 🤝')" class="lg-pill py-1.5 text-emerald-200 font-bold">🤝 جدع</button>
+                        <button type="button" onclick="window.sendUserVibeTag('كاريزما 👑')" class="lg-pill py-1.5 text-pink-200 font-bold">👑 كاريزما</button>
+                        <button type="button" onclick="window.sendUserVibeTag('غامض 🕵️')" class="lg-pill py-1.5 text-purple-200 font-bold">🕵️ غامض</button>
+                    </div>
+                    <button id="modal-love-req-btn" class="w-full py-2.5 lg-pill text-xs font-bold text-pink-200">💘 طلب كارت حب معه</button>
+                    <div id="modal-confess-box" class="pt-2 border-t border-white/10 space-y-1.5">
+                        <input type="text" id="modal-confess-input" placeholder="ابعتله رسالة صراحة مجهولة 🎭..." class="w-full bg-black/40 text-xs rounded-full px-3.5 py-2 text-white border border-white/15 focus:outline-none">
+                        <button id="modal-send-confess-btn" class="w-full py-2 lg-pill text-xs font-bold text-purple-200">إرسال بدون اسم 🎭</button>
+                    </div>
+                    <button id="modal-block-user-btn" type="button" class="w-full py-2 lg-pill text-xs font-bold text-rose-300 border-rose-500/35">🚫 حظر هذا المستخدم</button>
+                    <button type="button" onclick="window.toggleUserModalMoreSheet(false)" class="w-full py-2 text-xs text-gray-400 font-bold">إغلاق</button>
                 </div>
             </div>
         </div>
@@ -2328,10 +2397,15 @@
                 </div>
                 <button type="button" onclick="window.nextRadioTrack()" class="lg-circle w-8 h-8 text-xs text-white shrink-0" title="الأغنية التالية">⏭️</button>
             </div>
-            <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+            <div class="grid grid-cols-2 gap-1.5 text-[10.5px]">
                 <button type="button" onclick="window.startAmbientMood('chill')" class="py-2 lg-pill font-bold text-cyan-200">🌙 رايق</button>
                 <button type="button" onclick="window.startAmbientMood('focus')" class="py-2 lg-pill font-bold text-amber-200">⚡ تركيز</button>
                 <button type="button" onclick="window.startAmbientMood('dream')" class="py-2 lg-pill font-bold text-pink-200">✨ حالم</button>
+                <button type="button" onclick="window.startAmbientMood('mahraganat')" class="py-2 lg-pill font-black text-orange-200 border-orange-500/40 bg-orange-500/10">🔥 مهرجانات (كابونجا وصاصا)</button>
+            </div>
+            <div class="flex gap-1.5 pt-0.5">
+                <input type="text" id="radio-ai-mood-input" placeholder="اكتب مودك للذكاء الاصطناعي (مثلاً: كابونجا، سفر)..." class="flex-1 bg-black/40 border border-white/15 rounded-full px-3 py-1.5 text-[10.5px] text-white focus:outline-none">
+                <button type="button" onclick="window.startAiCustomRadio()" class="px-3 py-1.5 gradient-bg rounded-full text-[10.5px] font-black text-white shrink-0">🤖 شغل</button>
             </div>
             <button type="button" onclick="window.stopAmbientMood()" class="w-full py-2 lg-pill text-xs font-bold text-rose-200">⏹️ إيقاف الراديو</button>
         </div>
@@ -2399,14 +2473,16 @@
             </div>
 
             <form id="nxl-music-search-form" class="flex gap-1.5">
-                <input type="text" id="nxl-music-search-input" autocomplete="off" placeholder="اكتب اسم الأغنية أو المطرب..." class="flex-1 bg-black/45 border border-white/15 focus:border-pink-500 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none">
-                <select id="nxl-music-country" class="bg-black/45 border border-white/15 rounded-full px-2.5 py-2 text-[10px] font-bold text-gray-200 focus:outline-none">
+                <input type="text" id="nxl-music-search-input" autocomplete="off" placeholder="اكتب اسم الأغنية، المطرب، أو أوصف مودك للـ AI..." class="flex-1 bg-black/45 border border-white/15 focus:border-pink-500 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none">
+                <select id="nxl-music-country" class="bg-black/45 border border-white/15 rounded-full px-2 py-2 text-[10px] font-bold text-gray-200 focus:outline-none">
                     <option value="EG">🇪🇬</option>
                     <option value="SA">🇸🇦</option>
                     <option value="US">🇺🇸</option>
                 </select>
-                <button type="submit" class="gradient-bg px-4 py-2 rounded-full text-xs font-black text-white shrink-0">🔍</button>
+                <button type="button" onclick="window.suggestAiMusicTracks()" class="lg-pill px-2.5 py-2 text-[10px] font-black text-pink-200 border-pink-500/40 shrink-0" title="اقتراحات ذكية بالذكاء الاصطناعي">🤖</button>
+                <button type="submit" class="gradient-bg px-3.5 py-2 rounded-full text-xs font-black text-white shrink-0">🔍</button>
             </form>
+            <div id="nxl-music-ai-suggestions" class="hidden flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1 text-[10px] shrink-0"></div>
 
             <div class="grid grid-cols-2 gap-1.5 bg-black/35 p-1 rounded-full border border-white/10 text-[10px] font-black shrink-0">
                 <button type="button" id="music-sort-popular" onclick="window.setMusicSearchSort('popular')" class="py-1 rounded-full gradient-bg text-white">🔥 الأشهر</button>
@@ -7802,12 +7878,104 @@ ${chUrl}`;
             activeViewedProfileStartTs = 0;
         }
 
+        let activeProfileModalData = { uid: null, user: null, posts: [], followers: {}, following: {}, activeTab: 'posts', translatedBio: '' };
+
+        window.toggleUserModalMoreSheet = (force) => {
+            const sheet = document.getElementById('user-modal-more-sheet');
+            if (!sheet) return;
+            if (typeof force === 'boolean') sheet.classList.toggle('hidden', !force);
+            else sheet.classList.toggle('hidden');
+        };
+
+        window.toggleProfileBellAlert = () => {
+            const btn = document.getElementById('modal-notify-bell-btn');
+            if (!btn || !activeModalTargetUid) return;
+            const key = `nxl_bell_${activeModalTargetUid}`;
+            const on = localStorage.getItem(key) === '1';
+            localStorage.setItem(key, on ? '0' : '1');
+            btn.innerText = on ? '🔔' : '🔕';
+            showToast(on ? '🔕 تم إيقاف إشعارات هذا الحساب' : '🔔 سيتم تنبيهك عند نشره محتوى جديد');
+        };
+
+        window.translateProfileBioWithAi = async () => {
+            const bioEl = document.getElementById('modal-bio');
+            const btn = document.getElementById('modal-translate-bio-btn');
+            const origBio = activeProfileModalData.user?.bio || '';
+            if (!bioEl || !origBio.trim()) return showToast('لا توجد نبذة لترجمتها');
+            if (btn?.dataset.translated === '1') {
+                bioEl.innerText = origBio;
+                btn.innerText = 'عرض الترجمة';
+                btn.dataset.translated = '0';
+                return;
+            }
+            if (btn) btn.innerText = '⏳ جاري الترجمة...';
+            const res = await callNxlGeminiApi(
+                'أنت مترجم محترف. إذا كان النص عربي فترجمه للإنجليزية ببلاغة، وإذا كان بلغة أخرى فترجمه للعربية. أعد الترجمة فقط بدون مقدمات.',
+                [{ role: 'user', parts: [{ text: origBio }] }],
+                180,
+                0.3
+            );
+            if (res) {
+                bioEl.innerText = res;
+                if (btn) { btn.innerText = 'عرض النص الأصلي'; btn.dataset.translated = '1'; }
+            } else {
+                if (btn) btn.innerText = 'عرض الترجمة';
+                showToast('⚠️ تعذر الترجمة الآن');
+            }
+        };
+
+        window.switchUserModalTab = (tabName) => {
+            activeProfileModalData.activeTab = tabName;
+            ['posts', 'vibes', 'info'].forEach(t => {
+                const b = document.getElementById(`modal-tab-btn-${t}`);
+                if (!b) return;
+                const active = t === tabName;
+                b.classList.toggle('border-white', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('border-transparent', !active);
+                b.classList.toggle('text-gray-500', !active);
+            });
+            const box = document.getElementById('modal-tab-content');
+            if (!box) return;
+
+            if (tabName === 'posts') {
+                const posts = activeProfileModalData.posts || [];
+                if (!posts.length) {
+                    box.innerHTML = `<div class="flex flex-col items-center justify-center py-14 text-center space-y-3"><div class="w-16 h-16 rounded-full border-2 border-white/80 flex items-center justify-center text-3xl">📷</div><div class="text-base font-black text-white">لا توجد منشورات بعد</div></div>`;
+                    return;
+                }
+                box.innerHTML = `<div class="grid grid-cols-3 gap-0.5 pt-0.5">${posts.map(p => {
+                    if (p.imageUrl) {
+                        return `<div class="aspect-square bg-black/60 overflow-hidden relative cursor-pointer" onclick="document.getElementById('user-modal').classList.add('hidden'); window.switchTab('home');"><img src="${escapeHTML(p.imageUrl)}" class="w-full h-full object-cover"></div>`;
+                    }
+                    return `<div class="aspect-square bg-gradient-to-br from-[#191926] to-[#0f0f18] p-2 flex items-center justify-center text-center border border-white/5 cursor-pointer" onclick="document.getElementById('user-modal').classList.add('hidden'); window.switchTab('home');"><span class="text-[10px] text-gray-200 font-bold line-clamp-4">${escapeHTML(p.text || 'منشور')}</span></div>`;
+                }).join('')}</div>`;
+                return;
+            }
+
+            if (tabName === 'vibes') {
+                const vibesHtml = document.getElementById('modal-vibes-display')?.innerHTML || '';
+                box.innerHTML = `<div class="p-4 space-y-3 text-center"><div class="text-xs font-black text-gray-300">✨ انطباعات الأصدقاء (Vibes)</div><div class="flex flex-wrap justify-center gap-1.5">${vibesHtml || '<span class="text-xs text-gray-500">لا توجد انطباعات مسجلة بعد</span>'}</div></div>`;
+                return;
+            }
+
+            const u = activeProfileModalData.user || {};
+            const levelInfo = getLevelInfo(u.points);
+            box.innerHTML = `<div class="p-4 space-y-2.5 text-right text-xs">
+                <div class="bg-white/5 rounded-2xl p-3 flex justify-between items-center"><span class="text-gray-400">المستوى والرصيد</span><span class="font-black text-pink-300">${levelInfo.coins} عملة • LVL ${levelInfo.level}</span></div>
+                <div class="bg-white/5 rounded-2xl p-3 flex justify-between items-center"><span class="text-gray-400">الحالة</span><span class="font-bold text-emerald-300">${escapeHTML(u.statusMood || '🟢 متاح الآن')}</span></div>
+            </div>`;
+        };
+
         window.openUserProfileModal = async (uid) => {
             if (!uid) return;
             const snap = await get(child(ref(db), `users/${uid}`));
             if (!snap.exists()) return showToast('⚠️ الحساب غير متاح');
             const u = snap.val();
             activeModalTargetUid = uid;
+            activeProfileModalData = { uid, user: u, posts: [], followers: {}, following: {}, activeTab: 'posts', translatedBio: '' };
+            document.getElementById('user-modal-more-sheet')?.classList.add('hidden');
+
             const isSelf = currentUser && currentUser.uid === uid;
             loadUserVibesIntoElement(uid, 'modal-vibes-display');
             document.getElementById('modal-vibe-rater')?.classList.toggle('hidden', Boolean(isSelf));
@@ -7837,10 +8005,19 @@ ${chUrl}`;
 
             document.getElementById('modal-nickname').innerText = u.nickname || "مستخدم";
             document.getElementById('modal-verified-badge-slot').innerHTML = renderVerifiedBadgeHTML(u);
-            document.getElementById('modal-username-txt').innerText = `@${u.username || ""}`;
-            document.getElementById('modal-mood-txt').innerText = u.statusMood || "🟢 متاح الآن";
+            document.getElementById('modal-username-txt').innerText = u.username || "user";
+            document.getElementById('modal-mood-txt').innerText = u.statusMood || "🟢 متاح";
             document.getElementById('modal-bio').innerText = u.bio || "لا توجد نبذة شخصية.";
+            const transBtn = document.getElementById('modal-translate-bio-btn');
+            if (transBtn) {
+                transBtn.innerText = 'عرض الترجمة';
+                transBtn.dataset.translated = '0';
+                transBtn.classList.toggle('hidden', !(u.bio && u.bio.trim()));
+            }
             document.getElementById('modal-points').innerText = `${levelInfo.coins} عملة • LVL ${levelInfo.level}`;
+
+            const bellBtn = document.getElementById('modal-notify-bell-btn');
+            if (bellBtn) bellBtn.innerText = localStorage.getItem(`nxl_bell_${uid}`) === '1' ? '🔕' : '🔔';
 
             const mAv = document.getElementById('modal-avatar');
             if (mAv) {
@@ -7852,28 +8029,40 @@ ${chUrl}`;
             document.getElementById('modal-online-dot')?.classList.toggle('hidden', !isOnline);
 
             const noteArea = document.getElementById('modal-note-area');
+            const musicPill = document.getElementById('modal-music-pill');
             const cutoff7h = Date.now() - (7 * 60 * 60 * 1000);
-            if (u.note && (u.note.text || u.note.music) && (u.note.timestamp || 0) >= cutoff7h) {
-                if (u.note.music && u.note.music.previewUrl) {
-                    const mKey = `note_${uid}`;
-                    nxlMusicRegistry[mKey] = u.note.music;
-                    noteArea.innerHTML = `<div class="space-y-1.5"><div>📌 ${escapeHTML(u.note.text || '')}</div><button type="button" onclick="window.toggleInlineMusicPlay('${escapeHTML(mKey)}')" class="w-full py-1.5 px-2.5 rounded-xl bg-black/90 text-white text-[10px] font-black flex items-center justify-between gap-2"><span class="truncate">🎵 ${escapeHTML(u.note.music.title)} • ${escapeHTML(u.note.music.artist)}</span><span id="music-play-icon-${escapeHTML(mKey)}">🔇</span></button></div>`;
-                } else {
-                    noteArea.innerText = `📌 ${u.note.text}`;
-                }
+            const activeNote = (u.note && (u.note.text || u.note.music) && (u.note.timestamp || 0) >= cutoff7h) ? u.note : null;
+
+            if (activeNote && activeNote.text) {
+                noteArea.innerText = activeNote.text;
                 noteArea.classList.remove('hidden');
-            } else { noteArea.classList.add('hidden'); }
+            } else {
+                noteArea.classList.add('hidden');
+            }
+
+            const profileSong = activeNote?.music || u.profileMusic || null;
+            if (musicPill && profileSong && profileSong.previewUrl) {
+                const mKey = `note_${uid}`;
+                nxlMusicRegistry[mKey] = profileSong;
+                musicPill.innerHTML = `<button type="button" onclick="window.toggleInlineMusicPlay('${escapeHTML(mKey)}')" class="inline-flex items-center gap-2 bg-[#171722] border border-white/10 rounded-full px-3 py-1.5 text-[11px] max-w-full hover:bg-white/10 transition"><span id="music-play-icon-${escapeHTML(mKey)}" class="text-white text-[10px]">▷</span><span class="font-bold text-white truncate">${escapeHTML(profileSong.title)}</span><span class="text-gray-400 truncate">${escapeHTML(profileSong.artist || '')}</span></button>`;
+                musicPill.classList.remove('hidden');
+            } else if (musicPill) {
+                musicPill.classList.add('hidden');
+            }
 
             const chatBtn = document.getElementById('modal-chat-btn');
+            const followBtn = document.getElementById('modal-follow-btn');
+            const actionsRow = document.getElementById('modal-actions-row');
             const loveReqBtn = document.getElementById('modal-love-req-btn');
             const confessBox = document.getElementById('modal-confess-box');
 
             if (isSelf) {
-                chatBtn.classList.add('hidden');
+                actionsRow?.classList.add('hidden');
                 document.getElementById('modal-block-user-btn')?.classList.add('hidden');
                 loveReqBtn?.classList.add('hidden');
                 confessBox.classList.add('hidden');
             } else {
+                actionsRow?.classList.remove('hidden');
                 chatBtn.classList.remove('hidden');
                 const blkBtn = document.getElementById('modal-block-user-btn');
                 if (blkBtn) {
@@ -7913,7 +8102,87 @@ ${chUrl}`;
                     };
                 }
             }
+
+            document.getElementById('modal-posts-count').innerText = '0';
+            document.getElementById('modal-followers-count').innerText = '0';
+            document.getElementById('modal-following-count').innerText = '0';
+            document.getElementById('modal-mutual-followers')?.classList.add('hidden');
+            window.switchUserModalTab('posts');
             document.getElementById('user-modal').classList.remove('hidden');
+
+            Promise.all([
+                get(child(ref(db), 'posts')).catch(() => null),
+                get(child(ref(db), `profile_follows/${uid}`)).catch(() => null)
+            ]).then(([postsSnap, followSnap]) => {
+                if (activeModalTargetUid !== uid) return;
+                const userPosts = [];
+                if (postsSnap && postsSnap.exists()) {
+                    postsSnap.forEach(cs => {
+                        const p = cs.val();
+                        if (p && p.userId === uid) userPosts.push({ id: cs.key, ...p });
+                    });
+                }
+                userPosts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                activeProfileModalData.posts = userPosts;
+                document.getElementById('modal-posts-count').innerText = String(userPosts.length);
+                if (activeProfileModalData.activeTab === 'posts') window.switchUserModalTab('posts');
+
+                const fData = (followSnap && followSnap.exists()) ? followSnap.val() : {};
+                const followers = fData.followers || {};
+                const following = fData.following || {};
+                activeProfileModalData.followers = followers;
+                activeProfileModalData.following = following;
+
+                const followerIds = Object.keys(followers);
+                const followingIds = Object.keys(following);
+                document.getElementById('modal-followers-count').innerText = String(followerIds.length);
+                document.getElementById('modal-following-count').innerText = String(followingIds.length);
+
+                const mutualEl = document.getElementById('modal-mutual-followers');
+                if (mutualEl && followerIds.length > 0) {
+                    const firstName = followers[followerIds[0]]?.username || followers[followerIds[0]]?.name || 'صديق';
+                    const rest = followerIds.length - 1;
+                    mutualEl.innerHTML = `<span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[10px]">👤</span><span>يتابعه <b class="text-white">${escapeHTML(firstName)}</b>${rest > 0 ? ` و${rest} آخرين` : ''}</span>`;
+                    mutualEl.classList.remove('hidden');
+                }
+
+                if (followBtn && !isSelf && currentUser) {
+                    let isFollowing = Boolean(followers[currentUser.uid]);
+                    const syncFollowBtn = () => {
+                        followBtn.innerText = isFollowing ? 'تتابع ✓' : 'متابعة';
+                        followBtn.className = isFollowing
+                            ? 'py-2 rounded-xl bg-white/12 hover:bg-white/20 text-xs font-black text-white transition'
+                            : 'py-2 rounded-xl gradient-bg text-xs font-black text-white transition';
+                    };
+                    syncFollowBtn();
+                    followBtn.onclick = async () => {
+                        if (!currentUser) return;
+                        isFollowing = !isFollowing;
+                        syncFollowBtn();
+                        const fCountEl = document.getElementById('modal-followers-count');
+                        if (fCountEl) fCountEl.innerText = String(Math.max(0, (Number(fCountEl.innerText) || 0) + (isFollowing ? 1 : -1)));
+                        if (isFollowing) {
+                            await Promise.all([
+                                set(ref(db, `profile_follows/${uid}/followers/${currentUser.uid}`), {
+                                    name: userData?.nickname || 'مستخدم',
+                                    username: userData?.username || '',
+                                    ts: Date.now()
+                                }),
+                                set(ref(db, `profile_follows/${currentUser.uid}/following/${uid}`), {
+                                    name: u.nickname || 'مستخدم',
+                                    username: u.username || '',
+                                    ts: Date.now()
+                                })
+                            ]).catch(() => {});
+                        } else {
+                            await Promise.all([
+                                remove(ref(db, `profile_follows/${uid}/followers/${currentUser.uid}`)),
+                                remove(ref(db, `profile_follows/${currentUser.uid}/following/${uid}`))
+                            ]).catch(() => {});
+                        }
+                    };
+                }
+            });
         };
         document.getElementById('close-modal-btn').addEventListener('click', () => {
             flushProfileViewDuration();
@@ -9597,38 +9866,71 @@ ${msgText}`,
             return [];
         }
 
-        window.startAmbientMood = async (mode) => {
+        window.startAiCustomRadio = () => {
+            const q = (document.getElementById('radio-ai-mood-input')?.value || '').trim();
+            if (!q) return showToast('⚠️ اكتب اسم مطرب أو مود للذكاء الاصطناعي');
+            window.startAmbientMood('custom', q);
+        };
+
+        window.startAmbientMood = async (mode, customPrompt = '') => {
             unlockNxlAudio();
             const moodQueries = {
-                chill: 'فيروز',
-                focus: 'lofi chill',
-                dream: 'تامر عاشور'
+                chill: ['فيروز', 'أغاني رايقة مصرية'],
+                focus: ['lofi chill', 'instrumental chill'],
+                dream: ['تامر عاشور', 'شيرين'],
+                mahraganat: ['عصام صاصا', 'كابونجا', 'حسن شاكوش', 'عمر كمال']
             };
-            const term = moodQueries[mode] || 'عمرو دياب';
-            const cacheKey = `nxl_radio_cache_${mode}`;
-            let tracks = null;
+            const moodLabels = {
+                chill: 'رايق وهادئ (مثل فيروز وعمرو دياب)',
+                focus: 'تركيز وهدوء (Lofi / موسيقى)',
+                dream: 'حالم ورومانسي (تامر عاشور / شيرين)',
+                mahraganat: 'مهرجانات مصرية شعبية قوية (مثل كابونجا، عصام صاصا، حسن شاكوش، حمو بيكا)',
+                custom: customPrompt
+            };
+
+            showToast('🤖 الذكاء الاصطناعي بيجهزلك أغاني المود...');
+            let queries = moodQueries[mode] ? [...moodQueries[mode]] : (customPrompt ? [customPrompt] : ['عمرو دياب']);
+
             try {
-                const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-                if (cached && Array.isArray(cached.tracks) && cached.tracks.length && (Date.now() - cached.ts) < 3600000) {
-                    tracks = cached.tracks;
+                const aiPromise = callNxlGeminiApi(
+                    'أنت منسق أغاني (DJ) ذكي. بناءً على المود المطلوب، اقترح 3 أسماء مطربين أو أغاني حقيقية مشهورة للبحث عنها في iTunes/Deezer. أعد الأسماء فقط مفصولة بـ | بدون أي شرح أو ترقيم.',
+                    [{ role: 'user', parts: [{ text: `المود المطلوب: ${moodLabels[mode] || customPrompt || mode}` }] }],
+                    120,
+                    0.85
+                );
+                const timeoutPromise = new Promise(resolve => setTimeout(() => resolve(''), 3500));
+                const aiRaw = await Promise.race([aiPromise, timeoutPromise]);
+                if (aiRaw) {
+                    const aiTerms = aiRaw.split(/[|\n،]+/).map(s => s.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean).slice(0, 3);
+                    if (aiTerms.length) queries = [...aiTerms, ...queries];
                 }
             } catch (_) {}
 
-            if (!tracks) {
-                showToast('🎧 جاري تحضير قائمة أغاني المزاج...');
-                tracks = await fetchRadioTracksWithFallback(term);
-                if (tracks.length) {
-                    try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), tracks })); } catch (_) {}
+            let allTracks = [];
+            const seenIds = new Set();
+            for (const q of queries.slice(0, 3)) {
+                const part = await fetchRadioTracksWithFallback(q);
+                for (const t of part) {
+                    const k = `${t.title}_${t.artist}`.toLowerCase();
+                    if (!seenIds.has(k)) {
+                        seenIds.add(k);
+                        allTracks.push(t);
+                    }
                 }
+                if (allTracks.length >= 16) break;
             }
 
-            if (!tracks || !tracks.length) {
+            if (!allTracks.length) {
                 return showToast('⚠️ تعذر تحميل أغاني الراديو الآن، جرب مرة أخرى');
             }
-            radioPlaylist = tracks;
+            for (let i = allTracks.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allTracks[i], allTracks[j]] = [allTracks[j], allTracks[i]];
+            }
+            radioPlaylist = allTracks;
             radioTrackIdx = 0;
             playCurrentRadioTrack();
-            showToast(`🎧 شغال دلوقتي: ${tracks[0].title}`);
+            showToast(`🎧 شغال دلوقتي: ${allTracks[0].title}`);
         };
 
         /* ==================== 33. خزنة الأسرار والمذكرات المحمية بـ PIN ==================== */
@@ -10160,11 +10462,8 @@ ${msgText}`,
             document.getElementById('private-stickers-drawer')?.classList.toggle('hidden');
         };
 
-        window.sendUserCustomSticker = async (idx) => {
-            if (!openChatId || !openChatTargetUid || !currentUser || !userData || isSendingPrivate) return;
-            const list = loadMyCustomStickers();
-            const stickerUrl = list[idx];
-            if (!stickerUrl) return;
+        window.sendRawStickerDataUrl = async (stickerUrl) => {
+            if (!stickerUrl || !openChatId || !openChatTargetUid || !currentUser || !userData || isSendingPrivate) return;
             document.getElementById('private-stickers-drawer')?.classList.add('hidden');
             isSendingPrivate = true;
             try {
@@ -10221,6 +10520,33 @@ ${msgText}`,
                 isSendingPrivate = false;
             }
         };
+
+        window.sendUserCustomSticker = async (idx) => {
+            const list = loadMyCustomStickers();
+            const stickerUrl = list[idx];
+            if (stickerUrl) await window.sendRawStickerDataUrl(stickerUrl);
+        };
+
+        // دعم إرسال ملصقات الكيبورد مباشرة (Paste) داخل الشات الخاص
+        document.getElementById('private-msg-input')?.addEventListener('paste', async (e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type && item.type.startsWith('image/')) {
+                    e.preventDefault();
+                    const file = item.getAsFile();
+                    if (!file) return;
+                    try {
+                        showToast('🎨 جاري إرسال الملصق...');
+                        const stickerData = await compressUploadedImageDataUrl(file, 260, 0.8);
+                        await window.sendRawStickerDataUrl(stickerData);
+                    } catch (_) {
+                        showToast('⚠️ تعذر إرسال الملصق');
+                    }
+                    return;
+                }
+            }
+        });
 
 
         /* ==================== 40. اقتراح الأصدقاء النشطين ==================== */
@@ -11513,6 +11839,63 @@ ${APP_BASE_URL}`);
             `).join('');
         }
 
+        window.suggestAiMusicTracks = async () => {
+            const box = document.getElementById('nxl-music-ai-suggestions');
+            const q = (document.getElementById('nxl-music-search-input')?.value || '').trim();
+            if (!box) return;
+            box.classList.remove('hidden');
+            box.innerHTML = `<span class="text-pink-300 font-bold px-2">🤖 الذكاء الاصطناعي بيفكرلك في أغاني...</span>`;
+            const prompt = q
+                ? `المستخدم يبحث عن: "${q}". اقترح 6 أغاني حقيقية مناسبة لهذا الطلب.`
+                : `اقترح 6 أغاني عربية ومصرية وعالمية تريند ومحبوبة حالياً.`;
+            const res = await callNxlGeminiApi(
+                'أنت خبير موسيقى وأغاني مصرية وعربية وعالمية. اقترح 6 أغاني حقيقية مشهورة فقط بصيغة: اسم الأغنية - اسم المطرب، مفصولة بـ | بدون ترقيم أو مقدمات.',
+                [{ role: 'user', parts: [{ text: prompt }] }],
+                220,
+                0.9
+            );
+            if (!res) {
+                box.innerHTML = `<span class="text-rose-300 px-2">⚠️ تعذر الاتصال بالذكاء الاصطناعي</span>`;
+                return;
+            }
+            const items = res.split(/[|\n]+/).map(s => s.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean).slice(0, 6);
+            box.innerHTML = items.map(item => `
+                <button type="button" onclick="window.quickNxlMusicSearch('${escapeHTML(item).replace(/'/g, "\'")}')" class="lg-pill px-2.5 py-1 bg-pink-500/15 border-pink-400/35 text-pink-100 font-bold shrink-0">🤖 ${escapeHTML(item)}</button>
+            `).join('');
+        };
+
+        async function fetchSingleMusicQueryTracks(queryTerm, country) {
+            const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(queryTerm)}&media=music&entity=song&limit=25&country=${encodeURIComponent(country)}`;
+            try {
+                const data = await nxlJsonpRequest(itunesUrl);
+                const res = (data.results || []).filter(t => t.previewUrl).map((t, i) => ({
+                    id: String(t.trackId),
+                    title: t.trackName,
+                    artist: t.artistName,
+                    cover: (t.artworkUrl100 || t.artworkUrl60 || '').replace('100x100', '300x300'),
+                    previewUrl: t.previewUrl,
+                    releaseTs: Date.parse(t.releaseDate || '') || 0,
+                    year: t.releaseDate ? String(t.releaseDate).slice(0, 4) : '',
+                    origRank: i
+                }));
+                if (res.length) return res;
+            } catch (_) {}
+            try {
+                const deezerUrl = `https://api.deezer.com/search?q=${encodeURIComponent(queryTerm)}&limit=25&output=jsonp`;
+                const dData = await nxlJsonpRequest(deezerUrl);
+                return (dData.data || []).filter(t => t.preview).map((t, i) => ({
+                    id: String(t.id),
+                    title: t.title,
+                    artist: t.artist?.name || '',
+                    cover: t.album?.cover_medium || t.album?.cover || '',
+                    previewUrl: t.preview,
+                    releaseTs: Number(t.rank) || 0,
+                    year: '',
+                    origRank: i
+                }));
+            } catch (__) { return []; }
+        }
+
         async function performSmartMusicSearch(term) {
             const listEl = document.getElementById('nxl-music-results-list');
             if (!listEl) return;
@@ -11531,65 +11914,37 @@ ${APP_BASE_URL}`);
                 }
             } catch (_) {}
 
-            listEl.innerHTML = `<div class="text-center py-10 text-pink-300 text-xs font-bold">⏳ جاري البحث عن «${escapeHTML(cleanTerm)}»...</div>`;
+            listEl.innerHTML = `<div class="text-center py-10 text-pink-300 text-xs font-bold">⏳ جاري البحث الذكي عن «${escapeHTML(cleanTerm)}»...</div>`;
 
-            let tracks = [];
-            try {
-                const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanTerm)}&media=music&entity=song&limit=25&country=${encodeURIComponent(country)}`;
-                const data = await nxlJsonpRequest(itunesUrl);
-                tracks = (data.results || []).filter(t => t.previewUrl).map((t, i) => {
-                    const rTs = Date.parse(t.releaseDate || '') || 0;
-                    const yr = t.releaseDate ? String(t.releaseDate).slice(0, 4) : '';
-                    return {
-                        id: String(t.trackId),
-                        title: t.trackName,
-                        artist: t.artistName,
-                        cover: (t.artworkUrl100 || t.artworkUrl60 || '').replace('100x100', '300x300'),
-                        previewUrl: t.previewUrl,
-                        releaseTs: rTs,
-                        year: yr,
-                        origRank: i
-                    };
-                });
-            } catch (_) {
+            let tracks = await fetchSingleMusicQueryTracks(cleanTerm, country);
+            const looksDescriptive = /(أغنية|اغنية|مهرجان|حزين|فرح|سفر|رايق|رومانسي|حاجة|عن|زي|عايز|شغل|مود)/.test(cleanTerm);
+
+            if (tracks.length < 2 || looksDescriptive) {
                 try {
-                    const deezerUrl = `https://api.deezer.com/search?q=${encodeURIComponent(cleanTerm)}&limit=25&output=jsonp`;
-                    const dData = await nxlJsonpRequest(deezerUrl);
-                    tracks = (dData.data || []).filter(t => t.preview).map((t, i) => ({
-                        id: String(t.id),
-                        title: t.title,
-                        artist: t.artist?.name || '',
-                        cover: t.album?.cover_medium || t.album?.cover || '',
-                        previewUrl: t.preview,
-                        releaseTs: Number(t.rank) || 0,
-                        year: '',
-                        origRank: i
-                    }));
-                } catch (__) {
-                    try {
-                        const res = await fetch(itunesUrl);
-                        const fData = await res.json();
-                        tracks = (fData.results || []).filter(t => t.previewUrl).map((t, i) => {
-                            const rTs = Date.parse(t.releaseDate || '') || 0;
-                            const yr = t.releaseDate ? String(t.releaseDate).slice(0, 4) : '';
-                            return {
-                                id: String(t.trackId),
-                                title: t.trackName,
-                                artist: t.artistName,
-                                cover: (t.artworkUrl100 || t.artworkUrl60 || '').replace('100x100', '300x300'),
-                                previewUrl: t.previewUrl,
-                                releaseTs: rTs,
-                                year: yr,
-                                origRank: i
-                            };
-                        });
-                    } catch (___) {
-                        listEl.innerHTML = `<div class="text-center py-10 text-rose-400 text-xs">تعذر الاتصال بمكتبة الأغاني — تأكد من الإنترنت وجرب تاني</div>`;
-                        return;
+                    const aiRes = await Promise.race([
+                        callNxlGeminiApi(
+                            'المستخدم يبحث عن أغنية أو مزاج موسيقي. اقترح 2 اسم أغنية ومطرب حقيقيين للبحث عنهما في iTunes. أعد الأسماء فقط مفصولة بـ | بدون شرح.',
+                            [{ role: 'user', parts: [{ text: cleanTerm }] }],
+                            100,
+                            0.7
+                        ),
+                        new Promise(r => setTimeout(() => r(''), 3200))
+                    ]);
+                    if (aiRes) {
+                        const aiQueries = aiRes.split(/[|\n]+/).map(s => s.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean).slice(0, 2);
+                        for (const aq of aiQueries) {
+                            const extra = await fetchSingleMusicQueryTracks(aq, country);
+                            for (const et of extra) {
+                                if (!tracks.some(x => x.id === et.id)) tracks.push(et);
+                            }
+                        }
                     }
-                }
+                } catch (_) {}
             }
-
+            if (!tracks.length) {
+                listEl.innerHTML = `<div class="text-center py-10 text-rose-400 text-xs">لم نجد نتائج مطابقة — جرب الضغط على 🤖 لاقتراحات الذكاء الاصطناعي</div>`;
+                return;
+            }
             try {
                 if (tracks.length) localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), tracks }));
             } catch (_) {}
@@ -12090,6 +12445,39 @@ ${res}`;
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
         }
+
+        // ================= اقتراح ردود الشات بالذكاء الاصطناعي بأسلوب المستخدم =================
+        window.suggestAiChatReplies = async () => {
+            const btn = document.getElementById('ai-suggest-reply-btn');
+            const row = document.getElementById('ai-suggested-replies-row');
+            if (!row || !openChatId) return;
+
+            const recent = (latestPrivateMessagesList || []).slice(-8);
+            if (!recent.length) {
+                return showToast('💬 ابعت أو استقبل رسالة الأول عشان أقترحلك رد مناسب');
+            }
+
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ بيفكر...'; }
+            const myUid = currentUser?.uid || '';
+            const convoText = recent.map(m => {
+                const who = m.senderId === myUid ? 'أنا' : (openChatTargetName || 'الطرف التاني');
+                const body = m.text || (m.stickerUrl ? '[أرسل استيكر]' : (m.imageUrl ? '[أرسل صورة]' : (m.audioUrl ? '[أرسل رسالة صوتية]' : '...')));
+                return `${who}: ${body}`;
+            }).join('\n');
+
+            const sys = 'أنت تقترح ردود شات قصيرة جداً وطبيعية بالمصري بناءً على آخر رسالة في المحادثة وبنفس أسلوب كلام "أنا" (لهجته وخفته). اقترح 3 ردود بسيطة ومختلفة (كل رد من 2 إلى 6 كلمات فقط) مفصولة بـ | بدون ترقيم أو علامات تنصيص أو شرح.';
+            const replyText = await callNxlGeminiApi(sys, [{ role: 'user', parts: [{ text: `المحادثة:\n${convoText}\n\nاقترح 3 ردود قصيرة مناسبة لي الآن:` }] }], 120, 0.85);
+            if (btn) { btn.disabled = false; btn.innerText = '🤖 اقترح رد'; }
+
+            if (!replyText) {
+                return showToast('⚠️ تعذر جلب اقتراحات الرد الآن');
+            }
+            const opts = replyText.split(/[|\n]+/).map(s => s.replace(/^[-*\d.)\s"«»]+|["«»]+$/g, '').trim()).filter(Boolean).slice(0, 3);
+            row.innerHTML = opts.map(opt => `
+                <button type="button" onclick="window.sendQuickPrivatePhrase('${escapeHTML(opt).replace(/'/g, "\'")}')" class="lg-pill text-[10px] bg-pink-500/20 border border-pink-400/40 text-pink-100 px-2.5 py-1 whitespace-nowrap font-bold">${escapeHTML(opt)}</button>
+            `).join('');
+        };
+
     </script>
 </body>
 </html>
