@@ -1601,17 +1601,47 @@
         </section>
 
         <!-- 4. تبويب الشاتات الخاصة -->
-        <section id="tab-chats" class="tab-content hidden p-3 pb-28 max-w-md mx-auto space-y-2.5">
-            <div id="chats-online-strip" class="hidden liquid-glass rounded-full px-3 py-1.5 flex items-center gap-2.5 overflow-x-auto custom-scrollbar"></div>
+        <section id="tab-chats" class="tab-content hidden p-3 pb-28 max-w-md mx-auto space-y-3 bg-[#09090d]">
+            <div id="chats-online-strip" class="hidden"></div>
+
+            <!-- شريط علوي بتصميم محادثات إنستجرام -->
+            <div class="flex items-center justify-between px-1 pt-1">
+                <button type="button" onclick="window.toggleChatsPanel('note')" class="flex items-center gap-1.5 text-white font-black text-base">
+                    <span id="chats-header-username" dir="ltr">المحادثات</span>
+                    <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.toggleChatsPanel('filter')" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-white" title="فلترة">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                    </button>
+                    <button type="button" onclick="window.toggleChatsPanel('search')" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-white" title="رسالة جديدة / بحث">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط البحث أو سؤال الذكاء الاصطناعي -->
+            <div class="bg-[#1c1c24] border border-white/10 rounded-full px-3.5 py-2 flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+                <input type="text" id="chats-unified-search" oninput="const f=document.getElementById('chat-list-filter-input'); if(f){f.value=this.value; f.dispatchEvent(new Event('input'));}" onkeydown="if(event.key==='Enter' && this.value.trim()){document.getElementById('nxl-ai-panel')?.classList.remove('hidden');}" placeholder="ابحث في المحادثات أو اسأل NXL AI..." class="flex-1 bg-transparent text-xs text-white placeholder-gray-400 focus:outline-none">
+                <button type="button" onclick="document.getElementById('nxl-ai-panel').classList.remove('hidden')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-white shrink-0" title="NXL AI">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+                </button>
+            </div>
 
             <!-- شريط النوت بتصميم إنستجرام داخل شاتاتي -->
-            <div id="chats-notes-tray" class="flex items-end gap-3.5 overflow-x-auto custom-scrollbar pt-3 pb-2 px-1"></div>
+            <div id="chats-notes-tray" class="flex items-end gap-3.5 overflow-x-auto custom-scrollbar pt-3 pb-1 px-1"></div>
 
-            <!-- أزرار منظمة للنوت والبحث والفلترة بدل الزحمة -->
-            <div class="flex items-center gap-1.5">
-                <button type="button" onclick="window.toggleChatsPanel('note')" class="flex-1 lg-pill py-2 px-3 text-[11px] font-black text-pink-200 flex items-center justify-center gap-1.5"><span>📝</span><span>أضف نوت</span></button>
-                <button type="button" onclick="window.toggleChatsPanel('search')" class="flex-1 lg-pill py-2 px-3 text-[11px] font-black text-cyan-200 flex items-center justify-center gap-1.5"><span>🔍</span><span>بحث عن صديق</span></button>
-                <button type="button" onclick="window.toggleChatsPanel('filter')" class="lg-circle w-9 h-9 text-xs text-gray-200 shrink-0" title="فلترة الشاتات">⚙️</button>
+            <!-- أزرار الفلترة بأسلوب إنستجرام (أزرار حقيقية بدون إيموجي) -->
+            <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5">
+                <button type="button" onclick="window.toggleChatsPanel('filter')" class="bg-[#1c1c24] border border-white/10 rounded-xl px-2.5 py-1.5 text-white flex items-center gap-1 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M7 12h10M10 18h4"/></svg>
+                </button>
+                <button type="button" onclick="window.setChatListMode('all')" class="bg-[#1c1c24] border border-white/15 rounded-xl px-3.5 py-1.5 text-[11px] font-bold text-white shrink-0">الأساسية</button>
+                <button type="button" onclick="window.setChatListMode('pinned')" class="bg-[#1c1c24] border border-white/10 rounded-xl px-3.5 py-1.5 text-[11px] font-bold text-gray-300 shrink-0">المثبتة</button>
+                <button type="button" onclick="window.setChatListMode('archived')" class="bg-[#1c1c24] border border-white/10 rounded-xl px-3.5 py-1.5 text-[11px] font-bold text-gray-300 shrink-0">الأرشيف</button>
+                <button type="button" onclick="window.toggleChatsPanel('note')" class="bg-[#1c1c24] border border-white/10 rounded-xl px-3 py-1.5 text-[11px] font-bold text-pink-300 shrink-0">+ نوت</button>
             </div>
 
             <div id="chats-note-composer-box" class="hidden space-y-1.5 lg-sheet-enter">
@@ -1939,30 +1969,39 @@
 
     <!-- شاشة الشات الخاص -->
     <div id="private-chat-window" class="fixed inset-0 z-50 bg-[#060609] flex flex-col hidden">
-        <header class="nxl-header-glass safe-top-bar pb-2 px-3 border-b border-white/10 flex items-center justify-between shrink-0 gap-1.5">
+        <header class="bg-[#09090d]/95 backdrop-blur-md safe-top-bar pb-2.5 pt-2 px-3 border-b border-white/10 flex items-center justify-between shrink-0 gap-2">
             <div class="flex items-center gap-2 min-w-0 flex-1">
-                <button id="close-private-chat" class="lg-circle w-9 h-9 text-white font-bold text-sm shrink-0">⬅️</button>
-                <div onclick="if(openChatTargetUid) openUserProfileModal(openChatTargetUid)" class="lg-pill px-2 py-1 flex items-center gap-2 min-w-0 cursor-pointer">
+                <button id="close-private-chat" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white shrink-0" title="رجوع">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+                <div onclick="if(openChatTargetUid) openUserProfileModal(openChatTargetUid)" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
                     <div class="relative shrink-0">
-                        <div id="private-target-avatar" class="w-7 h-7 rounded-full overflow-hidden bg-gray-800 border border-white/25"></div>
-                        <span id="private-target-online-dot" class="absolute bottom-0 right-0 w-2 h-2 bg-green-500 border border-[#060609] rounded-full hidden"></span>
+                        <div id="private-target-avatar" class="w-9 h-9 rounded-full overflow-hidden bg-gray-800 border border-white/20"></div>
+                        <span id="private-target-online-dot" class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-[#09090d] rounded-full hidden"></span>
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1 min-w-0">
-                            <h3 id="private-target-name" class="text-[11px] font-bold text-white truncate">المستلم</h3>
+                            <h3 id="private-target-name" class="text-xs font-black text-white truncate">المستلم</h3>
                             <span id="private-target-verified-slot"></span>
                             <button type="button" id="soul-pulse-badge" onclick="event.stopPropagation(); window.openSoulPulseModal()" class="bg-pink-600/90 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full hidden cursor-pointer shrink-0">❤️ 1ي</button>
                         </div>
-                        <p id="private-target-status" class="text-[8.5px] text-gray-300 font-bold truncate">تختفي بعد 24 ساعة ⏳</p>
+                        <p id="private-target-status" class="text-[10px] text-gray-400 font-medium truncate">نشط الآن</p>
                     </div>
                 </div>
             </div>
-            <div class="lg-capsule-group shrink-0">
-                <button type="button" onclick="window.togglePrivateChatSearchBar()" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-200 hover:bg-white/10 text-xs font-bold" title="بحث داخل الشات">🔍</button>
-                <button type="button" id="send-heart-pulse-btn" onclick="window.sendInstantHeartPulse()" class="w-8 h-8 rounded-full flex items-center justify-center text-rose-300 hover:bg-white/10 text-xs font-bold" title="نبضة وفاء">❤️‍🔥</button>
-                <button type="button" onclick="window.cyclePrivateChatWallpaper()" class="w-8 h-8 rounded-full flex items-center justify-center text-amber-200 hover:bg-white/10 text-xs font-bold" title="تغيير خلفية الشات">🎨</button>
-                <button type="button" onclick="window.summarizeCurrentPrivateChat()" class="px-2.5 h-8 rounded-full flex items-center justify-center text-[9px] text-purple-200 hover:bg-white/10 font-bold">ملخص</button>
-                <button type="button" id="ai-friend-edit-btn" onclick="window.openAiFriendSetup(true)" class="hidden w-8 h-8 rounded-full flex items-center justify-center text-emerald-200 hover:bg-white/10 text-xs font-bold" title="تعديل شخصية صديقك">⚙️</button>
+            <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="window.togglePrivateChatSearchBar()" class="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10" title="بحث داخل الشات">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+                </button>
+                <button type="button" id="send-heart-pulse-btn" onclick="window.sendInstantHeartPulse()" class="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10" title="نبضة وفاء">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                </button>
+                <button type="button" onclick="window.summarizeCurrentPrivateChat()" class="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10" title="ملخص ذكي للمحادثة">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10M7 12h6m-6 5h8M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+                </button>
+                <button type="button" id="ai-friend-edit-btn" onclick="window.openAiFriendSetup(true)" class="hidden w-9 h-9 rounded-full flex items-center justify-center text-emerald-300 hover:bg-white/10" title="تعديل شخصية صديقك">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
             </div>
         </header>
 
@@ -2031,13 +2070,47 @@
                 </label>
                 <button id="cancel-private-img" class="lg-circle absolute -top-2 -right-2 bg-red-500 text-white w-5 h-5 text-xs">×</button>
             </div>
-            <div class="flex gap-2 items-center">
+            <!-- قائمة الإضافة العائمة بتصميم إنستجرام -->
+            <div id="private-ig-plus-menu" class="hidden absolute bottom-16 left-3 z-40 bg-[#1a1a24]/95 backdrop-blur-xl border border-white/15 rounded-3xl p-2 w-48 shadow-2xl space-y-1 text-xs">
+                <button type="button" onclick="document.getElementById('private-ig-plus-menu').classList.add('hidden'); window.openChatQuotesLibrary();" class="w-full flex items-center gap-3 px-3 py-2 rounded-2xl hover:bg-white/10 text-white font-semibold text-right">
+                    <svg class="w-4 h-4 text-gray-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                    <span>المحفوظة والردود</span>
+                </button>
+                <button type="button" onclick="document.getElementById('private-ig-plus-menu').classList.add('hidden'); window.suggestAiChatReplies();" class="w-full flex items-center gap-3 px-3 py-2 rounded-2xl hover:bg-white/10 text-white font-semibold text-right">
+                    <svg class="w-4 h-4 text-pink-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <span>اقتراح رد AI</span>
+                </button>
+                <button type="button" onclick="document.getElementById('private-ig-plus-menu').classList.add('hidden'); window.togglePrivateStickersDrawer();" class="w-full flex items-center gap-3 px-3 py-2 rounded-2xl hover:bg-white/10 text-white font-semibold text-right">
+                    <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 005 0"/></svg>
+                    <span>الملصقات والـ GIFs</span>
+                </button>
+                <button type="button" onclick="document.getElementById('private-ig-plus-menu').classList.add('hidden'); window.cyclePrivateChatWallpaper();" class="w-full flex items-center gap-3 px-3 py-2 rounded-2xl hover:bg-white/10 text-white font-semibold text-right">
+                    <svg class="w-4 h-4 text-cyan-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4-4 4 4 4-6 4 6"/></svg>
+                    <span>تغيير الخلفية</span>
+                </button>
+            </div>
+
+            <div class="bg-[#1c1c24] border border-white/10 rounded-full p-1 flex items-center gap-1.5">
                 <input type="file" id="private-img-input" accept="image/*" class="hidden">
-                <button id="private-sticker-btn" type="button" onclick="window.togglePrivateStickersDrawer()" class="lg-circle w-9 h-9 text-amber-200 text-base shrink-0" title="ملصقات NXL">✨</button>
-                <button id="private-img-btn" type="button" class="lg-circle w-9 h-9 text-gray-200 text-base shrink-0">🖼️</button>
-                <input type="text" id="private-msg-input" placeholder="اكتب رسالة..." class="flex-1 bg-black/35 nxl-scalable-text rounded-full px-4 py-2.5 text-white focus:outline-none border border-white/15">
-                <button id="private-voice-btn" type="button" class="lg-circle w-9 h-9 text-pink-200 text-base shrink-0" title="تسجيل رسالة صوتية">🎙️</button>
-                <button id="send-private-btn" type="button" class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center text-white font-bold shrink-0">🚀</button>
+                <button type="button" onclick="document.getElementById('private-img-input')?.click()" class="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 to-blue-500 flex items-center justify-center text-white shrink-0 shadow" title="كاميرا / صورة">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l1.5-2h7L17 7h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+                </button>
+                <input type="text" id="private-msg-input" placeholder="رسالة..." class="flex-1 bg-transparent nxl-scalable-text px-2 py-2 text-white placeholder-gray-400 focus:outline-none min-w-0">
+                <button id="private-voice-btn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-200 hover:bg-white/10 shrink-0" title="تسجيل صوتي">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/></svg>
+                </button>
+                <button id="private-img-btn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-200 hover:bg-white/10 shrink-0" title="صورة من المعرض">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"/></svg>
+                </button>
+                <button id="private-sticker-btn" type="button" onclick="window.togglePrivateStickersDrawer()" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-200 hover:bg-white/10 shrink-0" title="ملصقات">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h8l6-6V4a2 2 0 00-2-2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 2v6h6"/></svg>
+                </button>
+                <button id="private-more-menu-btn" type="button" onclick="document.getElementById('private-ig-plus-menu')?.classList.toggle('hidden')" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-200 hover:bg-white/10 shrink-0" title="المزيد">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8v8M8 12h8"/></svg>
+                </button>
+                <button id="send-private-btn" type="button" class="w-9 h-9 gradient-bg rounded-full flex items-center justify-center text-white shrink-0" title="إرسال">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
             </div>
             <div id="private-voice-recording-bar" class="hidden mt-2 bg-rose-950/50 border border-rose-500/50 rounded-full px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2 text-rose-200 font-black">
@@ -5740,6 +5813,7 @@
             soundEnabled = userData.soundFx !== false;
             document.getElementById('header-online-indicator').classList.toggle('hidden', !showOnline);
 
+            const hdrU = document.getElementById('chats-header-username'); if (hdrU && userData?.username) hdrU.innerText = userData.username;
             document.getElementById('profile-nickname').innerText = userData.nickname || 'مستخدم';
             document.getElementById('profile-verified-badge-slot').innerHTML = verifiedBadge;
             document.getElementById('profile-username-display').innerText = `@${userData.username || ''}`;
