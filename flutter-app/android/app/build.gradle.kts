@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "com.nxl.nxl"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
