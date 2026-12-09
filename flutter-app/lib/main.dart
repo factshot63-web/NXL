@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -69,47 +67,6 @@ Future<void> showNxlNotification(String title, String body) async {
   );
 }
 
-@pragma('vm:entry-point')
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  try {
-    await Firebase.initializeApp();
-  } catch (_) {
-    return;
-  }
-  await _initLocalNotifications();
-  final n = message.notification;
-  await showNxlNotification(
-    n?.title ?? message.data['title']?.toString() ?? 'NXL',
-    n?.body ?? message.data['body']?.toString() ?? '',
-  );
-}
-
-/// FCM scaffold: works as soon as android/app/google-services.json is added
-/// (from Firebase Console). The google-services Gradle plugin is already
-/// wired conditionally in android/app/build.gradle.kts. Without that file
-/// this quietly does nothing and the app runs normally.
-Future<void> _initFirebaseMessaging() async {
-  try {
-    await Firebase.initializeApp();
-  } catch (_) {
-    return;
-  }
-  try {
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-    final messaging = FirebaseMessaging.instance;
-    await messaging.requestPermission(alert: true, badge: true, sound: true);
-    FirebaseMessaging.onMessage.listen((message) {
-      final n = message.notification;
-      showNxlNotification(
-        n?.title ?? message.data['title']?.toString() ?? 'NXL',
-        n?.body ?? message.data['body']?.toString() ?? '',
-      );
-    });
-    messaging.onRegistered.listen((_) {});
-    await messaging.register();
-  } catch (_) {}
-}
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await _initLocalNotifications();
@@ -117,7 +74,7 @@ Future<void> main() async {
       .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
   await android?.requestNotificationsPermission();
-  await _initFirebaseMessaging();
+  // FCM: add google-services.json + firebase deps to enable push.
   await SystemChrome.setPreferredOrientations(
     const [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
   );
