@@ -1,1080 +1,323 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>ألعاب NXL — أونلاين وأوفلاين</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --accent-1: #ff2a85;
-            --accent-2: #ff7300;
-            --safe-top: env(safe-area-inset-top, 0px);
-            --safe-bottom: env(safe-area-inset-bottom, 0px);
-        }
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body {
-            font-family: 'Cairo', sans-serif;
-            background: radial-gradient(circle at top, #18091b 0%, #060609 55%, #040407 100%);
-            color: #ffffff;
-            min-height: 100dvh;
-            padding-top: var(--safe-top);
-            padding-bottom: calc(1.5rem + var(--safe-bottom));
-            overflow-x: hidden;
-        }
-        .gradient-bg { background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%); }
-        .gradient-text {
-            background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .glass-card {
-            background: rgba(18, 18, 26, 0.92);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
-        }
-        .press-btn:active { transform: scale(0.96); }
-        .ttt-cell {
-            aspect-ratio: 1 / 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            font-weight: 900;
-            border-radius: 1rem;
-            background: #0c0c14;
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            transition: transform 0.12s ease, border-color 0.15s ease;
-        }
-        .ttt-cell:hover { border-color: rgba(255, 42, 133, 0.45); }
-        .ttt-cell:active { transform: scale(0.95); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>صالة ألعاب NXL 🎮</title>
+<style>
+:root{--p:#ff2a85;--o:#ff7300;--c:#00f5d4;--bg:#060609;--card:#14141f;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:radial-gradient(circle at 15% 0,rgba(255,42,133,.16),transparent 42%),radial-gradient(circle at 90% 20%,rgba(255,115,0,.13),transparent 40%),var(--bg);color:#fff;min-height:100dvh;padding:14px 12px calc(24px + env(safe-area-inset-bottom));user-select:none}
+.wrap{max-width:760px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(18,18,28,.92);border:1px solid var(--line);border-radius:22px;padding:12px 14px;position:sticky;top:8px;z-index:20;backdrop-filter:blur(14px)}
+h1{font-size:19px;margin:0}.grad{background:linear-gradient(135deg,var(--p),var(--o));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:11px;color:#aaa;margin-top:2px}
+.btn{border:1px solid var(--line);background:#1b1b29;color:#fff;border-radius:14px;padding:9px 13px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.96)}.btn.main{background:linear-gradient(135deg,var(--p),var(--o));border:0}
+.hero{margin:14px 0;background:linear-gradient(135deg,rgba(255,42,133,.22),rgba(255,115,0,.14));border:1px solid rgba(255,42,133,.35);border-radius:24px;padding:18px}
+.hero h2{margin:0 0 6px;font-size:22px}.hero p{margin:0;color:#ddd;font-size:13px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;text-align:right;color:#fff;cursor:pointer;font-family:inherit;transition:.15s}
+.card:hover{border-color:rgba(255,42,133,.6);transform:translateY(-2px)}.card:active{transform:scale(.97)}
+.card .ic{font-size:38px}.card h3{margin:8px 0 4px;font-size:16px}.card p{margin:0;font-size:11.5px;color:#aaa;line-height:1.7;min-height:40px}
+.best{display:inline-block;margin-top:9px;font-size:11px;font-weight:900;color:#ffd166;background:rgba(255,183,3,.12);border:1px solid rgba(255,183,3,.35);padding:3px 9px;border-radius:99px}
+.hidden{display:none!important}
+.stage{margin-top:14px;background:rgba(15,15,24,.96);border:1px solid var(--line);border-radius:24px;padding:14px}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stage-top h2{margin:0;font-size:18px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.pill{background:#0c0c15;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:800}
+.pill b{color:#ffd166}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+canvas{display:block;margin:auto;max-width:100%;background:#0a0a13;border:1px solid var(--line);border-radius:18px;touch-action:none}
+.msg{text-align:center;font-weight:900;font-size:15px;min-height:24px;margin:10px 0;color:#ffe3ef}
+.hint{text-align:center;color:#999;font-size:11.5px;line-height:1.8}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center;margin:12px auto 2px;direction:ltr}
+.dpad button{height:52px;font-size:20px;border-radius:14px;border:1px solid var(--line);background:#1d1d2c;color:#fff;cursor:pointer}
+.dpad button:active{background:var(--p)}
+.board2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:400px;margin:auto;direction:ltr;touch-action:none}
+.tile{aspect-ratio:1;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,6vw,30px);font-weight:1000;background:#1a1a28;color:#fff;transition:.12s}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:430px;margin:auto}
+.mcard{aspect-ratio:.82;border-radius:16px;border:1px solid rgba(255,42,133,.35);background:linear-gradient(145deg,#241126,#141422);font-size:34px;cursor:pointer;color:#fff;transition:.18s}
+.mcard.open{background:#fff;transform:rotateY(8deg)}.mcard.done{background:rgba(0,245,212,.2);border-color:var(--c);opacity:.75}
+.mines{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;max-width:430px;margin:auto;direction:ltr}
+.mine{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#222236;color:#fff;font-weight:1000;font-size:15px;cursor:pointer;padding:0}
+.mine.open{background:#10101a}.mine.boom{background:#e11d48}
+.arena{position:relative;height:380px;background:radial-gradient(circle at 50% 40%,#1c1024,#0a0a13 70%);border:1px solid var(--line);border-radius:18px;overflow:hidden;touch-action:none}
+.target{position:absolute;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle,#fff 0 18%,var(--p) 20% 55%,var(--o) 57%);cursor:pointer;animation:pop .15s}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+footer{text-align:center;color:#777;font-size:11px;margin-top:18px}
+</style>
 </head>
-<body class="px-3.5 pt-3 max-w-2xl mx-auto space-y-4 select-none">
-
-    <!-- تنبيه سريع -->
-    <div id="game-toast" style="top: calc(4.5rem + var(--safe-top));" class="fixed left-1/2 -translate-x-1/2 z-[90] bg-[#12121a]/95 border border-[#ff2a85]/70 text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xl hidden pointer-events-none text-center max-w-[90vw]"></div>
-
-    <!-- شريط الحالة والربط بحساب NXL -->
-    <header class="glass-card rounded-3xl p-3.5 flex items-center justify-between gap-2 sticky top-2 z-30">
-        <div class="flex items-center gap-2.5 min-w-0">
-            <img id="player-avatar" src="" alt="أفاتار اللاعب" class="w-11 h-11 rounded-full border-2 border-[#ff2a85] object-cover bg-gray-900 shrink-0">
-            <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                    <h1 id="player-name" class="text-sm font-black text-white truncate">ضيف NXL</h1>
-                    <span id="player-verified-badge" class="hidden text-[9px] px-2 py-0.5 rounded-full font-black bg-teal-500/20 text-teal-300 border border-teal-400/40">💠 موثق</span>
-                    <span id="net-mode-badge" class="text-[9px] px-2 py-0.5 rounded-full font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">🟢 متصل</span>
-                </div>
-                <p id="player-meta" class="text-[10px] text-gray-400 truncate">0 عملة • LVL 1 • جاري المزامنة...</p>
-            </div>
-        </div>
-        <a href="./Nxl.html" onclick="if(history.length>1){event.preventDefault();history.back();}" class="px-3 py-2 rounded-2xl bg-[#12121a] border border-gray-700 text-xs font-extrabold text-white hover:border-[#ff2a85] press-btn shrink-0">
-            ⬅️ العودة لـ NXL
-        </a>
-    </header>
-
-    <!-- تنبيه مزامنة الأوفلاين -->
-    <div id="offline-pending-bar" class="hidden glass-card rounded-2xl px-4 py-2.5 border border-amber-500/40 flex items-center justify-between gap-2 text-xs">
-        <span id="offline-pending-text" class="text-amber-200 font-bold">⏳ لديك عملات مكتسبة في وضع الأوفلاين بانتظار المزامنة</span>
-        <button type="button" id="sync-now-btn" class="px-3 py-1 rounded-xl gradient-bg text-white text-[11px] font-black press-btn shrink-0">مزامنة الآن</button>
-    </div>
-
-    <!-- بطاقة الترحيب واختيار اللعبة -->
-    <section id="lobby-section" class="space-y-4">
-        <div class="glass-card rounded-3xl p-4 border border-[#ff2a85]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-                <h2 class="text-lg font-black text-white">🎮 صالة ألعاب <span class="gradient-text">NXL</span></h2>
-                <p class="text-xs text-gray-300 mt-0.5">ألعاب أونلاين مباشرة وأوفلاين سريعة — كل فوز أو إنجاز يضيف عملات لحسابك تلقائياً.</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <span class="text-[11px] bg-amber-500/15 text-amber-300 border border-amber-500/35 px-3 py-1.5 rounded-2xl font-black" id="session-earned-badge">+0 مكتسب هنا</span>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <!-- لعبة 1: نيون سباق -->
-            <button type="button" onclick="window.selectGame('racer')" class="glass-card rounded-3xl p-4 text-right border border-pink-500/30 hover:border-pink-400 transition press-btn space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-3xl">🏎️</span>
-                    <span class="text-[10px] px-2.5 py-0.5 rounded-full font-black bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">أوفلاين • 60FPS</span>
-                </div>
-                <div class="text-sm font-black text-white">نيون سباق (Neon Dash)</div>
-                <p class="text-[11px] text-gray-400 leading-relaxed">تفادَ العوائق واجمع عملات NXL مع تسارع تدريجي وتحكم سلس باللمس أو الأسهم.</p>
-            </button>
-
-            <!-- لعبة 2: إكس-أو أونلاين وأوفلاين -->
-            <button type="button" onclick="window.selectGame('ttt')" class="glass-card rounded-3xl p-4 text-right border border-amber-500/30 hover:border-amber-400 transition press-btn space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-3xl">⚔️</span>
-                    <span class="text-[10px] px-2.5 py-0.5 rounded-full font-black bg-amber-500/15 text-amber-300 border border-amber-500/30">أونلاين + أوفلاين</span>
-                </div>
-                <div class="text-sm font-black text-white">إكس-أو NXL المباشر</div>
-                <p class="text-[11px] text-gray-400 leading-relaxed">العب ضد ذكاء اصطناعي أو أنشئ غرفة أونلاين بكود وشاركها مع صديقك في الوقت الفعلي.</p>
-            </button>
-
-            <!-- لعبة 3: ذاكرة التسلسل -->
-            <button type="button" onclick="window.selectGame('sequence')" class="glass-card rounded-3xl p-4 text-right border border-purple-500/30 hover:border-purple-400 transition press-btn space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-3xl">🧠</span>
-                    <span class="text-[10px] px-2.5 py-0.5 rounded-full font-black bg-purple-500/15 text-purple-300 border border-purple-500/30">أوفلاين • تركيز</span>
-                </div>
-                <div class="text-sm font-black text-white">تحدي الذاكرة والأنماط</div>
-                <p class="text-[11px] text-gray-400 leading-relaxed">احفظ تسلسل الأضواء والأرقام وأعد إدخاله بدقة لرفع مستواك وجمع العملات.</p>
-            </button>
-
-            <!-- لعبة 4: سرعة الاستجابة -->
-            <button type="button" onclick="window.selectGame('reflex')" class="glass-card rounded-3xl p-4 text-right border border-emerald-500/30 hover:border-emerald-400 transition press-btn space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-3xl">⚡</span>
-                    <span class="text-[10px] px-2.5 py-0.5 rounded-full font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">أوفلاين • 15 ثانية</span>
-                </div>
-                <div class="text-sm font-black text-white">برق النقر والسرعة</div>
-                <p class="text-[11px] text-gray-400 leading-relaxed">أصب الأهداف المضيئة بأسرع وقت قبل انتهاء العداد لتحقيق أعلى رقم قياسي.</p>
-            </button>
-        </div>
-
-        <!-- لوحة أفضل لاعبي الصالة -->
-        <div class="glass-card rounded-3xl p-4 border border-gray-800 space-y-2.5">
-            <div class="flex items-center justify-between">
-                <h3 class="text-xs font-black text-amber-300">🏆 متصدرو صالة ألعاب NXL</h3>
-                <span class="text-[10px] text-gray-400">تحديث مباشر</span>
-            </div>
-            <div id="arcade-leaderboard" class="space-y-1.5 text-xs">
-                <div class="text-gray-500 text-center py-3">جاري تحميل الترتيب...</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- حاوية الألعاب النشطة -->
-    <section id="active-game-stage" class="hidden space-y-3">
-        <div class="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <span id="active-game-title" class="text-sm font-black text-white">اللعبة</span>
-                <span id="active-game-best" class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30 font-bold">الأفضل: 0</span>
-            </div>
-            <button type="button" onclick="window.backToLobby()" class="px-3 py-1.5 rounded-xl bg-[#12121a] border border-gray-700 text-xs font-bold text-gray-200 hover:text-white press-btn">
-                قائمة الألعاب ✕
-            </button>
-        </div>
-
-        <!-- 1. لعبة نيون سباق -->
-        <div id="panel-racer" class="game-panel hidden glass-card rounded-3xl p-4 border border-pink-500/35 space-y-3">
-            <div class="flex items-center justify-between text-xs font-black">
-                <span>النقاط: <b id="racer-score" class="text-pink-400">0</b></span>
-                <span>العملات الملتقطة: <b id="racer-coins" class="text-amber-300">0</b></span>
-                <span>السرعة: <b id="racer-speed" class="text-cyan-300">1.0x</b></span>
-            </div>
-
-            <div class="relative mx-auto w-full max-w-[360px] rounded-2xl overflow-hidden border border-gray-800 bg-[#07070d]">
-                <canvas id="racer-canvas" width="360" height="440" class="w-full h-auto block"></canvas>
-                <div id="racer-overlay" class="absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center space-y-3">
-                    <div class="text-3xl">🏎️</div>
-                    <h3 id="racer-overlay-title" class="text-base font-black text-white">جاهز للانطلاق؟</h3>
-                    <p id="racer-overlay-sub" class="text-xs text-gray-300">اجمع العملات الذهبية وتفادَ الكتل الحمراء</p>
-                    <button type="button" id="racer-start-btn" class="px-6 py-2.5 rounded-2xl gradient-bg text-white text-xs font-black press-btn shadow-lg">ابدأ السباق 🚀</button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5 max-w-[360px] mx-auto">
-                <button type="button" id="racer-left-btn" class="py-3 rounded-2xl bg-[#12121a] border border-gray-700 text-sm font-black text-white press-btn">⬅️ يسار</button>
-                <button type="button" id="racer-right-btn" class="py-3 rounded-2xl bg-[#12121a] border border-gray-700 text-sm font-black text-white press-btn">يمين ➡️</button>
-            </div>
-        </div>
-
-        <!-- 2. لعبة إكس-أو (أونلاين + أوفلاين) -->
-        <div id="panel-ttt" class="game-panel hidden glass-card rounded-3xl p-4 border border-amber-500/35 space-y-3">
-            <div class="grid grid-cols-2 gap-2 bg-[#0b0b12] p-1 rounded-2xl border border-gray-800 text-xs font-black">
-                <button type="button" id="ttt-mode-ai-btn" onclick="window.setTttMode('ai')" class="py-2 rounded-xl gradient-bg text-white press-btn">🤖 ضد الذكاء الاصطناعي</button>
-                <button type="button" id="ttt-mode-online-btn" onclick="window.setTttMode('online')" class="py-2 rounded-xl text-gray-400 hover:text-white press-btn">🌐 أونلاين مباشر</button>
-            </div>
-
-            <!-- إعداد غرفة الأونلاين -->
-            <div id="ttt-online-box" class="hidden bg-[#0c0c14] border border-amber-500/30 rounded-2xl p-3 space-y-2 text-xs">
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" id="ttt-create-room-btn" class="px-3.5 py-2 rounded-xl gradient-bg text-white font-black press-btn">➕ إنشاء غرفة جديدة</button>
-                    <input type="text" id="ttt-room-code-input" maxlength="8" placeholder="كود الغرفة (مثال: A9X4)" class="flex-1 min-w-[120px] bg-[#060609] border border-gray-700 rounded-xl px-3 py-2 text-white font-bold uppercase text-center focus:outline-none focus:border-amber-400">
-                    <button type="button" id="ttt-join-room-btn" class="px-3.5 py-2 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/40 font-black press-btn">دخول الغرفة</button>
-                </div>
-                <p id="ttt-room-status" class="text-[11px] text-amber-300 font-bold">أنشئ غرفة أو أدخل كود غرفة للعب أونلاين مع لاعب آخر.</p>
-            </div>
-
-            <div class="flex items-center justify-between bg-[#0c0c14] px-3.5 py-2.5 rounded-2xl border border-gray-800 text-xs">
-                <span id="ttt-turn-label" class="font-black text-pink-300">دورك: ❌</span>
-                <span id="ttt-score-label" class="font-bold text-gray-300">أنت: 0 | الخصم: 0</span>
-                <button type="button" id="ttt-reset-btn" class="px-2.5 py-1 rounded-xl bg-[#12121a] border border-gray-700 text-[11px] font-bold text-white press-btn">جولة جديدة</button>
-            </div>
-
-            <div id="ttt-board" class="grid grid-cols-3 gap-2.5 max-w-[320px] mx-auto"></div>
-        </div>
-
-        <!-- 3. لعبة ذاكرة الأنماط -->
-        <div id="panel-sequence" class="game-panel hidden glass-card rounded-3xl p-4 border border-purple-500/35 space-y-3 text-center">
-            <div class="flex items-center justify-between text-xs font-black px-1">
-                <span>المرحلة: <b id="seq-level" class="text-purple-300">1</b></span>
-                <span>النقاط: <b id="seq-score" class="text-pink-400">0</b></span>
-            </div>
-            <p id="seq-status" class="text-xs font-bold text-gray-200 bg-[#0c0c14] py-2.5 px-3 rounded-2xl border border-gray-800">اضغط "ابدأ التحدي" لمشاهدة التسلسل ثم إعادته.</p>
-
-            <div class="grid grid-cols-2 gap-3 max-w-[300px] mx-auto">
-                <button type="button" data-pad="0" class="seq-pad h-24 rounded-2xl bg-pink-600/25 border-2 border-pink-500/40 text-2xl font-black text-pink-200 press-btn">💖</button>
-                <button type="button" data-pad="1" class="seq-pad h-24 rounded-2xl bg-cyan-600/25 border-2 border-cyan-500/40 text-2xl font-black text-cyan-200 press-btn">💎</button>
-                <button type="button" data-pad="2" class="seq-pad h-24 rounded-2xl bg-amber-600/25 border-2 border-amber-500/40 text-2xl font-black text-amber-200 press-btn">⚡</button>
-                <button type="button" data-pad="3" class="seq-pad h-24 rounded-2xl bg-emerald-600/25 border-2 border-emerald-500/40 text-2xl font-black text-emerald-200 press-btn">🔥</button>
-            </div>
-
-            <button type="button" id="seq-start-btn" class="px-6 py-2.5 rounded-2xl gradient-bg text-white text-xs font-black press-btn shadow-lg">ابدأ التحدي 🧠</button>
-        </div>
-
-        <!-- 4. لعبة برق النقر والسرعة -->
-        <div id="panel-reflex" class="game-panel hidden glass-card rounded-3xl p-4 border border-emerald-500/35 space-y-3 text-center">
-            <div class="flex items-center justify-around bg-[#0c0c14] py-2.5 rounded-2xl border border-gray-800 text-xs font-black">
-                <span>⏱️ الوقت: <b id="arcade-reflex-time" class="text-amber-300">15</b>ث</span>
-                <span>🎯 الإصابات: <b id="arcade-reflex-hits" class="text-emerald-300">0</b></span>
-            </div>
-
-            <div id="reflex-arena" class="relative w-full max-w-[360px] h-64 mx-auto rounded-2xl bg-[#090911] border border-gray-800 overflow-hidden">
-                <div id="reflex-idle-msg" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-xs text-gray-400">
-                    اضغط "بدء الجولة" وأصب الأهداف بأسرع ما يمكن!
-                </div>
-                <button type="button" id="reflex-target-node" class="hidden absolute w-14 h-14 -translate-x-1/2 -translate-y-1/2 rounded-full gradient-bg text-white font-black text-lg shadow-lg shadow-pink-500/40 flex items-center justify-center press-btn">🎯</button>
-            </div>
-
-            <button type="button" id="arcade-reflex-start-btn" class="px-6 py-2.5 rounded-2xl gradient-bg text-white text-xs font-black press-btn shadow-lg">بدء الجولة ⚡</button>
-        </div>
-    </section>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getDatabase, ref, set, update, push, onValue, get, child, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyDQ8pJMhye-kp5-FjXzVPPw2MDFm9_0A8c",
-            authDomain: "mohamed-fc163.firebaseapp.com",
-            databaseURL: "https://mohamed-fc163-default-rtdb.firebaseio.com",
-            projectId: "mohamed-fc163",
-            storageBucket: "mohamed-fc163.firebasestorage.app",
-            messagingSenderId: "53405639840",
-            appId: "1:53405639840:web:c8ff7cce9d39ade5d555c5",
-            measurementId: "G-Z264D8R3LV"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getDatabase(app);
-
-        const LOCAL_QUEUE_KEY = 'nxl_arcade_pending_sync_v1';
-        const LOCAL_BESTS_KEY = 'nxl_arcade_bests_v1';
-
-        let currentUser = null;
-        let userProfile = null;
-        let sessionEarnedCoins = 0;
-        let toastTimer = null;
-        let activeGameKey = null;
-        let tttRoomUnsub = null;
-        let currentTttRoomCode = null;
-        let currentTttSymbol = 'X';
-        let tttMode = 'ai';
-        let tttBoard = Array(9).fill(null);
-        let tttTurn = 'X';
-        let tttScores = { me: 0, opp: 0 };
-        let tttGameOver = false;
-
-        function escapeHTML(str) {
-            if (!str) return '';
-            return String(str).replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t]));
-        }
-
-        function showToast(msg) {
-            const el = document.getElementById('game-toast');
-            if (!el || !msg) return;
-            el.innerText = msg;
-            el.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-        }
-
-        function fallbackAvatar(name = 'NXL') {
-            const ch = (String(name || 'NXL').trim()[0] || 'N').toUpperCase();
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="48" fill="#db2777"/><text x="48" y="61" text-anchor="middle" fill="#fff" font-family="Cairo,sans-serif" font-size="36" font-weight="900">${ch}</text></svg>`;
-            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-        }
-
-        function resolveAvatar(u) {
-            if (!u) return fallbackAvatar('NXL');
-            if ((u.isVerified || u.verified) && u.useCustomVerifiedPhoto !== false && u.verifiedCustomPhoto) {
-                return u.verifiedCustomPhoto;
-            }
-            const raw = String(u.avatarUrl || '').trim();
-            if (raw.startsWith('data:image/') || raw.startsWith('https://api.dicebear.com/9.x/')) return raw;
-            const seed = encodeURIComponent((u.username || u.nickname || 'NXL').toLowerCase());
-            return `https://api.dicebear.com/9.x/avataaars/svg?seed=${seed}`;
-        }
-
-        function loadLocalBests() {
-            try { return JSON.parse(localStorage.getItem(LOCAL_BESTS_KEY) || '{}'); } catch (_) { return {}; }
-        }
-
-        function saveBestScore(gameId, score) {
-            const bests = loadLocalBests();
-            const prev = Number(bests[gameId]) || 0;
-            if (score > prev) {
-                bests[gameId] = score;
-                try { localStorage.setItem(LOCAL_BESTS_KEY, JSON.stringify(bests)); } catch (_) {}
-            }
-            return Math.max(prev, score);
-        }
-
-        function getLocalQueue() {
-            try { return JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || '[]'); } catch (_) { return []; }
-        }
-
-        function saveLocalQueue(list) {
-            try { localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(list)); } catch (_) {}
-            updateOfflineSyncBanner();
-        }
-
-        function updateOfflineSyncBanner() {
-            const q = getLocalQueue();
-            const totalPending = q.reduce((s, x) => s + (Number(x.coins) || 0), 0);
-            const bar = document.getElementById('offline-pending-bar');
-            const txt = document.getElementById('offline-pending-text');
-            if (!bar || !txt) return;
-            if (totalPending > 0) {
-                bar.classList.remove('hidden');
-                txt.innerText = `⏳ لديك ${totalPending} عملة مكتسبة أوفلاين بانتظار المزامنة`;
-            } else {
-                bar.classList.add('hidden');
-            }
-        }
-
-        async function flushPendingCoinsQueue() {
-            if (!currentUser || !navigator.onLine) return;
-            const queue = getLocalQueue();
-            if (!queue.length) return;
-            const remaining = [];
-            for (const item of queue) {
-                try {
-                    const amt = Math.min(50, Math.max(1, Math.round(Number(item.coins) || 0)));
-                    await runTransaction(ref(db, `users/${currentUser.uid}/points`), (curr) => (Number(curr) || 0) + amt);
-                    await push(ref(db, `coin_ledger/${currentUser.uid}`), {
-                        type: 'arcade_reward',
-                        deltaCoins: amt,
-                        note: item.note || 'مكافأة ألعاب NXL',
-                        timestamp: item.timestamp || Date.now()
-                    });
-                } catch (_) {
-                    remaining.push(item);
-                }
-            }
-            saveLocalQueue(remaining);
-            if (remaining.length === 0) showToast('☁️ تمت مزامنة عملات الألعاب مع حسابك!');
-        }
-
-        async function rewardPlayerCoins(coins, noteLabel) {
-            const safeCoins = Math.min(25, Math.max(1, Math.round(Number(coins) || 0)));
-            if (safeCoins <= 0) return;
-            sessionEarnedCoins += safeCoins;
-            const badge = document.getElementById('session-earned-badge');
-            if (badge) badge.innerText = `+${sessionEarnedCoins} مكتسب هنا`;
-
-            if (userProfile) {
-                userProfile.points = (Number(userProfile.points) || 0) + safeCoins;
-                renderHeaderProfile();
-            }
-
-            if (currentUser && navigator.onLine) {
-                try {
-                    await runTransaction(ref(db, `users/${currentUser.uid}/points`), (curr) => (Number(curr) || 0) + safeCoins);
-                    await push(ref(db, `coin_ledger/${currentUser.uid}`), {
-                        type: 'arcade_reward',
-                        deltaCoins: safeCoins,
-                        note: noteLabel || 'مكافأة ألعاب NXL',
-                        timestamp: Date.now()
-                    });
-                    showToast(`🪙 ربحت +${safeCoins} عملة في حسابك!`);
-                    return;
-                } catch (_) {}
-            }
-
-            const q = getLocalQueue();
-            q.push({ coins: safeCoins, note: noteLabel || 'مكافأة ألعاب NXL', timestamp: Date.now() });
-            saveLocalQueue(q);
-            showToast(`💾 تم حفظ +${safeCoins} عملة محلياً وسيتم إضافتها لحسابك عند الاتصال`);
-        }
-
-        function renderHeaderProfile() {
-            const avEl = document.getElementById('player-avatar');
-            const nameEl = document.getElementById('player-name');
-            const metaEl = document.getElementById('player-meta');
-            const vBadge = document.getElementById('player-verified-badge');
-
-            if (!userProfile) {
-                if (avEl) avEl.src = fallbackAvatar('NXL');
-                if (nameEl) nameEl.innerText = 'وضع الأوفلاين / ضيف';
-                if (metaEl) metaEl.innerText = 'العب بحرية • سجل دخولك في NXL لربط العملات مباشرة';
-                vBadge?.classList.add('hidden');
-                return;
-            }
-
-            const pts = Math.max(0, Math.floor(Number(userProfile.points) || 0));
-            const lvl = Math.floor(pts / 50) + 1;
-            const streak = Number(userProfile.streakCount) || 1;
-            if (avEl) {
-                avEl.src = resolveAvatar(userProfile);
-                avEl.onerror = () => { avEl.src = fallbackAvatar(userProfile.nickname || userProfile.username); };
-            }
-            if (nameEl) nameEl.innerText = userProfile.nickname || userProfile.username || 'لاعب NXL';
-            if (metaEl) metaEl.innerText = `${pts} عملة • LVL ${lvl} • 🔥 ${streak}ي`;
-            vBadge?.classList.toggle('hidden', !(userProfile.isVerified || userProfile.verified));
-        }
-
-        function updateNetworkStatusBadge() {
-            const el = document.getElementById('net-mode-badge');
-            if (!el) return;
-            if (navigator.onLine) {
-                el.className = 'text-[9px] px-2 py-0.5 rounded-full font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-                el.innerText = '🟢 أونلاين';
-                flushPendingCoinsQueue();
-            } else {
-                el.className = 'text-[9px] px-2 py-0.5 rounded-full font-black bg-amber-500/20 text-amber-300 border border-amber-500/40';
-                el.innerText = '📡 أوفلاين';
-            }
-        }
-
-        window.addEventListener('online', updateNetworkStatusBadge);
-        window.addEventListener('offline', updateNetworkStatusBadge);
-        document.getElementById('sync-now-btn')?.addEventListener('click', flushPendingCoinsQueue);
-
-        onAuthStateChanged(auth, (user) => {
-            currentUser = user || null;
-            if (!user) {
-                userProfile = null;
-                renderHeaderProfile();
-                return;
-            }
-            onValue(ref(db, `users/${user.uid}`), (snap) => {
-                if (snap.exists()) {
-                    userProfile = { uid: user.uid, ...snap.val() };
-                    renderHeaderProfile();
-                    flushPendingCoinsQueue();
-                }
-            });
-        });
-
-        onValue(ref(db, 'users'), (snap) => {
-            const box = document.getElementById('arcade-leaderboard');
-            if (!box) return;
-            const list = [];
-            if (snap.exists()) {
-                snap.forEach(c => {
-                    const u = c.val();
-                    if (u && u.username) {
-                        list.push({
-                            name: u.nickname || u.username,
-                            username: u.username,
-                            points: Number(u.points) || 0,
-                            avatar: resolveAvatar(u)
-                        });
-                    }
-                });
-            }
-            list.sort((a, b) => b.points - a.points);
-            const top5 = list.slice(0, 5);
-            if (!top5.length) {
-                box.innerHTML = '<div class="text-gray-500 text-center py-2">لا توجد بيانات ترتيب حالياً</div>';
-                return;
-            }
-            box.innerHTML = top5.map((p, i) => `
-                <div class="flex items-center justify-between bg-[#0c0c14] px-3 py-2 rounded-2xl border border-gray-800/80">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="font-black text-amber-300 w-5 text-center">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}</span>
-                        <img src="${escapeHTML(p.avatar)}" class="w-7 h-7 rounded-full object-cover bg-gray-800 shrink-0">
-                        <span class="font-bold text-white truncate">${escapeHTML(p.name)}</span>
-                    </div>
-                    <span class="font-black gradient-text shrink-0">${p.points} عملة</span>
-                </div>
-            `).join('');
-        });
-
-        /* ==================== التنقل بين الألعاب ==================== */
-        const GAME_TITLES = {
-            racer: '🏎️ نيون سباق',
-            ttt: '⚔️ إكس-أو NXL',
-            sequence: '🧠 تحدي الذاكرة',
-            reflex: '⚡ برق النقر'
-        };
-
-        function refreshActiveBestBadge() {
-            const bests = loadLocalBests();
-            const el = document.getElementById('active-game-best');
-            if (el && activeGameKey) {
-                el.innerText = `الأفضل: ${Number(bests[activeGameKey]) || 0}`;
-            }
-        }
-
-        window.selectGame = (key) => {
-            if (!GAME_TITLES[key]) return;
-            stopAllLoops();
-            activeGameKey = key;
-            document.getElementById('lobby-section').classList.add('hidden');
-            document.getElementById('active-game-stage').classList.remove('hidden');
-            document.getElementById('active-game-title').innerText = GAME_TITLES[key];
-            document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
-            document.getElementById(`panel-${key}`)?.classList.remove('hidden');
-            refreshActiveBestBadge();
-
-            if (key === 'racer') prepareRacerBoard();
-            if (key === 'ttt') renderTttBoard();
-            if (key === 'sequence') resetSequenceUI();
-        };
-
-        window.backToLobby = () => {
-            stopAllLoops();
-            if (tttRoomUnsub) { try { tttRoomUnsub(); } catch (_) {} tttRoomUnsub = null; }
-            activeGameKey = null;
-            document.getElementById('active-game-stage').classList.add('hidden');
-            document.getElementById('lobby-section').classList.remove('hidden');
-        };
-
-        /* ==================== 1. لعبة نيون سباق ==================== */
-        const racerCanvas = document.getElementById('racer-canvas');
-        const racerCtx = racerCanvas.getContext('2d');
-        let racerRafId = null;
-        let racerRunning = false;
-        let racerLane = 1; // 0, 1, 2
-        let racerScore = 0;
-        let racerCoinsCollected = 0;
-        let racerSpeed = 4.2;
-        let racerItems = [];
-        let racerSpawnCounter = 0;
-
-        const LANE_X = [60, 180, 300];
-
-        function stopRacer() {
-            racerRunning = false;
-            if (racerRafId) { cancelAnimationFrame(racerRafId); racerRafId = null; }
-        }
-
-        function prepareRacerBoard() {
-            racerLane = 1;
-            racerScore = 0;
-            racerCoinsCollected = 0;
-            racerSpeed = 4.2;
-            racerItems = [];
-            racerSpawnCounter = 0;
-            document.getElementById('racer-score').innerText = '0';
-            document.getElementById('racer-coins').innerText = '0';
-            document.getElementById('racer-speed').innerText = '1.0x';
-            drawRacerFrame();
-        }
-
-        function drawRacerFrame() {
-            racerCtx.clearRect(0, 0, racerCanvas.width, racerCanvas.height);
-            racerCtx.fillStyle = '#090912';
-            racerCtx.fillRect(0, 0, racerCanvas.width, racerCanvas.height);
-
-            // خطوط المسارات
-            racerCtx.strokeStyle = 'rgba(255,255,255,0.12)';
-            racerCtx.setLineDash([16, 16]);
-            racerCtx.lineWidth = 2;
-            [120, 240].forEach(x => {
-                racerCtx.beginPath();
-                racerCtx.moveTo(x, 0);
-                racerCtx.lineTo(x, racerCanvas.height);
-                racerCtx.stroke();
-            });
-            racerCtx.setLineDash([]);
-
-            // العناصر (عملات أو عوائق)
-            racerItems.forEach(it => {
-                const cx = LANE_X[it.lane];
-                if (it.kind === 'coin') {
-                    racerCtx.fillStyle = '#fbbf24';
-                    racerCtx.beginPath();
-                    racerCtx.arc(cx, it.y, 13, 0, Math.PI * 2);
-                    racerCtx.fill();
-                    racerCtx.fillStyle = '#111827';
-                    racerCtx.font = 'bold 12px Cairo, sans-serif';
-                    racerCtx.textAlign = 'center';
-                    racerCtx.fillText('🪙', cx, it.y + 4);
-                } else {
-                    racerCtx.fillStyle = '#ef4444';
-                    racerCtx.beginPath();
-                    racerCtx.roundRect(cx - 22, it.y - 16, 44, 32, 8);
-                    racerCtx.fill();
-                }
-            });
-
-            // سيارة اللاعب
-            const px = LANE_X[racerLane];
-            const py = racerCanvas.height - 62;
-            racerCtx.fillStyle = '#ff2a85';
-            racerCtx.beginPath();
-            racerCtx.roundRect(px - 22, py - 28, 44, 56, 12);
-            racerCtx.fill();
-            racerCtx.fillStyle = '#00f5d4';
-            racerCtx.fillRect(px - 13, py - 14, 26, 14);
-        }
-
-        function racerTick() {
-            if (!racerRunning) return;
-            racerSpawnCounter += 1;
-            if (racerSpawnCounter % Math.max(20, Math.floor(38 / (racerSpeed / 4.2))) === 0) {
-                const lane = Math.floor(Math.random() * 3);
-                const kind = Math.random() < 0.42 ? 'coin' : 'obstacle';
-                racerItems.push({ lane, y: -24, kind });
-            }
-
-            const playerY = racerCanvas.height - 62;
-            let hitCrash = false;
-
-            for (let i = racerItems.length - 1; i >= 0; i--) {
-                const it = racerItems[i];
-                it.y += racerSpeed;
-
-                if (it.lane === racerLane && Math.abs(it.y - playerY) < 34) {
-                    if (it.kind === 'coin') {
-                        racerCoinsCollected += 1;
-                        racerScore += 15;
-                        document.getElementById('racer-coins').innerText = String(racerCoinsCollected);
-                        racerItems.splice(i, 1);
-                        continue;
-                    } else {
-                        hitCrash = true;
-                        break;
-                    }
-                }
-
-                if (it.y > racerCanvas.height + 30) {
-                    racerScore += 5;
-                    racerItems.splice(i, 1);
-                }
-            }
-
-            racerSpeed = Math.min(9.5, 4.2 + (racerScore / 140));
-            document.getElementById('racer-score').innerText = String(racerScore);
-            document.getElementById('racer-speed').innerText = `${(racerSpeed / 4.2).toFixed(1)}x`;
-
-            drawRacerFrame();
-
-            if (hitCrash) {
-                finishRacerGame();
-                return;
-            }
-            racerRafId = requestAnimationFrame(racerTick);
-        }
-
-        async function finishRacerGame() {
-            stopRacer();
-            const best = saveBestScore('racer', racerScore);
-            refreshActiveBestBadge();
-            const earned = Math.min(12, Math.floor(racerScore / 35) + Math.floor(racerCoinsCollected / 2));
-            if (earned > 0) await rewardPlayerCoins(earned, 'سباق نيون NXL');
-
-            document.getElementById('racer-overlay-title').innerText = `انتهى السباق • ${racerScore} نقطة`;
-            document.getElementById('racer-overlay-sub').innerText = `أفضل رقم: ${best}${earned > 0 ? ` • ربحت +${earned} عملة` : ''}`;
-            document.getElementById('racer-start-btn').innerText = 'العب مرة أخرى 🔄';
-            document.getElementById('racer-overlay').classList.remove('hidden');
-        }
-
-        document.getElementById('racer-start-btn')?.addEventListener('click', () => {
-            prepareRacerBoard();
-            document.getElementById('racer-overlay').classList.add('hidden');
-            racerRunning = true;
-            racerRafId = requestAnimationFrame(racerTick);
-        });
-
-        document.getElementById('racer-left-btn')?.addEventListener('click', () => {
-            racerLane = Math.max(0, racerLane - 1);
-            if (!racerRunning) drawRacerFrame();
-        });
-        document.getElementById('racer-right-btn')?.addEventListener('click', () => {
-            racerLane = Math.min(2, racerLane + 1);
-            if (!racerRunning) drawRacerFrame();
-        });
-
-        window.addEventListener('keydown', (e) => {
-            if (activeGameKey !== 'racer') return;
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-                racerLane = Math.max(0, racerLane - 1);
-            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-                racerLane = Math.min(2, racerLane + 1);
-            }
-        });
-
-        /* ==================== 2. لعبة إكس-أو (أونلاين + أوفلاين) ==================== */
-        const WIN_LINES = [
-            [0, 1, 2], [3, 4, 5], [6, 7, 8],
-            [0, 3, 6], [1, 4, 7], [2, 5, 8],
-            [0, 4, 8], [2, 4, 6]
-        ];
-
-        function checkWinner(board) {
-            for (const [a, b, c] of WIN_LINES) {
-                if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
-            }
-            if (board.every(Boolean)) return 'draw';
-            return null;
-        }
-
-        window.setTttMode = (mode) => {
-            tttMode = mode === 'online' ? 'online' : 'ai';
-            const aiBtn = document.getElementById('ttt-mode-ai-btn');
-            const onBtn = document.getElementById('ttt-mode-online-btn');
-            const box = document.getElementById('ttt-online-box');
-            if (tttMode === 'ai') {
-                if (tttRoomUnsub) { try { tttRoomUnsub(); } catch (_) {} tttRoomUnsub = null; }
-                currentTttRoomCode = null;
-                currentTttSymbol = 'X';
-                aiBtn.className = 'py-2 rounded-xl gradient-bg text-white press-btn';
-                onBtn.className = 'py-2 rounded-xl text-gray-400 hover:text-white press-btn';
-                box.classList.add('hidden');
-            } else {
-                onBtn.className = 'py-2 rounded-xl gradient-bg text-white press-btn';
-                aiBtn.className = 'py-2 rounded-xl text-gray-400 hover:text-white press-btn';
-                box.classList.remove('hidden');
-            }
-            tttBoard = Array(9).fill(null);
-            tttTurn = 'X';
-            tttGameOver = false;
-            renderTttBoard();
-        };
-
-        function renderTttBoard() {
-            const boardEl = document.getElementById('ttt-board');
-            const turnEl = document.getElementById('ttt-turn-label');
-            const scoreEl = document.getElementById('ttt-score-label');
-            if (!boardEl) return;
-
-            scoreEl.innerText = `أنت: ${tttScores.me} | الخصم: ${tttScores.opp}`;
-            if (!tttGameOver) {
-                if (tttMode === 'ai') {
-                    turnEl.innerText = tttTurn === 'X' ? 'دورك: ❌' : 'يفكر الخصم 🤖...';
-                } else {
-                    const isMyTurn = tttTurn === currentTttSymbol;
-                    turnEl.innerText = isMyTurn ? `دورك (${currentTttSymbol})` : `دور الخصم (${tttTurn})`;
-                }
-            }
-
-            boardEl.innerHTML = '';
-            tttBoard.forEach((cell, idx) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'ttt-cell press-btn';
-                btn.innerText = cell === 'X' ? '❌' : (cell === 'O' ? '⭕' : '');
-                btn.addEventListener('click', () => handleTttCellClick(idx));
-                boardEl.appendChild(btn);
-            });
-        }
-
-        function pickAiMove(board) {
-            // 1. فوز فوري
-            for (const [a, b, c] of WIN_LINES) {
-                const line = [board[a], board[b], board[c]];
-                if (line.filter(x => x === 'O').length === 2 && line.includes(null)) {
-                    return [a, b, c][line.indexOf(null)];
-                }
-            }
-            // 2. منع فوز X
-            for (const [a, b, c] of WIN_LINES) {
-                const line = [board[a], board[b], board[c]];
-                if (line.filter(x => x === 'X').length === 2 && line.includes(null)) {
-                    return [a, b, c][line.indexOf(null)];
-                }
-            }
-            if (!board[4]) return 4;
-            const empty = board.map((v, i) => (v ? null : i)).filter(v => v !== null);
-            return empty.length ? empty[Math.floor(Math.random() * empty.length)] : -1;
-        }
-
-        async function handleTttCellClick(idx) {
-            if (tttGameOver || tttBoard[idx]) return;
-
-            if (tttMode === 'ai') {
-                if (tttTurn !== 'X') return;
-                tttBoard[idx] = 'X';
-                const res1 = checkWinner(tttBoard);
-                if (res1) { await concludeTttRound(res1); return; }
-
-                tttTurn = 'O';
-                renderTttBoard();
-                setTimeout(async () => {
-                    if (tttGameOver || activeGameKey !== 'ttt' || tttMode !== 'ai') return;
-                    const aiIdx = pickAiMove(tttBoard);
-                    if (aiIdx >= 0) tttBoard[aiIdx] = 'O';
-                    const res2 = checkWinner(tttBoard);
-                    if (res2) { await concludeTttRound(res2); return; }
-                    tttTurn = 'X';
-                    renderTttBoard();
-                }, 240);
-                return;
-            }
-
-            if (!currentTttRoomCode || !navigator.onLine) {
-                return showToast('⚠️ تأكد من الاتصال بالإنترنت والدخول لغرفة أونلاين');
-            }
-            if (tttTurn !== currentTttSymbol) {
-                return showToast('⏳ انتظر دور اللاعب الآخر');
-            }
-
-            const nextBoard = [...tttBoard];
-            nextBoard[idx] = currentTttSymbol;
-            const nextTurn = currentTttSymbol === 'X' ? 'O' : 'X';
-            await update(ref(db, `game_rooms/ttt/${currentTttRoomCode}`), {
-                board: nextBoard,
-                turn: nextTurn,
-                updatedAt: Date.now()
-            });
-        }
-
-        async function concludeTttRound(outcome) {
-            tttGameOver = true;
-            const turnEl = document.getElementById('ttt-turn-label');
-            renderTttBoard();
-
-            const myWon = (tttMode === 'ai' && outcome === 'X') || (tttMode === 'online' && outcome === currentTttSymbol);
-            if (myWon) {
-                tttScores.me += 1;
-                saveBestScore('ttt', tttScores.me);
-                refreshActiveBestBadge();
-                if (turnEl) turnEl.innerText = '🏆 فزت بالجولة!';
-                await rewardPlayerCoins(3, tttMode === 'online' ? 'فوز أونلاين إكس-أو' : 'فوز إكس-أو');
-            } else if (outcome === 'draw') {
-                if (turnEl) turnEl.innerText = '🤝 تعادل!';
-                await rewardPlayerCoins(1, 'تعادل إكس-أو');
-            } else {
-                tttScores.opp += 1;
-                if (turnEl) turnEl.innerText = '😅 فوز الخصم';
-            }
-            document.getElementById('ttt-score-label').innerText = `أنت: ${tttScores.me} | الخصم: ${tttScores.opp}`;
-        }
-
-        function attachTttRoomListener(code) {
-            if (tttRoomUnsub) { try { tttRoomUnsub(); } catch (_) {} tttRoomUnsub = null; }
-            currentTttRoomCode = code;
-            const rRef = ref(db, `game_rooms/ttt/${code}`);
-            onDisconnect(rRef).update({ active: false }).catch(() => {});
-            tttRoomUnsub = onValue(rRef, async (snap) => {
-                if (!snap.exists()) return;
-                const d = snap.val();
-                const incomingBoard = Array.isArray(d.board) ? Array.from({ length: 9 }, (_, i) => d.board[i] || null) : Array(9).fill(null);
-                tttBoard = incomingBoard;
-                tttTurn = d.turn === 'O' ? 'O' : 'X';
-                tttGameOver = false;
-                document.getElementById('ttt-room-status').innerText = `🌐 غرفة نشطة: ${code} • أنت تلعب بـ (${currentTttSymbol})`;
-                const win = checkWinner(tttBoard);
-                if (win) {
-                    await concludeTttRound(win);
-                } else {
-                    renderTttBoard();
-                }
-            });
-        }
-
-        document.getElementById('ttt-create-room-btn')?.addEventListener('click', async () => {
-            if (!navigator.onLine) return showToast('⚠️ تحتاج اتصال بالإنترنت لإنشاء غرفة أونلاين');
-            const code = Math.random().toString(36).substring(2, 6).toUpperCase();
-            currentTttSymbol = 'X';
-            tttScores = { me: 0, opp: 0 };
-            await set(ref(db, `game_rooms/ttt/${code}`), {
-                code,
-                hostUid: currentUser?.uid || 'guest',
-                board: Array(9).fill(null),
-                turn: 'X',
-                active: true,
-                createdAt: Date.now()
-            });
-            document.getElementById('ttt-room-code-input').value = code;
-            navigator.clipboard?.writeText(code).catch(() => {});
-            attachTttRoomListener(code);
-            showToast(`✅ تم إنشاء الغرفة ${code} (تم نسخ الكود)`);
-        });
-
-        document.getElementById('ttt-join-room-btn')?.addEventListener('click', async () => {
-            if (!navigator.onLine) return showToast('⚠️ تحتاج اتصال بالإنترنت للانضمام لغرفة');
-            const code = (document.getElementById('ttt-room-code-input')?.value || '').trim().toUpperCase();
-            if (!code) return showToast('⚠️ أدخل كود الغرفة أولاً');
-            const snap = await get(child(ref(db), `game_rooms/ttt/${code}`));
-            if (!snap.exists()) return showToast('⚠️ الغرفة غير موجودة أو انتهت');
-            currentTttSymbol = 'O';
-            tttScores = { me: 0, opp: 0 };
-            attachTttRoomListener(code);
-            showToast(`🚀 انضممت للغرفة ${code} كـ (⭕)`);
-        });
-
-        document.getElementById('ttt-reset-btn')?.addEventListener('click', async () => {
-            tttBoard = Array(9).fill(null);
-            tttTurn = 'X';
-            tttGameOver = false;
-            if (tttMode === 'online' && currentTttRoomCode && navigator.onLine) {
-                await update(ref(db, `game_rooms/ttt/${currentTttRoomCode}`), {
-                    board: Array(9).fill(null),
-                    turn: 'X',
-                    updatedAt: Date.now()
-                });
-            } else {
-                renderTttBoard();
-            }
-        });
-
-        /* ==================== 3. لعبة ذاكرة الأنماط ==================== */
-        let seqPattern = [];
-        let seqPlayerStep = 0;
-        let seqScore = 0;
-        let seqAcceptingInput = false;
-        let seqTimers = [];
-
-        function clearSeqTimers() {
-            while (seqTimers.length) clearTimeout(seqTimers.pop());
-        }
-
-        function resetSequenceUI() {
-            clearSeqTimers();
-            seqPattern = [];
-            seqPlayerStep = 0;
-            seqScore = 0;
-            seqAcceptingInput = false;
-            document.getElementById('seq-level').innerText = '1';
-            document.getElementById('seq-score').innerText = '0';
-            document.getElementById('seq-status').innerText = 'اضغط "ابدأ التحدي" لمشاهدة التسلسل ثم إعادته.';
-        }
-
-        function flashPad(idx) {
-            const pad = document.querySelector(`.seq-pad[data-pad="${idx}"]`);
-            if (!pad) return;
-            pad.classList.add('ring-4', 'ring-white', 'scale-95');
-            const t = setTimeout(() => pad.classList.remove('ring-4', 'ring-white', 'scale-95'), 260);
-            seqTimers.push(t);
-        }
-
-        function playSequenceRound() {
-            clearSeqTimers();
-            seqAcceptingInput = false;
-            seqPlayerStep = 0;
-            seqPattern.push(Math.floor(Math.random() * 4));
-            document.getElementById('seq-level').innerText = String(seqPattern.length);
-            document.getElementById('seq-status').innerText = '👀 ركّز في التسلسل...';
-
-            seqPattern.forEach((padIdx, step) => {
-                const t = setTimeout(() => flashPad(padIdx), 450 + step * 520);
-                seqTimers.push(t);
-            });
-
-            const doneTimer = setTimeout(() => {
-                seqAcceptingInput = true;
-                document.getElementById('seq-status').innerText = '✍️ أعد نفس التسلسل الآن!';
-            }, 450 + seqPattern.length * 520 + 150);
-            seqTimers.push(doneTimer);
-        }
-
-        document.getElementById('seq-start-btn')?.addEventListener('click', () => {
-            seqScore = 0;
-            seqPattern = [];
-            document.getElementById('seq-score').innerText = '0';
-            playSequenceRound();
-        });
-
-        document.querySelectorAll('.seq-pad').forEach(btn => {
-            btn.addEventListener('click', async () => {
-                if (!seqAcceptingInput) return;
-                const chosen = Number(btn.dataset.pad);
-                flashPad(chosen);
-
-                if (chosen !== seqPattern[seqPlayerStep]) {
-                    seqAcceptingInput = false;
-                    const best = saveBestScore('sequence', seqScore);
-                    refreshActiveBestBadge();
-                    const earned = Math.min(10, Math.floor(seqScore / 20));
-                    if (earned > 0) await rewardPlayerCoins(earned, 'تحدي الذاكرة NXL');
-                    document.getElementById('seq-status').innerText = `💥 خطأ! نقاطك: ${seqScore} • الأفضل: ${best}${earned > 0 ? ` (+${earned} عملة)` : ''}`;
-                    return;
-                }
-
-                seqPlayerStep += 1;
-                if (seqPlayerStep === seqPattern.length) {
-                    seqScore += seqPattern.length * 10;
-                    document.getElementById('seq-score').innerText = String(seqScore);
-                    seqAcceptingInput = false;
-                    const nextT = setTimeout(playSequenceRound, 650);
-                    seqTimers.push(nextT);
-                }
-            });
-        });
-
-        /* ==================== 4. لعبة برق النقر ==================== */
-        let reflexInterval = null;
-        let reflexLeft = 15;
-        let reflexHits = 0;
-        let reflexRunning = false;
-
-        function stopReflex() {
-            reflexRunning = false;
-            if (reflexInterval) { clearInterval(reflexInterval); reflexInterval = null; }
-            document.getElementById('reflex-target-node')?.classList.add('hidden');
-        }
-
-        function placeReflexTarget() {
-            const arena = document.getElementById('reflex-arena');
-            const node = document.getElementById('reflex-target-node');
-            if (!arena || !node || !reflexRunning) return;
-            const padX = 36;
-            const padY = 36;
-            const maxX = Math.max(padX + 10, arena.clientWidth - padX);
-            const maxY = Math.max(padY + 10, arena.clientHeight - padY);
-            const x = padX + Math.random() * (maxX - padX);
-            const y = padY + Math.random() * (maxY - padY);
-            node.style.left = `${x}px`;
-            node.style.top = `${y}px`;
-            node.classList.remove('hidden');
-        }
-
-        document.getElementById('reflex-target-node')?.addEventListener('click', () => {
-            if (!reflexRunning) return;
-            reflexHits += 1;
-            document.getElementById('arcade-reflex-hits').innerText = String(reflexHits);
-            placeReflexTarget();
-        });
-
-        document.getElementById('arcade-reflex-start-btn')?.addEventListener('click', () => {
-            stopReflex();
-            reflexLeft = 15;
-            reflexHits = 0;
-            reflexRunning = true;
-            document.getElementById('arcade-reflex-time').innerText = '15';
-            document.getElementById('arcade-reflex-hits').innerText = '0';
-            document.getElementById('reflex-idle-msg')?.classList.add('hidden');
-            placeReflexTarget();
-
-            reflexInterval = setInterval(async () => {
-                reflexLeft -= 1;
-                document.getElementById('arcade-reflex-time').innerText = String(Math.max(0, reflexLeft));
-                if (reflexLeft <= 0) {
-                    stopReflex();
-                    const best = saveBestScore('reflex', reflexHits);
-                    refreshActiveBestBadge();
-                    const earned = Math.min(10, Math.floor(reflexHits / 5));
-                    if (earned > 0) await rewardPlayerCoins(earned, 'برق النقر NXL');
-                    const idle = document.getElementById('reflex-idle-msg');
-                    if (idle) {
-                        idle.classList.remove('hidden');
-                        idle.innerText = `انتهى الوقت! أصبت ${reflexHits} هدف • الأفضل: ${best}${earned > 0 ? ` (+${earned} عملة)` : ''}`;
-                    }
-                }
-            }, 1000);
-        });
-
-        function stopAllLoops() {
-            stopRacer();
-            clearSeqTimers();
-            stopReflex();
-        }
-
-        renderHeaderProfile();
-        updateNetworkStatusBadge();
-        updateOfflineSyncBanner();
-    </script>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>🎮 صالة ألعاب <span class="grad">NXL</span></h1><div class="sub">7 ألعاب كاملة • تشتغل أوفلاين • أرقامك محفوظة</div></div>
+  <div style="display:flex;gap:7px">
+    <button class="btn" id="soundBtn" onclick="toggleSound()">🔊 الصوت</button>
+    <a class="btn" style="text-decoration:none" href="./Nxl.html">⬅️ العودة</a>
+  </div>
+</header>
+
+<section id="lobby">
+  <div class="hero"><h2>جاهز تتحدى نفسك؟ 🔥</h2><p>اختار لعبة والعب على طول. كل لعبة فيها نقاط ومستويات وأعلى نتيجة بتتسجل على جهازك، وبتتلعب باللمس أو الكيبورد.</p></div>
+  <div class="grid" id="gameGrid"></div>
+</section>
+
+<section id="stage" class="stage hidden">
+  <div class="stage-top"><h2 id="stageTitle"></h2><button class="btn" onclick="backToLobby()">✕ قائمة الألعاب</button></div>
+  <div class="hud" id="hud"></div>
+  <div id="gameArea"></div>
+  <div class="msg" id="msg"></div>
+  <div class="controls" id="controls"></div>
+  <div class="hint" id="hint"></div>
+</section>
+<footer>NXL Ultimate Network — العب، اكسر رقمك، وارجع اكسره تاني 🏆</footer>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const BEST_KEY='nxl_arcade_bests_v1';
+let bests={}; try{bests=JSON.parse(localStorage.getItem(BEST_KEY)||'{}')}catch(e){}
+let soundOn=localStorage.getItem('nxl_games_sound')!=='0';
+let audioCtx=null, timers=[], rafs=[], current=null;
+function beep(f=660,d=.08,type='sine',v=.05){ if(!soundOn)return; try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.type=type;o.frequency.value=f; g.gain.setValueAtTime(v,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d); o.connect(g).connect(audioCtx.destination); o.start();o.stop(audioCtx.currentTime+d);}catch(e){} }
+function sfx(name){ if(name==='eat')beep(880,.07); else if(name==='hit'){beep(220,.15,'sawtooth',.06)} else if(name==='win'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*110))} else if(name==='lose'){[392,330,262].forEach((f,i)=>setTimeout(()=>beep(f,.16,'triangle'),i*130))} else beep(660,.06); }
+function toggleSound(){ soundOn=!soundOn; localStorage.setItem('nxl_games_sound',soundOn?'1':'0'); $('soundBtn').textContent=soundOn?'🔊 الصوت':'🔇 صامت'; if(soundOn)sfx('click'); }
+$('soundBtn').textContent=soundOn?'🔊 الصوت':'🔇 صامت';
+function saveBest(id,score){ if(score>(bests[id]||0)){ bests[id]=score; try{localStorage.setItem(BEST_KEY,JSON.stringify(bests))}catch(e){} return true;} return false; }
+function every(ms,fn){ const t=setInterval(fn,ms); timers.push(t); return t; }
+function later(ms,fn){ const t=setTimeout(fn,ms); timers.push(t); return t; }
+function rafLoop(fn){ let alive=true; const step=t=>{ if(!alive)return; fn(t); rafs.push(requestAnimationFrame(step)); }; rafs.push(requestAnimationFrame(step)); return ()=>alive=false; }
+function stopAll(){ timers.forEach(clearInterval); timers.forEach(clearTimeout); timers=[]; rafs.forEach(cancelAnimationFrame); rafs=[]; document.onkeydown=null; }
+function hud(items){ $('hud').innerHTML=items.map(x=>`<span class="pill">${x[0]}: <b>${x[1]}</b></span>`).join(''); }
+function msg(t){ $('msg').textContent=t||''; }
+function controls(list){ $('controls').innerHTML=''; list.forEach(c=>{ const b=document.createElement('button'); b.className='btn'+(c.main?' main':''); b.textContent=c.label; b.onclick=c.fn; $('controls').appendChild(b); }); }
+function dpad(onDir){ const d=document.createElement('div'); d.className='dpad'; d.innerHTML='<span></span><button data-d="up">⬆️</button><span></span><button data-d="left">⬅️</button><button data-d="down">⬇️</button><button data-d="right">➡️</button>'; d.querySelectorAll('button').forEach(b=>b.onclick=()=>onDir(b.dataset.d)); return d; }
+function swipe(el,onDir){ let x=0,y=0; el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true}); el.addEventListener('touchend',e=>{ const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y; if(Math.max(Math.abs(dx),Math.abs(dy))<24)return; onDir(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')); },{passive:true}); }
+const GAMES=[
+ {id:'snake',icon:'🐍',name:'الثعبان النيوني',desc:'كُل واكبر ومتعضش نفسك. السرعة بتزيد مع كل أكلة!',fn:gameSnake},
+ {id:'g2048',icon:'🧩',name:'2048',desc:'ادمج الأرقام ووصل لبلاطة 2048 قبل ما اللوحة تتملي.',fn:game2048},
+ {id:'memory',icon:'🃏',name:'مطابقة الذاكرة',desc:'اقلب الكروت وطابق كل زوج بأقل عدد محاولات.',fn:gameMemory},
+ {id:'breakout',icon:'🧱',name:'كسر الطوب',desc:'حرّك المضرب واكسر كل الطوب. مستويات أسرع و3 قلوب.',fn:gameBreakout},
+ {id:'flappy',icon:'🐤',name:'الطائر الصغير',desc:'انقر عشان تطير وعدّي بين المواسير من غير ما تخبط.',fn:gameFlappy},
+ {id:'mines',icon:'💣',name:'صائد الألغام',desc:'اكشف الخانات الآمنة وعلّم على الألغام بالأرقام.',fn:gameMines},
+ {id:'reflex',icon:'⚡',name:'برق الأهداف',desc:'30 ثانية: اصطاد الأهداف المضيئة واجمع كومبو.',fn:gameReflex},
+];
+function renderLobby(){ $('gameGrid').innerHTML=GAMES.map(g=>`<button class="card" onclick="openGame('${g.id}')"><div class="ic">${g.icon}</div><h3>${g.name}</h3><p>${g.desc}</p><span class="best">🏆 الأفضل: ${bests[g.id]||0}</span></button>`).join(''); }
+function openGame(id){ stopAll(); const g=GAMES.find(x=>x.id===id); current=id; $('lobby').classList.add('hidden'); $('stage').classList.remove('hidden'); $('stageTitle').textContent=g.icon+' '+g.name; $('gameArea').innerHTML=''; msg(''); window.scrollTo({top:0,behavior:'smooth'}); g.fn(); }
+function backToLobby(){ stopAll(); current=null; $('stage').classList.add('hidden'); $('lobby').classList.remove('hidden'); renderLobby(); }
+/* ===== 🐍 الثعبان ===== */
+function gameSnake(){
+  const area=$('gameArea'); area.innerHTML='<canvas id="cv" width="400" height="400"></canvas>';
+  const cv=$('cv'),ctx=cv.getContext('2d'),N=20,S=20;
+  let snake,dir,nextDir,food,score,level,alive,paused,timer;
+  $('hint').textContent='التحكم: اسحب على الشاشة، أو الأسهم/WASD، أو أزرار الاتجاهات. كل أكلة = 10 نقاط والسرعة بتزيد.';
+  function placeFood(){ do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(s=>s.x===food.x&&s.y===food.y)); }
+  function draw(){ ctx.fillStyle='#0a0a13';ctx.fillRect(0,0,400,400);
+    ctx.strokeStyle='rgba(255,255,255,.04)'; for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*S,0);ctx.lineTo(i*S,400);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*S);ctx.lineTo(400,i*S);ctx.stroke();}
+    ctx.font='17px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🍎',food.x*S+10,food.y*S+11);
+    snake.forEach((s,i)=>{ const g=ctx.createLinearGradient(s.x*S,s.y*S,s.x*S+S,s.y*S+S); g.addColorStop(0,i?'#ff7300':'#ff2a85'); g.addColorStop(1,i?'#ff2a85':'#ffb703'); ctx.fillStyle=g; ctx.beginPath(); ctx.roundRect(s.x*S+1.5,s.y*S+1.5,S-3,S-3,6); ctx.fill(); });
+    if(paused&&alive){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,400,400);ctx.fillStyle='#fff';ctx.font='900 30px sans-serif';ctx.fillText('⏸️ إيقاف',200,200);}
+  }
+  function hudUp(){ hud([['النقاط',score],['المستوى',level],['الطول',snake.length],['🏆 الأفضل',bests.snake||0]]); }
+  function speed(){ return Math.max(65,170-(level-1)*14); }
+  function restartTimer(){ clearInterval(timer); timer=every(speed(),step); }
+  function step(){ if(!alive||paused)return; dir=nextDir; const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.some(s=>s.x===h.x&&s.y===h.y)){ alive=false; const nb=saveBest('snake',score); sfx('lose'); msg('💀 خلصت! نقاطك '+score+(nb?' — رقم قياسي جديد! 🏆':'')); hudUp(); draw(); return; }
+    snake.unshift(h);
+    if(h.x===food.x&&h.y===food.y){ score+=10; sfx('eat'); const nl=1+Math.floor(score/50); if(nl!==level){level=nl;msg('🔥 مستوى '+level+'! السرعة زادت');restartTimer();} placeFood(); }
+    else snake.pop();
+    hudUp(); draw();
+  }
+  function setDir(d){ const m={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[d]; if(m&&!(m.x===-dir.x&&m.y===-dir.y))nextDir=m; }
+  function start(){ snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}]; dir={x:1,y:0}; nextDir=dir; score=0;level=1;alive=true;paused=false; placeFood(); msg('كُل التفاح واكبر! 🍎'); hudUp(); draw(); restartTimer(); }
+  controls([{label:'▶️ لعبة جديدة',main:true,fn:start},{label:'⏸️ إيقاف / أكمل',fn:()=>{paused=!paused;draw();}}]);
+  area.appendChild(dpad(setDir)); swipe(cv,setDir);
+  document.onkeydown=e=>{ const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'}[e.key]; if(k){e.preventDefault();setDir(k);} if(e.key===' '){e.preventDefault();paused=!paused;draw();} };
+  start();
+}
+
+/* ===== 🧩 2048 ===== */
+function game2048(){
+  const area=$('gameArea'); area.innerHTML='<div class="board2048" id="b2048"></div>';
+  let grid,score,won,over;
+  const colors={0:'#1a1a28',2:'#2b2b40',4:'#3b2b52',8:'#7c2d5e',16:'#a4136b',32:'#ff2a85',64:'#ff5e3a',128:'#ff7300',256:'#ff9500',512:'#ffb703',1024:'#00c2a8',2048:'#00f5d4'};
+  $('hint').textContent='التحكم: اسحب أو استخدم الأسهم/WASD أو أزرار الاتجاهات. البلاطات اللي زي بعض بتندمج وتتضاعف.';
+  function empty(){ const e=[]; grid.forEach((r,y)=>r.forEach((v,x)=>{if(!v)e.push([x,y])})); return e; }
+  function spawn(){ const e=empty(); if(!e.length)return; const [x,y]=e[Math.floor(Math.random()*e.length)]; grid[y][x]=Math.random()<.9?2:4; }
+  function draw(){ $('b2048').innerHTML=grid.flat().map(v=>`<div class="tile" style="background:${colors[v]||'#00f5d4'};${v>=128?'color:#111':''}">${v||''}</div>`).join('');
+    hud([['النقاط',score],['أعلى بلاطة',Math.max(...grid.flat())],['🏆 الأفضل',bests.g2048||0]]); }
+  function slide(row){ let a=row.filter(v=>v); for(let i=0;i<a.length-1;i++){ if(a[i]===a[i+1]){a[i]*=2;score+=a[i];if(a[i]===2048&&!won){won=true;sfx('win');msg('🎉 وصلت 2048! كمّل لو عايز رقم أكبر');}a.splice(i+1,1);} } while(a.length<4)a.push(0); return a; }
+  function move(d){ if(over)return; const before=JSON.stringify(grid);
+    if(d==='left')grid=grid.map(slide);
+    if(d==='right')grid=grid.map(r=>slide([...r].reverse()).reverse());
+    if(d==='up'||d==='down'){ for(let x=0;x<4;x++){ let col=grid.map(r=>r[x]); if(d==='down')col.reverse(); col=slide(col); if(d==='down')col.reverse(); col.forEach((v,y)=>grid[y][x]=v); } }
+    if(JSON.stringify(grid)!==before){ spawn(); sfx('click'); saveBest('g2048',score);
+      if(!empty().length&&!canMove()){ over=true; const nb=saveBest('g2048',score); sfx('lose'); msg('انتهت اللعبة! نقاطك '+score+(nb?' — رقم قياسي جديد! 🏆':'')); } }
+    draw(); }
+  function canMove(){ for(let y=0;y<4;y++)for(let x=0;x<4;x++){ if(x<3&&grid[y][x]===grid[y][x+1])return true; if(y<3&&grid[y][x]===grid[y+1][x])return true; } return false; }
+  function start(){ grid=Array.from({length:4},()=>[0,0,0,0]); score=0;won=false;over=false; spawn();spawn(); msg('ادمج ووصل لـ 2048!'); draw(); }
+  controls([{label:'▶️ لعبة جديدة',main:true,fn:start}]);
+  area.appendChild(dpad(move)); swipe($('b2048'),move);
+  document.onkeydown=e=>{ const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'}[e.key]; if(k){e.preventDefault();move(k);} };
+  start();
+}
+
+/* ===== 🃏 الذاكرة ===== */
+function gameMemory(){
+  const area=$('gameArea'); const faces=['🚀','🎧','🍕','⚽','🎮','🌙','🔥','💎'];
+  let first,lock,moves,matched,seconds,timer,playing;
+  $('hint').textContent='اقلب كارتين كل مرة. لو زي بعض يفضلوا مكشوفين. خلّص الـ8 أزواج بأقل محاولات ووقت.';
+  function hudUp(){ hud([['الأزواج',matched+'/8'],['المحاولات',moves],['الوقت',seconds+'ث'],['🏆 الأفضل',bests.memory||0]]); }
+  function start(){ first=null;lock=false;moves=0;matched=0;seconds=0;playing=true;
+    const deck=[...faces,...faces].sort(()=>Math.random()-.5);
+    area.innerHTML='<div class="mem">'+deck.map((f,i)=>`<button class="mcard" data-f="${f}" data-i="${i}">❓</button>`).join('')+'</div>';
+    area.querySelectorAll('.mcard').forEach(c=>c.onclick=()=>flip(c));
+    clearInterval(timer); timer=every(1000,()=>{ if(playing){seconds++;hudUp();} });
+    msg('ركّز وافتكر أماكن الكروت 🧠'); hudUp(); }
+  function flip(c){ if(lock||c.classList.contains('open'))return; c.classList.add('open'); c.textContent=c.dataset.f; sfx('click');
+    if(!first){first=c;return;}
+    moves++; const a=first; first=null;
+    if(a.dataset.f===c.dataset.f){ a.classList.add('done');c.classList.add('done'); matched++; sfx('eat'); msg('✅ زوج صح! باقي '+(8-matched));
+      if(matched===8){ playing=false; const pts=Math.max(100,1000-moves*25-seconds*3); const nb=saveBest('memory',pts); sfx('win'); msg('🎉 خلصتها في '+moves+' محاولة و'+seconds+' ثانية! نقاطك '+pts+(nb?' — رقم قياسي جديد! 🏆':'')); } }
+    else{ lock=true; later(650,()=>{a.classList.remove('open');c.classList.remove('open');a.textContent='❓';c.textContent='❓';lock=false;}); }
+    hudUp(); }
+  controls([{label:'▶️ لعبة جديدة',main:true,fn:start}]); start();
+}
+
+/* ===== 🧱 كسر الطوب ===== */
+function gameBreakout(){
+  const area=$('gameArea'); area.innerHTML='<canvas id="cv" width="420" height="480"></canvas>';
+  const cv=$('cv'),ctx=cv.getContext('2d');
+  let paddle,ball,bricks,score,level,lives,playing,paused,keys={};
+  const palette=['#ff2a85','#ff7300','#ffb703','#00f5d4','#7c5cff'];
+  $('hint').textContent='حرّك المضرب باللمس أو الماوس أو الأسهم. اكسر كل الطوب عشان تطلع مستوى، وعندك 3 قلوب.';
+  function buildLevel(){ bricks=[]; const rows=Math.min(4+level,7),cols=7,bw=52,bh=20;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)bricks.push({x:14+c*(bw+5),y:46+r*(bh+6),w:bw,h:bh,color:palette[r%palette.length],hp:r<level-1?2:1,alive:true}); }
+  function resetBall(){ ball={x:210,y:420,vx:(Math.random()<.5?-1:1)*(2.4+level*.35),vy:-(3.4+level*.4),r:8}; }
+  function hudUp(){ hud([['النقاط',score],['المستوى',level],['القلوب','❤️'.repeat(Math.max(lives,0))||'0'],['🏆 الأفضل',bests.breakout||0]]); }
+  function draw(){ ctx.fillStyle='#0a0a13';ctx.fillRect(0,0,420,480);
+    bricks.forEach(b=>{ if(!b.alive)return; ctx.fillStyle=b.color; ctx.globalAlpha=b.hp>1?1:.75; ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,6);ctx.fill(); ctx.globalAlpha=1; });
+    const g=ctx.createLinearGradient(paddle.x,0,paddle.x+paddle.w,0); g.addColorStop(0,'#ff2a85');g.addColorStop(1,'#ff7300');
+    ctx.fillStyle=g; ctx.beginPath();ctx.roundRect(paddle.x,452,paddle.w,13,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.shadowColor='#ff2a85';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,7);ctx.fill();ctx.shadowBlur=0;
+    if(paused){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,420,480);ctx.fillStyle='#fff';ctx.font='900 30px sans-serif';ctx.textAlign='center';ctx.fillText('⏸️ إيقاف',210,240);} }
+  function step(){ if(!playing||paused){draw();return;}
+    if(keys.left)paddle.x-=6; if(keys.right)paddle.x+=6; paddle.x=Math.max(0,Math.min(420-paddle.w,paddle.x));
+    ball.x+=ball.vx; ball.y+=ball.vy;
+    if(ball.x<ball.r||ball.x>420-ball.r){ball.vx*=-1;ball.x=Math.max(ball.r,Math.min(420-ball.r,ball.x));}
+    if(ball.y<ball.r){ball.vy*=-1;ball.y=ball.r;}
+    if(ball.y+ball.r>=452&&ball.y<470&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w&&ball.vy>0){ const rel=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2); ball.vx=rel*4.6; ball.vy=-Math.abs(ball.vy); sfx('click'); }
+    for(const b of bricks){ if(b.alive&&ball.x>b.x-ball.r&&ball.x<b.x+b.w+ball.r&&ball.y>b.y-ball.r&&ball.y<b.y+b.h+ball.r){ b.hp--; ball.vy*=-1; if(b.hp<=0){b.alive=false;score+=10*level;sfx('eat');}else sfx('hit'); break; } }
+    if(bricks.every(b=>!b.alive)){ level++; score+=100; sfx('win'); msg('🎉 مستوى '+level+'! الطوب أصعب وأسرع'); buildLevel(); resetBall(); }
+    if(ball.y>495){ lives--; sfx('hit'); if(lives<=0){ playing=false; const nb=saveBest('breakout',score); sfx('lose'); msg('💀 خلصت القلوب! نقاطك '+score+' ووصلت مستوى '+level+(nb?' — رقم قياسي جديد! 🏆':'')); } else { msg('راح قلب! باقي '+lives+' ❤️'); resetBall(); } }
+    hudUp(); draw(); }
+  function start(){ score=0;level=1;lives=3;playing=true;paused=false; paddle={x:165,w:90}; buildLevel(); resetBall(); msg('اكسر كل الطوب! 🧱'); hudUp(); draw(); }
+  function moveTo(clientX){ const r=cv.getBoundingClientRect(); paddle.x=(clientX-r.left)*(420/r.width)-paddle.w/2; }
+  cv.addEventListener('pointermove',e=>moveTo(e.clientX)); cv.addEventListener('pointerdown',e=>moveTo(e.clientX));
+  document.onkeydown=e=>{ if(e.key==='ArrowLeft'){keys.left=true;e.preventDefault();} if(e.key==='ArrowRight'){keys.right=true;e.preventDefault();} if(e.key===' '){paused=!paused;e.preventDefault();} };
+  document.onkeyup=e=>{ if(e.key==='ArrowLeft')keys.left=false; if(e.key==='ArrowRight')keys.right=false; };
+  controls([{label:'▶️ لعبة جديدة',main:true,fn:start},{label:'⏸️ إيقاف / أكمل',fn:()=>paused=!paused}]);
+  start(); rafLoop(step);
+}
+
+/* ===== 🐤 الطائر ===== */
+function gameFlappy(){
+  const area=$('gameArea'); area.innerHTML='<canvas id="cv" width="400" height="480"></canvas>';
+  const cv=$('cv'),ctx=cv.getContext('2d');
+  let bird,pipes,score,frame,playing,started;
+  $('hint').textContent='انقر على الشاشة أو دوس مسافة/⬆️ عشان الطائر ينط. كل ماسورة تعديها = نقطة، والفتحة بتضيق مع الوقت.';
+  function hudUp(){ hud([['النقاط',score],['🏆 الأفضل',bests.flappy||0]]); }
+  function draw(){ const g=ctx.createLinearGradient(0,0,0,480); g.addColorStop(0,'#160a24');g.addColorStop(1,'#0a0a13'); ctx.fillStyle=g;ctx.fillRect(0,0,400,480);
+    ctx.fillStyle='rgba(255,255,255,.75)'; for(let i=0;i<28;i++){ctx.fillRect((i*67)%400,(i*113)%330,2,2);}
+    pipes.forEach(p=>{ ctx.fillStyle='#00c2a8'; ctx.beginPath();ctx.roundRect(p.x,0,64,p.top,8);ctx.fill(); ctx.beginPath();ctx.roundRect(p.x,p.top+p.gap,64,480-p.top-p.gap,8);ctx.fill();
+      ctx.fillStyle='#00f5d4';ctx.fillRect(p.x-3,p.top-16,70,16);ctx.fillRect(p.x-3,p.top+p.gap,70,16); });
+    ctx.fillStyle='#1d1d2c';ctx.fillRect(0,452,400,28); ctx.fillStyle='#ff2a85';ctx.fillRect(0,452,400,3);
+    ctx.save();ctx.translate(90,bird.y);ctx.rotate(Math.max(-.45,Math.min(.8,bird.v*.06)));ctx.font='34px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🐤',0,0);ctx.restore();
+    ctx.fillStyle='#fff';ctx.font='1000 42px sans-serif';ctx.textAlign='center';ctx.fillText(score,200,58);
+    if(!started){ctx.font='900 19px sans-serif';ctx.fillText('انقر عشان تبدأ 👆',200,240);} }
+  function step(){ if(playing&&started){ frame++; bird.v+=.48; bird.y+=bird.v;
+      if(frame%92===0){ const gap=Math.max(118,158-score*2); pipes.push({x:410,top:50+Math.random()*250,gap,passed:false}); }
+      pipes.forEach(p=>{ p.x-=2.7+Math.min(score*.06,1.4);
+        if(!p.passed&&p.x+64<90){p.passed=true;score++;sfx('eat');hudUp();}
+        if(90+15>p.x&&90-15<p.x+64&&(bird.y-14<p.top||bird.y+14>p.top+p.gap))die(); });
+      pipes=pipes.filter(p=>p.x>-80);
+      if(bird.y>438||bird.y<12)die();
+    } draw(); }
+  function die(){ if(!playing)return; playing=false; const nb=saveBest('flappy',score); sfx('lose'); msg('💥 خبطت! نقاطك '+score+(nb?' — رقم قياسي جديد! 🏆':' — دوس لعبة جديدة وحاول تاني')); hudUp(); }
+  function flap(){ if(!playing)return; started=true; bird.v=-8.4; sfx('click'); }
+  function start(){ bird={y:230,v:0}; pipes=[]; score=0;frame=0;playing=true;started=false; msg('عدّي أكبر عدد مواسير!'); hudUp(); draw(); }
+  cv.addEventListener('pointerdown',flap);
+  document.onkeydown=e=>{ if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();flap();} };
+  controls([{label:'▶️ لعبة جديدة',main:true,fn:start},{label:'🐤 نط',fn:flap}]);
+  start(); rafLoop(step);
+}
+
+/* ===== 💣 الألغام ===== */
+function gameMines(){
+  const area=$('gameArea'); const N=9,MINES=10;
+  let grid,revealed,flagged,over,started,seconds,timer,flagMode,firstClick;
+  $('hint').textContent='اكشف الخانات وتجنب الألغام. الرقم بيقول كام لغم حوالين الخانة. فعّل وضع العلم 🚩 عشان تعلّم على لغم.';
+  const numColor=['','#38bdf8','#4ade80','#f87171','#c084fc','#fbbf24','#2dd4bf','#fff','#aaa'];
+  function neighbors(x,y){ const r=[]; for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){ if(!dx&&!dy)continue; const nx=x+dx,ny=y+dy; if(nx>=0&&ny>=0&&nx<N&&ny<N)r.push([nx,ny]); } return r; }
+  function plant(safeX,safeY){ grid=Array.from({length:N},()=>Array(N).fill(0)); let placed=0;
+    while(placed<MINES){ const x=Math.floor(Math.random()*N),y=Math.floor(Math.random()*N);
+      if(grid[y][x]===-1||(Math.abs(x-safeX)<=1&&Math.abs(y-safeY)<=1))continue; grid[y][x]=-1;placed++; }
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++) if(grid[y][x]!==-1)grid[y][x]=neighbors(x,y).filter(([nx,ny])=>grid[ny][nx]===-1).length; }
+  function hudUp(){ hud([['الألغام',MINES-flagged.size],['الوقت',seconds+'ث'],['🏆 الأفضل',bests.mines||0]]); }
+  function draw(){ area.innerHTML='<div class="mines">'+Array.from({length:N*N},(_,i)=>{ const x=i%N,y=Math.floor(i/N),key=x+','+y;
+      let t='',cls='mine';
+      if(revealed.has(key)){ cls+=' open'; t=grid&&grid[y][x]===-1?'💣':(grid[y][x]||''); if(grid&&grid[y][x]===-1&&over)cls+=' boom'; }
+      else if(flagged.has(key))t='🚩';
+      const style=revealed.has(key)&&grid&&grid[y][x]>0?`color:${numColor[grid[y][x]]}`:'';
+      return `<button class="${cls}" style="${style}" data-x="${x}" data-y="${y}">${t}</button>`; }).join('')+'</div>';
+    area.querySelectorAll('.mine').forEach(b=>b.onclick=()=>click(+b.dataset.x,+b.dataset.y)); hudUp(); }
+  function reveal(x,y){ const key=x+','+y; if(revealed.has(key)||flagged.has(key))return; revealed.add(key);
+    if(grid[y][x]===0)neighbors(x,y).forEach(([nx,ny])=>reveal(nx,ny)); }
+  function click(x,y){ if(over)return; const key=x+','+y;
+    if(flagMode){ if(revealed.has(key))return; flagged.has(key)?flagged.delete(key):flagged.add(key); sfx('click'); draw(); return; }
+    if(flagged.has(key))return;
+    if(firstClick){ plant(x,y); firstClick=false; started=true; }
+    if(grid[y][x]===-1){ over=true; for(let yy=0;yy<N;yy++)for(let xx=0;xx<N;xx++)if(grid[yy][xx]===-1)revealed.add(xx+','+yy);
+      sfx('lose'); msg('💥 بوووم! دوست على لغم بعد '+seconds+' ثانية'); draw(); return; }
+    reveal(x,y); sfx('click');
+    if(revealed.size===N*N-MINES){ over=true; const pts=Math.max(100,1500-seconds*8); const nb=saveBest('mines',pts); sfx('win');
+      msg('🎉 كشفت كل الخانات الآمنة في '+seconds+' ثانية! نقاطك '+pts+(nb?' — رقم قياسي جديد! 🏆':'')); }
+    draw(); }
+  function start(){ grid=null;revealed=new Set();flagged=new Set();over=false;started=false;seconds=0;flagMode=false;firstClick=true;
+    clearInterval(timer); timer=every(1000,()=>{ if(started&&!over){seconds++;hudUp();} });
+    msg('أول نقرة آمنة دايماً. بالتوفيق!'); draw(); refreshControls(); }
+  function refreshControls(){ controls([{label:'▶️ لعبة جديدة',main:true,fn:start},{label:flagMode?'🚩 وضع العلم: شغال':'🚩 وضع العلم',fn:()=>{flagMode=!flagMode;refreshControls();msg(flagMode?'وضع العلم شغال: انقر خانة عشان تعلّم عليها':'وضع الكشف شغال');}}]); }
+  start();
+}
+
+/* ===== ⚡ برق الأهداف ===== */
+function gameReflex(){
+  const area=$('gameArea'); area.innerHTML='<div class="arena" id="arena"></div>';
+  let score,hits,misses,combo,timeLeft,playing,spawnTimer;
+  $('hint').textContent='اصطاد الهدف قبل ما يختفي. الضربات المتتالية بتعمل كومبو ونقاط أكتر، والهدف بيصغر ويسرع مع الوقت.';
+  function hudUp(){ hud([['النقاط',score],['الوقت',timeLeft+'ث'],['كومبو','×'+Math.min(1+Math.floor(combo/5),4)],['الدقة',(hits+misses?Math.round(hits/(hits+misses)*100):100)+'%'],['🏆 الأفضل',bests.reflex||0]]); }
+  function spawn(){ if(!playing)return; const arena=$('arena'); arena.innerHTML='';
+    const size=Math.max(38,76-timeLeft*0+ (30-timeLeft)*-1.1);
+    const t=document.createElement('button'); t.className='target';
+    t.style.width=t.style.height=size+'px';
+    t.style.left=(Math.random()*(arena.clientWidth-size-8)+4)+'px';
+    t.style.top=(Math.random()*(arena.clientHeight-size-8)+4)+'px';
+    t.onclick=e=>{ e.stopPropagation(); hits++; combo++; score+=10*Math.min(1+Math.floor(combo/5),4); sfx('eat'); hudUp(); spawn(); };
+    arena.appendChild(t);
+    clearTimeout(spawnTimer); spawnTimer=later(Math.max(520,1050-(30-timeLeft)*18),()=>{ if(playing){misses++;combo=0;sfx('hit');hudUp();spawn();} }); }
+  function start(){ score=0;hits=0;misses=0;combo=0;timeLeft=30;playing=true; msg('اصطاد بسرعة! ⚡'); hudUp(); spawn();
+    every(1000,()=>{ if(!playing)return; timeLeft--; hudUp();
+      if(timeLeft<=0){ playing=false; clearTimeout(spawnTimer); $('arena').innerHTML=''; const nb=saveBest('reflex',score); sfx('win');
+        msg('🏁 الوقت خلص! نقاطك '+score+' بدقة '+(hits+misses?Math.round(hits/(hits+misses)*100):0)+'%'+(nb?' — رقم قياسي جديد! 🏆':'')); } }); }
+  $('arena').addEventListener('pointerdown',e=>{ if(playing&&e.target.id==='arena'){misses++;combo=0;hudUp();} });
+  controls([{label:'▶️ ابدأ 30 ثانية',main:true,fn:start}]);
+  hud([['النقاط',0],['الوقت','30ث'],['🏆 الأفضل',bests.reflex||0]]); msg('دوس ابدأ واصطاد الأهداف ⚡');
+}
+
+renderLobby();
+</script>
 </body>
 </html>
