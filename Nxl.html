@@ -14326,7 +14326,7 @@ ${res}`;
                 let sentCount = 0;
                 for (const item of items) {
                     try {
-                        await push(ref(db, `private_messages/${item.chatId}`), item.payload);
+                        await push(ref(db, `private_chats/${item.chatId}`), item.payload);
                         const delTx = idb.transaction('outbox_queue', 'readwrite');
                         delTx.objectStore('outbox_queue').delete(item.id);
                         sentCount++;
