@@ -308,6 +308,32 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+        /* ==================== محرك سلاسة التطبيق الأصلي (60/120fps Native Engine) ==================== */
+        html, body {
+            overscroll-behavior-y: contain;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            -webkit-font-smoothing: antialiased;
+        }
+        button, a, .nav-btn, .interactive-press, header, nav {
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        #home-posts-feed > article,
+        #private-chats-list > div {
+            content-visibility: auto;
+            contain-intrinsic-size: 0 360px;
+        }
+        .tab-liquid-enter {
+            animation: nxlNativeTabIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity;
+        }
+        @keyframes nxlNativeTabIn {
+            from { opacity: 0.72; transform: translate3d(0, 8px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        .nxl-focus-mode * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         @media (max-width: 768px) {
             .lg-pill { min-height: 34px; }
             .lg-circle { min-width: 36px; min-height: 36px; }
@@ -469,6 +495,19 @@
             <img src="image.png" alt="NXL" class="w-full h-full object-cover">
         </div>
         <span class="text-xl font-black gradient-text tracking-widest">NXL</span>
+    </div>
+
+    <!-- شاشة قفل التطبيق برمز PIN سريع -->
+    <div id="nxl-app-lock-screen" class="hidden fixed inset-0 z-[210] bg-[#060609]/98 backdrop-blur-2xl flex flex-col items-center justify-center p-6 space-y-5">
+        <div class="w-16 h-16 rounded-3xl overflow-hidden border-2 border-pink-500/70 shadow-2xl">
+            <img src="image.png" alt="NXL" class="w-full h-full object-cover">
+        </div>
+        <div class="text-center space-y-1">
+            <h3 class="text-base font-black text-white">التطبيق مقفل</h3>
+            <p class="text-xs text-gray-400">أدخل رمز PIN المكون من 4 أرقام للمتابعة</p>
+        </div>
+        <input type="password" id="nxl-app-lock-input" maxlength="4" inputmode="numeric" placeholder="••••" class="w-40 text-center tracking-[0.6em] bg-black/50 border border-pink-500/50 rounded-full py-3 text-lg font-black text-white focus:outline-none">
+        <button type="button" onclick="window.unlockNxlAppPin()" class="w-40 py-2.5 gradient-bg rounded-full text-xs font-black text-white">فتح التطبيق</button>
     </div>
 
     <!-- شريط تنبيهات علوي منزلق بصورة المرسل -->
@@ -1965,7 +2004,12 @@
                     <div class="bg-black/35 border border-white/10 rounded-2xl p-2">
                         <div id="analytics-total-likes" class="text-sm font-black text-pink-400">0</div>
                         <div class="text-gray-400">إعجابات</div>
-                    </div>
+                        <div class="flex flex-wrap gap-1.5 pt-0.5">
+                    <button type="button" id="app-lock-toggle-btn" onclick="window.toggleNxlAppLock()" class="lg-pill px-3 py-1 text-[10px] font-bold text-cyan-200">قفل التطبيق بـ PIN</button>
+                    <button type="button" id="haptic-toggle-btn" onclick="window.toggleNxlHaptics()" class="lg-pill px-3 py-1 text-[10px] font-bold text-pink-200">الاهتزاز: مفعل</button>
+                    <span id="network-status-pill" class="lg-pill px-3 py-1 text-[10px] font-bold text-emerald-300">اتصال سريع</span>
+                </div>
+            </div>
                     <div class="bg-black/35 border border-white/10 rounded-2xl p-2">
                         <div id="analytics-reels-views" class="text-sm font-black text-cyan-400">0</div>
                         <div class="text-gray-400">مشاهدات ريلز</div>
@@ -3401,7 +3445,10 @@
 
         /* ==================== 2. محرك شريط التبويب والعدسة العائمة ==================== */
         function triggerHaptic(ms = 10) {
-            try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+            try {
+                if (localStorage.getItem('nxl_haptics_off') === '1') return;
+                if (navigator.vibrate) navigator.vibrate(ms);
+            } catch (_) {}
         }
 
         function positionNavLens(btnEl, immediate = false) {
@@ -6264,6 +6311,7 @@ ${chUrl}`;
 
         window.switchTab = (tabId, btnEl) => {
             triggerHaptic(8);
+            const runSwitch = () => {
             window.activeTabId = tabId;
             document.querySelectorAll('.tab-content').forEach(s => {
                 s.classList.add('hidden');
@@ -6298,6 +6346,12 @@ ${chUrl}`;
                 if (box) requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
             }
             if (tabId === 'games') populateMyWeddingFields();
+            };
+            if (document.startViewTransition && !document.body.classList.contains('nxl-focus-mode')) {
+                try { document.startViewTransition(runSwitch); } catch (_) { runSwitch(); }
+            } else {
+                runSwitch();
+            }
         };
 
         function escapeHTML(str) {
@@ -13939,6 +13993,133 @@ ${res}`;
                 showToast('يرجى السماح بصلاحية الميكروفون');
             }
         };
+
+
+        // ================= محرك التطبيق الأصلي والمميزات الـ 5 الجديدة =================
+        (function initNativeMobileEngine() {
+            // 1. سحب من الحافة للرجوع (Edge Swipe-Back) في الشات الخاص وملف المستخدم
+            const setupEdgeSwipeBack = (elId, onBack) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                let sx = 0, sy = 0, active = false;
+                el.addEventListener('touchstart', (e) => {
+                    const x = e.touches[0].clientX;
+                    if (x < 28 || x > window.innerWidth - 28) {
+                        sx = x; sy = e.touches[0].clientY; active = true;
+                    } else active = false;
+                }, { passive: true });
+                el.addEventListener('touchend', (e) => {
+                    if (!active) return;
+                    const dx = Math.abs((e.changedTouches?.[0]?.clientX || sx) - sx);
+                    const dy = Math.abs((e.changedTouches?.[0]?.clientY || sy) - sy);
+                    if (dx > 70 && dy < 60) {
+                        triggerHaptic(10);
+                        onBack();
+                    }
+                    active = false;
+                }, { passive: true });
+            };
+            setupEdgeSwipeBack('private-chat-window', () => document.getElementById('close-private-chat')?.click());
+            setupEdgeSwipeBack('user-modal', () => document.getElementById('close-modal-btn')?.click());
+
+            // 2. الضغط مرتين على الشريط العلوي للرجوع لأعلى الصفحة (iOS Style)
+            document.querySelectorAll('header').forEach(hdr => {
+                hdr.addEventListener('dblclick', () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    const m = document.getElementById('nxl-main-container');
+                    if (m) m.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+
+            // 3. مراقب حالة الشبكة الفوري (Network & Smart Data Saver)
+            const updateNetPill = () => {
+                const pill = document.getElementById('network-status-pill');
+                if (!pill) return;
+                if (!navigator.onLine) {
+                    pill.innerText = 'وضع الأوفلاين';
+                    pill.className = 'lg-pill px-3 py-1 text-[10px] font-bold text-rose-300';
+                    return;
+                }
+                const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                const eff = conn?.effectiveType || '4g';
+                if (conn?.saveData || eff === '2g' || eff === 'slow-2g') {
+                    pill.innerText = 'توفير البيانات تلقائياً';
+                    pill.className = 'lg-pill px-3 py-1 text-[10px] font-bold text-amber-300';
+                } else {
+                    pill.innerText = `اتصال سريع (${eff.toUpperCase()})`;
+                    pill.className = 'lg-pill px-3 py-1 text-[10px] font-bold text-emerald-300';
+                }
+            };
+            window.addEventListener('online', updateNetPill);
+            window.addEventListener('offline', updateNetPill);
+            updateNetPill();
+
+            // 4. فحص قفل التطبيق عند التشغيل
+            const savedAppPin = localStorage.getItem('nxl_app_lock_pin');
+            if (savedAppPin) {
+                document.getElementById('nxl-app-lock-screen')?.classList.remove('hidden');
+            }
+        })();
+
+        // 5. نظام المشاركة الأصلي للنظام (Native Web Share API)
+        window.nativeShareContent = async (title, text, url) => {
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: title || 'NXL Ultimate', text: text || '', url: url || APP_BASE_URL });
+                    return true;
+                } catch (_) {}
+            }
+            navigator.clipboard?.writeText(`${text || title} ${url || APP_BASE_URL}`).catch(() => {});
+            showToast('تم نسخ الرابط للمشاركة');
+            return false;
+        };
+
+        window.toggleNxlHaptics = () => {
+            const off = localStorage.getItem('nxl_haptics_off') === '1';
+            localStorage.setItem('nxl_haptics_off', off ? '0' : '1');
+            const btn = document.getElementById('haptic-toggle-btn');
+            if (btn) btn.innerText = off ? 'الاهتزاز: مفعل' : 'الاهتزاز: متوقف';
+            if (off && navigator.vibrate) navigator.vibrate(12);
+            showToast(off ? 'تم تفعيل الاهتزاز التفاعلي' : 'تم إيقاف الاهتزاز');
+        };
+
+        window.toggleNxlAppLock = () => {
+            const existing = localStorage.getItem('nxl_app_lock_pin');
+            if (existing) {
+                localStorage.removeItem('nxl_app_lock_pin');
+                const btn = document.getElementById('app-lock-toggle-btn');
+                if (btn) btn.innerText = 'قفل التطبيق بـ PIN';
+                showToast('تم إلغاء قفل التطبيق');
+                return;
+            }
+            const pin = prompt('أدخل رمز PIN من 4 أرقام لقفل التطبيق:');
+            if (!pin || !/^\d{4}$/.test(pin.trim())) return showToast('يرجى إدخال 4 أرقام صحيحة');
+            localStorage.setItem('nxl_app_lock_pin', pin.trim());
+            const btn = document.getElementById('app-lock-toggle-btn');
+            if (btn) btn.innerText = 'قفل PIN: مفعل';
+            showToast('تم تفعيل قفل التطبيق برمز PIN');
+        };
+
+        window.unlockNxlAppPin = () => {
+            const inp = (document.getElementById('nxl-app-lock-input')?.value || '').trim();
+            const saved = localStorage.getItem('nxl_app_lock_pin');
+            if (!saved || inp === saved) {
+                document.getElementById('nxl-app-lock-screen')?.classList.add('hidden');
+                document.getElementById('nxl-app-lock-input').value = '';
+                triggerHaptic(12);
+            } else {
+                showToast('رمز PIN غير صحيح');
+            }
+        };
+
+        // مزامنة شارة التنبيهات على أيقونة التطبيق (App Badging API)
+        setInterval(() => {
+            if (!navigator.setAppBadge) return;
+            const badgeEl = document.getElementById('nav-chats-unread-badge');
+            const cnt = badgeEl && !badgeEl.classList.contains('hidden') ? (Number(badgeEl.innerText) || 0) : 0;
+            if (cnt > 0) navigator.setAppBadge(cnt).catch(() => {});
+            else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+        }, 5000);
 
     </script>
 </body>
