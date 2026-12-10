@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nxl-ultimate-cache-v45';
+const CACHE_NAME = 'nxl-ultimate-cache-v46';
 const CORE_ASSETS = [
   './',
   './Nxl',
