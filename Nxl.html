@@ -486,9 +486,68 @@
             color: #ffffff !important;
             box-shadow: 0 0 12px rgba(255, 42, 133, 0.35);
         }
+    
+        /* ==================== NXL Native Polish: Skeletons, Sticky Dates, Ambient Glow, Mini-Player & Calls ==================== */
+        @keyframes nxlShimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .nxl-skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.04) 75%);
+            background-size: 200% 100%;
+            animation: nxlShimmer 1.35s infinite linear;
+        }
+        .nxl-sticky-date {
+            position: sticky;
+            top: 8px;
+            z-index: 12;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .nxl-ambient-glow {
+            box-shadow: 0 18px 48px -18px rgba(255, 42, 133, 0.28), 0 8px 24px -12px rgba(139, 92, 246, 0.24);
+            transition: box-shadow 0.45s ease;
+        }
+        @keyframes nxlEqBar {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1); }
+        }
+        .nxl-eq-bar {
+            transform-origin: bottom;
+            animation: nxlEqBar 0.75s ease-in-out infinite;
+        }
+        .nxl-eq-bar:nth-child(2) { animation-delay: 0.18s; }
+        .nxl-eq-bar:nth-child(3) { animation-delay: 0.36s; }
+
+    
+        /* ==================== NXL Signature Obsidian Aurora UI ==================== */
+        @keyframes nxlAuroraDrift {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(-18px, 14px, 0) scale(1.06); }
+        }
+        #nxl-aurora-backdrop {
+            position: fixed;
+            inset: -20%;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 18% 15%, rgba(255, 42, 133, 0.14), transparent 42%),
+                radial-gradient(circle at 82% 28%, rgba(139, 92, 246, 0.13), transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(255, 115, 0, 0.10), transparent 44%);
+            animation: nxlAuroraDrift 18s ease-in-out infinite;
+            will-change: transform;
+        }
+        .liquid-glass {
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .nxl-liquid-nav .nav-btn.is-active {
+            filter: drop-shadow(0 0 10px rgba(255, 42, 133, 0.45));
+        }
+
     </style>
 </head>
 <body class="select-none">
+    <div id="nxl-aurora-backdrop" aria-hidden="true"></div>
     <!-- شاشة التحميل بشعار NXL -->
     <div id="nxl-boot-splash" class="fixed inset-0 z-[200] bg-[#060609] flex flex-col items-center justify-center gap-3 transition-opacity duration-300">
         <div class="w-20 h-20 rounded-3xl overflow-hidden border-2 border-pink-500/70 shadow-2xl shadow-pink-500/30 animate-pulse">
@@ -1860,7 +1919,11 @@
             <div id="confession-chat-threads-list" class="space-y-1.5 text-xs"></div>
 
             <div id="private-chats-list" class="space-y-1.5 text-xs">
-                <div class="text-center text-gray-500 py-6">جاري تحميل الشاتات المحفوظة... </div>
+                <div class="space-y-2 py-2">
+                    <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/[0.03] border border-white/5"><div class="w-12 h-12 rounded-full nxl-skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 w-1/3 rounded-full nxl-skeleton"></div><div class="h-2.5 w-2/3 rounded-full nxl-skeleton"></div></div></div>
+                    <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/[0.03] border border-white/5"><div class="w-12 h-12 rounded-full nxl-skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 w-2/5 rounded-full nxl-skeleton"></div><div class="h-2.5 w-1/2 rounded-full nxl-skeleton"></div></div></div>
+                    <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/[0.03] border border-white/5"><div class="w-12 h-12 rounded-full nxl-skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 w-1/4 rounded-full nxl-skeleton"></div><div class="h-2.5 w-3/5 rounded-full nxl-skeleton"></div></div></div>
+                </div>
             </div>
 
 
@@ -2187,6 +2250,15 @@
                 </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="window.startNxlCall(openChatTargetUid, false)" class="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10" title="مكالمة صوتية">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                </button>
+                <button type="button" onclick="window.startNxlCall(openChatTargetUid, true)" class="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10" title="مكالمة فيديو">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                </button>
+                <button type="button" onclick="window.cyclePrivateChatTheme()" class="w-9 h-9 rounded-full flex items-center justify-center text-pink-300 hover:bg-white/10" title="تغيير ثيم المحادثة">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                </button>
                 <button type="button" onclick="window.togglePrivateChatSearchBar()" class="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10" title="بحث داخل الشات">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
                 </button>
@@ -3365,6 +3437,75 @@
     </div>
 
     <!-- شريط التنقل السفلي -->
+    
+    <!-- مشغل الموسيقى المصغر العائم -->
+    <div id="nxl-floating-mini-player" class="hidden fixed bottom-[82px] left-1/2 -translate-x-1/2 w-[92%] max-w-md z-40 rounded-2xl bg-[#12121a]/92 backdrop-blur-xl border border-white/15 px-3 py-2 shadow-2xl flex items-center justify-between gap-2.5">
+        <div onclick="window.openRadioFromMiniPlayer()" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+            <img id="nxl-mini-player-cover" src="" alt="" class="w-9 h-9 rounded-xl object-cover bg-white/10 shrink-0">
+            <div class="min-w-0 flex-1">
+                <p id="nxl-mini-player-title" class="text-[11px] font-black text-white truncate">جاري التشغيل</p>
+                <p id="nxl-mini-player-artist" class="text-[9.5px] text-gray-400 truncate">NXL Radio</p>
+            </div>
+            <div class="flex items-end gap-0.5 h-3.5 px-1 shrink-0" aria-hidden="true">
+                <span class="w-0.5 h-full bg-pink-400 rounded-full nxl-eq-bar"></span>
+                <span class="w-0.5 h-full bg-orange-400 rounded-full nxl-eq-bar"></span>
+                <span class="w-0.5 h-full bg-pink-400 rounded-full nxl-eq-bar"></span>
+            </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="window.toggleMiniPlayerAudio()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white" title="تشغيل / إيقاف مؤقت">
+                <svg id="nxl-mini-play-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            </button>
+            <button type="button" onclick="window.closeMiniPlayerAudio()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-gray-400" title="إغلاق">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة المكالمة المصغرة العائمة (PiP) -->
+    <div id="nxl-mini-call-pill" onclick="window.maximizeNxlCall()" class="hidden fixed top-14 left-3 z-[85] rounded-2xl bg-emerald-600/95 backdrop-blur-xl border border-white/25 px-3 py-2 shadow-2xl flex items-center gap-2 cursor-pointer">
+        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+        <span id="nxl-mini-call-timer" class="text-[11px] font-black text-white tabular-nums">00:00</span>
+        <span class="text-[10px] font-bold text-white/90">العودة للمكالمة</span>
+    </div>
+
+    <!-- شاشة المكالمة الكاملة (WebRTC) -->
+    <div id="nxl-call-overlay" class="hidden fixed inset-0 z-[95] bg-[#06060b]/96 backdrop-blur-2xl flex flex-col justify-between p-5">
+        <video id="nxl-remote-video" autoplay playsinline class="hidden absolute inset-0 w-full h-full object-cover"></video>
+        <video id="nxl-local-video" autoplay playsinline muted class="hidden absolute top-14 right-4 w-28 h-40 rounded-2xl object-cover border border-white/25 shadow-2xl z-20"></video>
+
+        <div class="relative z-10 flex items-center justify-between pt-4">
+            <button type="button" onclick="window.minimizeNxlCall()" class="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white" title="تصغير المكالمة">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <span id="nxl-call-badge" class="px-3 py-1 rounded-full bg-white/10 text-[10px] font-black text-emerald-300 border border-white/10">اتصال مشفر</span>
+            <div class="w-10"></div>
+        </div>
+
+        <div id="nxl-call-avatar-stage" class="relative z-10 flex flex-col items-center justify-center text-center my-auto space-y-3">
+            <div class="w-28 h-28 rounded-full p-1 bg-gradient-to-tr from-[#ff2a85] to-[#ff7300] shadow-2xl">
+                <img id="nxl-call-peer-avatar" src="" alt="" class="w-full h-full rounded-full object-cover bg-[#12121a]">
+            </div>
+            <h3 id="nxl-call-peer-name" class="text-xl font-black text-white">مستخدم NXL</h3>
+            <p id="nxl-call-status-text" class="text-xs font-bold text-gray-300 tabular-nums">جاري الاتصال...</p>
+        </div>
+
+        <div class="relative z-10 flex items-center justify-center gap-4 pb-8">
+            <button type="button" id="nxl-call-mute-btn" onclick="window.toggleNxlCallMute()" class="w-[52px] h-[52px] rounded-full bg-white/12 backdrop-blur-md border border-white/15 flex items-center justify-center text-white" title="كتم الميكروفون">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+            </button>
+            <button type="button" id="nxl-call-cam-btn" onclick="window.toggleNxlCallCamera()" class="w-[52px] h-[52px] rounded-full bg-white/12 backdrop-blur-md border border-white/15 flex items-center justify-center text-white" title="الكاميرا">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            </button>
+            <button type="button" id="nxl-call-accept-btn" onclick="window.acceptIncomingNxlCall()" class="hidden w-14 h-14 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/40 flex items-center justify-center text-white" title="رد">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            </button>
+            <button type="button" onclick="window.endNxlCall()" class="w-14 h-14 rounded-full bg-red-600 shadow-lg shadow-red-600/40 flex items-center justify-center text-white" title="إنهاء المكالمة">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 8l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M5 3a2 2 0 00-2 2v1c0 8.284 6.716 15 15 15h1a2 2 0 002-2v-3.28a1 1 0 00-.684-.948l-4.493-1.498a1 1 0 00-1.21.502l-1.13 2.257a11.042 11.042 0 01-5.516-5.517l2.257-1.128a1 1 0 00.502-1.21L9.228 3.683A1 1 0 008.279 3H5z"/></svg>
+            </button>
+        </div>
+    </div>
+
     <nav id="nxl-bottom-nav" class="nxl-liquid-nav" aria-label="التنقل الرئيسي">
         <div id="nav-liquid-lens"></div>
         <button type="button" id="nav-home-btn" data-tab="home" onclick="switchTab('home', this)" class="nav-btn is-active">
@@ -7886,7 +8027,7 @@ ${chUrl}`;
             box.innerHTML = list.map(m => {
                 const dateLabel = formatWaDateDivider(m.timestamp);
                 const datePillHTML = (dateLabel && dateLabel !== lastDateLabel)
-                    ? `<div class="flex justify-center my-1"><span class="lg-pill px-3 py-0.5 text-[9.5px] font-bold text-gray-300">${escapeHTML(dateLabel)}</span></div>`
+                    ? `<div class="nxl-sticky-date flex justify-center my-1.5 pointer-events-none"><span class="lg-pill px-3 py-0.5 text-[9.5px] font-bold text-gray-200 bg-[#12121a]/80 border border-white/10 shadow-md">${escapeHTML(dateLabel)}</span></div>`
                     : '';
                 lastDateLabel = dateLabel;
 
@@ -14120,6 +14261,384 @@ ${res}`;
             if (cnt > 0) navigator.setAppBadge(cnt).catch(() => {});
             else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
         }, 5000);
+
+    
+        /* ==================== 1. محرك التخزين المحلي IndexedDB + طابور الأوفلاين ==================== */
+        const NXL_IDB_NAME = 'nxl_ultimate_db';
+        let nxlIdbPromise = null;
+        function openNxlIdb() {
+            if (nxlIdbPromise) return nxlIdbPromise;
+            nxlIdbPromise = new Promise((resolve, reject) => {
+                if (!window.indexedDB) return resolve(null);
+                const req = indexedDB.open(NXL_IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const idb = e.target.result;
+                    if (!idb.objectStoreNames.contains('kv_cache')) idb.createObjectStore('kv_cache');
+                    if (!idb.objectStoreNames.contains('outbox_queue')) idb.createObjectStore('outbox_queue', { keyPath: 'id' });
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(null);
+            });
+            return nxlIdbPromise;
+        }
+        window.nxlIdbSet = async (key, val) => {
+            try {
+                const idb = await openNxlIdb();
+                if (!idb) return;
+                const tx = idb.transaction('kv_cache', 'readwrite');
+                tx.objectStore('kv_cache').put(val, key);
+            } catch (_) {}
+        };
+        window.nxlIdbGet = async (key) => {
+            try {
+                const idb = await openNxlIdb();
+                if (!idb) return null;
+                return await new Promise((res) => {
+                    const req = idb.transaction('kv_cache', 'readonly').objectStore('kv_cache').get(key);
+                    req.onsuccess = () => res(req.result ?? null);
+                    req.onerror = () => res(null);
+                });
+            } catch (_) { return null; }
+        };
+        window.nxlQueueOfflineMessage = async (chatId, targetUid, payload) => {
+            try {
+                const idb = await openNxlIdb();
+                if (!idb) return;
+                const item = { id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), chatId, targetUid, payload };
+                const tx = idb.transaction('outbox_queue', 'readwrite');
+                tx.objectStore('outbox_queue').put(item);
+                latestPrivateMessagesList.push({ ...payload, id: item.id, pendingOffline: true });
+                renderPrivateMessagesBox();
+                showToast('تم حفظ الرسالة وستُرسل تلقائياً عند عودة الإنترنت');
+            } catch (_) {}
+        };
+        window.nxlFlushOutboxQueue = async () => {
+            if (!navigator.onLine || !currentUser) return;
+            try {
+                const idb = await openNxlIdb();
+                if (!idb) return;
+                const items = await new Promise((res) => {
+                    const req = idb.transaction('outbox_queue', 'readonly').objectStore('outbox_queue').getAll();
+                    req.onsuccess = () => res(req.result || []);
+                    req.onerror = () => res([]);
+                });
+                if (!items.length) return;
+                let sentCount = 0;
+                for (const item of items) {
+                    try {
+                        await push(ref(db, `private_messages/${item.chatId}`), item.payload);
+                        const delTx = idb.transaction('outbox_queue', 'readwrite');
+                        delTx.objectStore('outbox_queue').delete(item.id);
+                        sentCount++;
+                    } catch (_) {}
+                }
+                if (sentCount > 0) showToast(`تم إرسال ${sentCount} رسالة معلقة بعد عودة الاتصال`);
+            } catch (_) {}
+        };
+        window.addEventListener('online', () => { setTimeout(() => window.nxlFlushOutboxQueue(), 800); });
+        setTimeout(() => { window.nxlFlushOutboxQueue(); }, 3000);
+
+        /* ==================== 2. ثيمات المحادثة المخصصة + الإضاءة المحيطية ==================== */
+        const NXL_CHAT_THEMES = [
+            { name: 'الافتراضي الداكن', bg: '#060609' },
+            { name: 'ليلي بنفسجي', bg: 'radial-gradient(circle at top right, rgba(139,92,246,0.22), #060609 65%)' },
+            { name: 'أزرق محيطي', bg: 'radial-gradient(circle at top left, rgba(14,165,233,0.20), #060609 65%)' },
+            { name: 'وردي دافئ', bg: 'radial-gradient(circle at bottom right, rgba(255,42,133,0.20), #060609 65%)' }
+        ];
+        window.applyPrivateChatTheme = (uid) => {
+            const win = document.getElementById('private-chat-window');
+            if (!win || !uid) return;
+            const idx = Number(localStorage.getItem('nxl_chat_theme_' + uid) || 0) % NXL_CHAT_THEMES.length;
+            win.style.background = NXL_CHAT_THEMES[idx].bg;
+        };
+        window.cyclePrivateChatTheme = () => {
+            if (!openChatTargetUid) return;
+            const cur = Number(localStorage.getItem('nxl_chat_theme_' + openChatTargetUid) || 0);
+            const next = (cur + 1) % NXL_CHAT_THEMES.length;
+            localStorage.setItem('nxl_chat_theme_' + openChatTargetUid, String(next));
+            window.applyPrivateChatTheme(openChatTargetUid);
+            triggerHaptic(10);
+            showToast(`ثيم المحادثة: ${NXL_CHAT_THEMES[next].name}`);
+        };
+        document.getElementById('profile-cover-banner')?.parentElement?.classList.add('nxl-ambient-glow');
+
+        /* ==================== 3. المشغل العائم المصغر + الحالة الموسيقية الحية ==================== */
+        (function initMiniPlayerSync() {
+            const audioEl = document.getElementById('nxl-global-music-player');
+            const bar = document.getElementById('nxl-floating-mini-player');
+            const playIcon = document.getElementById('nxl-mini-play-icon');
+            if (!audioEl || !bar) return;
+
+            const syncMiniUi = () => {
+                if (!audioEl.src) { bar.classList.add('hidden'); return; }
+                const title = document.getElementById('radio-now-title')?.innerText || 'موسيقى NXL';
+                const artist = document.getElementById('radio-now-artist')?.innerText || 'NXL Radio';
+                const cover = document.getElementById('radio-now-cover')?.src || '';
+                const tEl = document.getElementById('nxl-mini-player-title');
+                const aEl = document.getElementById('nxl-mini-player-artist');
+                const cEl = document.getElementById('nxl-mini-player-cover');
+                if (tEl) tEl.innerText = title;
+                if (aEl) aEl.innerText = artist;
+                if (cEl && cover) cEl.src = cover;
+                bar.classList.remove('hidden');
+                if (playIcon) {
+                    playIcon.innerHTML = audioEl.paused
+                        ? '<path d="M8 5v14l11-7z"/>'
+                        : '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+                }
+                if (currentUser && !audioEl.paused) {
+                    update(ref(db, `users/${currentUser.uid}`), {
+                        nowPlaying: { title: title.slice(0, 40), artist: artist.slice(0, 30), updatedAt: Date.now() }
+                    }).catch(() => {});
+                }
+            };
+            audioEl.addEventListener('play', syncMiniUi);
+            audioEl.addEventListener('pause', syncMiniUi);
+            audioEl.addEventListener('ended', () => { bar.classList.add('hidden'); });
+        })();
+
+        window.toggleMiniPlayerAudio = () => {
+            const audioEl = document.getElementById('nxl-global-music-player');
+            if (!audioEl) return;
+            if (audioEl.paused) audioEl.play().catch(() => {});
+            else audioEl.pause();
+            triggerHaptic(10);
+        };
+        window.closeMiniPlayerAudio = () => {
+            stopGlobalNxlMusicPlayer();
+            document.getElementById('nxl-floating-mini-player')?.classList.add('hidden');
+        };
+        window.openRadioFromMiniPlayer = () => {
+            document.getElementById('radio-modal')?.classList.remove('hidden');
+        };
+
+        /* ==================== 4. نظام المكالمات الصوتية والفيديو (WebRTC + Firebase Signaling) ==================== */
+        let nxlPc = null;
+        let nxlLocalStream = null;
+        let nxlActiveCallId = null;
+        let nxlActiveCallPeerUid = null;
+        let nxlIncomingCallData = null;
+        let nxlCallTimerInt = null;
+        let nxlCallSeconds = 0;
+        let nxlCallMuted = false;
+        let nxlCallCamOff = false;
+        let nxlCallUnsub = null;
+
+        const NXL_ICE_CONFIG = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+        };
+
+        function formatCallTimer(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startCallTimer() {
+            clearInterval(nxlCallTimerInt);
+            nxlCallSeconds = 0;
+            nxlCallTimerInt = setInterval(() => {
+                nxlCallSeconds++;
+                const t = formatCallTimer(nxlCallSeconds);
+                const st = document.getElementById('nxl-call-status-text');
+                const mt = document.getElementById('nxl-mini-call-timer');
+                if (st) st.innerText = t;
+                if (mt) mt.innerText = t;
+            }, 1000);
+        }
+
+        async function setupPeerConnection(isVideo, callRefPath) {
+            nxlPc = new RTCPeerConnection(NXL_ICE_CONFIG);
+            try {
+                nxlLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+            } catch (e) {
+                showToast('يرجى السماح بصلاحية الميكروفون أو الكاميرا للمكالمة');
+                throw e;
+            }
+            nxlLocalStream.getTracks().forEach(tr => nxlPc.addTrack(tr, nxlLocalStream));
+            const localVid = document.getElementById('nxl-local-video');
+            const remoteVid = document.getElementById('nxl-remote-video');
+            const avatarStage = document.getElementById('nxl-call-avatar-stage');
+
+            if (isVideo && localVid) {
+                localVid.srcObject = nxlLocalStream;
+                localVid.classList.remove('hidden');
+                if (avatarStage) avatarStage.classList.add('opacity-20');
+            }
+            nxlPc.ontrack = (ev) => {
+                if (remoteVid && ev.streams[0]) {
+                    remoteVid.srcObject = ev.streams[0];
+                    if (isVideo) remoteVid.classList.remove('hidden');
+                }
+            };
+            nxlPc.onicecandidate = (ev) => {
+                if (ev.candidate && callRefPath) {
+                    push(ref(db, `${callRefPath}/candidates/${currentUser.uid}`), ev.candidate.toJSON()).catch(() => {});
+                }
+            };
+        }
+
+        window.startNxlCall = async (targetUid, isVideo = false) => {
+            if (!currentUser || !targetUid || targetUid === 'NXL_AI_FRIEND') {
+                showToast('المكالمات متاحة مع المستخدمين فقط');
+                return;
+            }
+            if (nxlPc) { showToast('يوجد مكالمة نشطة بالفعل'); return; }
+            const peer = allKnownUsersCache.find(u => u.uid === targetUid) || { nickname: openChatTargetName || 'مستخدم', avatar: '' };
+            const callId = 'call_' + Date.now();
+            nxlActiveCallId = callId;
+            nxlActiveCallPeerUid = targetUid;
+            const callPath = `calls/${targetUid}/${callId}`;
+
+            document.getElementById('nxl-call-peer-name').innerText = peer.nickname || 'مستخدم NXL';
+            document.getElementById('nxl-call-peer-avatar').src = peer.avatar || 'https://ui-avatars.com/api/?name=NXL&background=1f1f2e&color=fff';
+            document.getElementById('nxl-call-status-text').innerText = isVideo ? 'جاري بدء مكالمة فيديو...' : 'جاري الاتصال صوتياً...';
+            document.getElementById('nxl-call-accept-btn')?.classList.add('hidden');
+            document.getElementById('nxl-call-overlay')?.classList.remove('hidden');
+            triggerHaptic(15);
+
+            try {
+                await setupPeerConnection(isVideo, callPath);
+                const offer = await nxlPc.createOffer();
+                await nxlPc.setLocalDescription(offer);
+                await set(ref(db, callPath), {
+                    callId,
+                    callerUid: currentUser.uid,
+                    callerName: userData?.nickname || 'مستخدم',
+                    callerAvatar: userData?.avatar || '',
+                    isVideo: Boolean(isVideo),
+                    status: 'ringing',
+                    offer: { type: offer.type, sdp: offer.sdp },
+                    createdAt: Date.now()
+                });
+
+                const addedCands = new Set();
+                if (nxlCallUnsub) nxlCallUnsub();
+                nxlCallUnsub = onValue(ref(db, callPath), async (snap) => {
+                    const data = snap.val();
+                    if (!data || data.status === 'ended') { window.endNxlCall(true); return; }
+                    if (data.answer && nxlPc && !nxlPc.currentRemoteDescription) {
+                        await nxlPc.setRemoteDescription(new RTCSessionDescription(data.answer));
+                        startCallTimer();
+                    }
+                    const peerCands = data.candidates?.[targetUid];
+                    if (peerCands && nxlPc) {
+                        Object.entries(peerCands).forEach(([cid, cand]) => {
+                            if (!addedCands.has(cid)) {
+                                addedCands.add(cid);
+                                nxlPc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+                            }
+                        });
+                    }
+                });
+            } catch (_) {
+                window.endNxlCall(true);
+            }
+        };
+
+        window.acceptIncomingNxlCall = async () => {
+            if (!nxlIncomingCallData || !currentUser) return;
+            const d = nxlIncomingCallData;
+            const callPath = `calls/${currentUser.uid}/${d.callId}`;
+            document.getElementById('nxl-call-accept-btn')?.classList.add('hidden');
+            document.getElementById('nxl-call-status-text').innerText = 'جاري الربط...';
+            try {
+                await setupPeerConnection(Boolean(d.isVideo), callPath);
+                await nxlPc.setRemoteDescription(new RTCSessionDescription(d.offer));
+                const answer = await nxlPc.createAnswer();
+                await nxlPc.setLocalDescription(answer);
+                await update(ref(db, callPath), {
+                    status: 'active',
+                    answer: { type: answer.type, sdp: answer.sdp }
+                });
+                startCallTimer();
+                const addedCands = new Set();
+                if (nxlCallUnsub) nxlCallUnsub();
+                nxlCallUnsub = onValue(ref(db, callPath), (snap) => {
+                    const val = snap.val();
+                    if (!val || val.status === 'ended') { window.endNxlCall(true); return; }
+                    const callerCands = val.candidates?.[d.callerUid];
+                    if (callerCands && nxlPc) {
+                        Object.entries(callerCands).forEach(([cid, cand]) => {
+                            if (!addedCands.has(cid)) {
+                                addedCands.add(cid);
+                                nxlPc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+                            }
+                        });
+                    }
+                });
+            } catch (_) {
+                window.endNxlCall(true);
+            }
+        };
+
+        window.endNxlCall = (fromRemote = false) => {
+            clearInterval(nxlCallTimerInt);
+            if (!fromRemote && currentUser && nxlActiveCallId) {
+                const target = nxlIncomingCallData ? currentUser.uid : nxlActiveCallPeerUid;
+                if (target) update(ref(db, `calls/${target}/${nxlActiveCallId}`), { status: 'ended' }).catch(() => {});
+            }
+            if (nxlCallUnsub) { try { nxlCallUnsub(); } catch (_) {} nxlCallUnsub = null; }
+            if (nxlLocalStream) { nxlLocalStream.getTracks().forEach(t => t.stop()); nxlLocalStream = null; }
+            if (nxlPc) { try { nxlPc.close(); } catch (_) {} nxlPc = null; }
+            nxlActiveCallId = null;
+            nxlActiveCallPeerUid = null;
+            nxlIncomingCallData = null;
+            nxlCallMuted = false;
+            nxlCallCamOff = false;
+            document.getElementById('nxl-call-overlay')?.classList.add('hidden');
+            document.getElementById('nxl-mini-call-pill')?.classList.add('hidden');
+            document.getElementById('nxl-local-video')?.classList.add('hidden');
+            document.getElementById('nxl-remote-video')?.classList.add('hidden');
+            document.getElementById('nxl-call-avatar-stage')?.classList.remove('opacity-20');
+        };
+
+        window.minimizeNxlCall = () => {
+            document.getElementById('nxl-call-overlay')?.classList.add('hidden');
+            document.getElementById('nxl-mini-call-pill')?.classList.remove('hidden');
+        };
+        window.maximizeNxlCall = () => {
+            document.getElementById('nxl-mini-call-pill')?.classList.add('hidden');
+            document.getElementById('nxl-call-overlay')?.classList.remove('hidden');
+        };
+        window.toggleNxlCallMute = () => {
+            if (!nxlLocalStream) return;
+            nxlCallMuted = !nxlCallMuted;
+            nxlLocalStream.getAudioTracks().forEach(t => { t.enabled = !nxlCallMuted; });
+            const btn = document.getElementById('nxl-call-mute-btn');
+            if (btn) btn.classList.toggle('bg-red-500/80', nxlCallMuted);
+        };
+        window.toggleNxlCallCamera = () => {
+            if (!nxlLocalStream) return;
+            nxlCallCamOff = !nxlCallCamOff;
+            nxlLocalStream.getVideoTracks().forEach(t => { t.enabled = !nxlCallCamOff; });
+            const btn = document.getElementById('nxl-call-cam-btn');
+            if (btn) btn.classList.toggle('bg-red-500/80', nxlCallCamOff);
+        };
+
+        // مستمع المكالمات الواردة للمستخدم الحالي
+        let nxlIncomingListenerUid = null;
+        setInterval(() => {
+            if (!currentUser || nxlIncomingListenerUid === currentUser.uid) return;
+            nxlIncomingListenerUid = currentUser.uid;
+            onValue(ref(db, `calls/${currentUser.uid}`), (snap) => {
+                const calls = snap.val();
+                if (!calls || nxlPc) return;
+                const ringing = Object.values(calls).find(c => c && c.status === 'ringing' && (Date.now() - (c.createdAt || 0)) < 45000);
+                if (!ringing) return;
+                nxlIncomingCallData = ringing;
+                nxlActiveCallId = ringing.callId;
+                document.getElementById('nxl-call-peer-name').innerText = ringing.callerName || 'مكالمة واردة';
+                document.getElementById('nxl-call-peer-avatar').src = ringing.callerAvatar || 'https://ui-avatars.com/api/?name=NXL&background=1f1f2e&color=fff';
+                document.getElementById('nxl-call-status-text').innerText = ringing.isVideo ? 'مكالمة فيديو واردة...' : 'مكالمة صوتية واردة...';
+                document.getElementById('nxl-call-accept-btn')?.classList.remove('hidden');
+                document.getElementById('nxl-call-overlay')?.classList.remove('hidden');
+                triggerHaptic(30);
+            });
+        }, 2500);
 
     </script>
 </body>
