@@ -2431,7 +2431,10 @@
         <div class="liquid-glass lg-sheet-enter w-full max-w-xs rounded-3xl border-2 border-pink-500/60 p-5 text-center shadow-2xl relative overflow-hidden">
             <button onclick="document.getElementById('soul-pulse-modal').classList.add('hidden')" class="lg-circle w-7 h-7 absolute top-3 left-3 text-gray-200 text-lg">&times;</button>
             <div class="text-[10px] font-black tracking-widest text-pink-400 mb-2">NXL SOULPULSE </div>
-            <div class="w-16 h-16 mx-auto rounded-full bg-pink-500/20 border-2 border-pink-500 flex items-center justify-center text-3xl pulse-heart mb-2 shadow-lg shadow-pink-500/30"></div>
+            <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-[#ff2a85]/30 to-[#ff7300]/30 border-2 border-pink-500 flex items-center justify-center pulse-heart mb-2 shadow-lg shadow-pink-500/30 text-amber-300">
+                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M13.5 2.5c.4 2.4-1.2 4.3-2.7 5.7-1.5 1.4-2.3 2.8-2.3 4.5 0 1.4.8 2.6 2 3.2-.3-.8-.2-1.7.4-2.4.7-.8 1.8-1.1 2.7-.6 1.1.6 1.7 1.8 1.5 3 1.4-.9 2.4-2.5 2.4-4.4 0-3.2-2.1-6.2-4-9zM12 22c-4.4 0-8-3.4-8-7.7 0-2.9 1.6-5.5 3.8-7.5-.1 1.3.3 2.5 1.1 3.4.3-2.5 1.9-5 4.3-7.2 3.7 2.8 6.8 6.9 6.8 11.3C20 18.6 16.4 22 12 22z"/></svg>
+            </div>
+            <div id="sp-streak-tier-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[9px] font-black text-amber-300 mb-1">استريك نشط</div>
             <h3 class="text-base font-black text-white" id="sp-modal-names">أنت  صديقك</h3>
             <div class="text-3xl font-black gradient-text my-2" id="sp-modal-days">1 يوم نبض متصل</div>
             <p class="text-[11px] text-pink-200 mb-2 leading-relaxed" id="sp-modal-desc">تواصل مستمر يومياً بنفس نظام الاستريك على منصة NXL!</p>
@@ -3489,7 +3492,7 @@
     </div>
 
     <!-- شاشة المكالمة الكاملة (WebRTC) -->
-    <div id="nxl-call-overlay" class="hidden fixed inset-0 z-[95] bg-[#06060b]/96 backdrop-blur-2xl flex flex-col justify-between p-5">
+    <div id="nxl-call-overlay" style="padding-top: calc(1.25rem + var(--safe-top));" class="hidden fixed inset-0 z-[999] bg-[#06060b]/98 backdrop-blur-2xl flex flex-col justify-between p-5">
         <video id="nxl-remote-video" autoplay playsinline class="hidden absolute inset-0 w-full h-full object-cover"></video>
         <audio id="nxl-remote-audio" autoplay playsinline></audio>
         <video id="nxl-local-video" autoplay playsinline muted class="hidden absolute top-14 right-4 w-28 h-40 rounded-2xl object-cover border border-white/25 shadow-2xl z-20"></video>
@@ -5075,7 +5078,16 @@
                 const myGender = normalizePrivateGender(userData.privateGender);
                 if (secondGender && !isMaleFemalePair(myGender, secondGender)) return showToast(' غير مسموح بعقد جواز بين ذكر وذكر أو أنثى وأنثى');
 
-                const clause = (document.getElementById('wedding-clause-input')?.value || '').trim() || pickNextLoveQuote();
+                let clause = (document.getElementById('wedding-clause-input')?.value || '').trim();
+                if (!clause && typeof callNxlGeminiApi === 'function') {
+                    window.showNxlLoader('الذكاء الاصطناعي يصمم بطاقة العقد...');
+                    try {
+                        const aiClause = await callNxlGeminiApi(`اكتب عهداً رومانسياً راقياً وقصيراً لعقد زواج رمزي بين ${firstName} و ${secondName} على منصة NXL (سطرين كحد أقصى بدون إيموجي).`);
+                        if (aiClause) clause = aiClause.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim();
+                    } catch (_) {}
+                    window.hideNxlLoader();
+                }
+                if (!clause) clause = pickNextLoveQuote();
                 const contractCode = `NXL-MAR-${Math.floor(100000 + Math.random() * 900000)}`;
 
                 const newContractRef = await push(ref(db, 'wedding_contracts'), {
@@ -5355,6 +5367,13 @@
             window.showNxlLoader('جاري إرسال طلب كارت الحب...');
             try {
                 const note = document.getElementById('love-card-custom-note')?.value.trim() || "";
+                let finalLoveNote = note;
+                if ((!finalLoveNote || finalLoveNote.length < 6) && typeof callNxlGeminiApi === 'function') {
+                    try {
+                        const aiLove = await callNxlGeminiApi(`اكتب عبارة حب راقية وقصيرة (أقل من 15 كلمة بدون إيموجي) لبطاقة من ${userData.nickname} إلى ${selectedLovePartner.nickname}.`);
+                        if (aiLove) finalLoveNote = aiLove.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim();
+                    } catch (_) {}
+                }
                 const reqRef = await push(ref(db, 'love_card_requests'), {
                     requesterUid: currentUser.uid,
                     requesterName: userData.nickname,
@@ -5364,7 +5383,7 @@
                     partnerName: selectedLovePartner.nickname,
                     partnerUsername: selectedLovePartner.username,
                     partnerAvatar: selectedLovePartner.avatarUrl,
-                    note,
+                    note: finalLoveNote,
                     status: 'pending',
                     timestamp: Date.now()
                 });
@@ -7854,6 +7873,7 @@ ${chUrl}`;
 
             document.getElementById('ai-friend-edit-btn')?.classList.add('hidden');
             openChatTargetUid = targetUid;
+            window.activePrivateChatTargetUid = targetUid;
             openChatTargetName = targetName || "مستخدم";
             const chatId = buildCanonicalChatId(currentUser.uid, targetUid);
             openChatId = chatId;
@@ -8536,11 +8556,21 @@ ${chUrl}`;
         }
 
         /* ==================== بطاقة "نبض الوفاء" ==================== */
-        window.openSoulPulseModal = () => {
+        window.openSoulPulseModal = async () => {
             if (!openChatTargetUid) return;
-            document.getElementById('sp-modal-names').innerText = `${userData?.nickname || 'أنت'}  ${openChatTargetName}`;
-            document.getElementById('sp-modal-days').innerText = `${currentSoulPulseDays} يوم نبض متصل`;
-            document.getElementById('sp-modal-desc').innerText = `نبض تواصل مستمر بين ${userData?.nickname || 'أنت'} و ${openChatTargetName} على منصة NXL!`;
+            const myNick = userData?.nickname || 'أنت';
+            const tier = currentSoulPulseDays >= 30 ? 'استريك أسطوري' : (currentSoulPulseDays >= 7 ? 'استريك ذهبي' : 'بداية الشرارة');
+            const tierEl = document.getElementById('sp-streak-tier-badge');
+            if (tierEl) tierEl.innerText = tier;
+            document.getElementById('sp-modal-names').innerText = `${myNick} × ${openChatTargetName}`;
+            document.getElementById('sp-modal-days').innerText = `${currentSoulPulseDays} يوم استريك متصل`;
+            const descEl = document.getElementById('sp-modal-desc');
+            if (descEl) descEl.innerText = `تواصل يومي مستمر بنفس نظام الاستريك بين ${myNick} و ${openChatTargetName}!`;
+            if (typeof callNxlGeminiApi === 'function') {
+                callNxlGeminiApi(`اكتب جملة عربية قصيرة ومميزة وأنيقة (أقل من 14 كلمة بدون إيموجي) لبطاقة استريك تواصل بين ${myNick} و ${openChatTargetName} وصلت ${currentSoulPulseDays} يوم.`).then(aiTxt => {
+                    if (aiTxt && descEl) descEl.innerText = aiTxt.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim();
+                }).catch(() => {});
+            }
             const expHint = document.getElementById('sp-modal-expiry-hint');
             if (expHint) {
                 expHint.innerText = currentSoulPulseDays > 1
@@ -13894,7 +13924,7 @@ ${res}`;
             }
             allReelsList = arr;
             if (window.activeTabId === 'reels') window.renderNxlReelsFeed();
-            if (typeof allPostsCache !== 'undefined' && typeof renderPostsFeed === 'function') renderPostsFeed(allPostsCache);
+            if (typeof cachedPosts !== 'undefined' && typeof renderPostsFeed === 'function') renderPostsFeed(cachedPosts);
             if (activeReelCommentId) renderReelCommentsList(activeReelCommentId);
         });
 
@@ -14591,9 +14621,13 @@ ${res}`;
         }
 
         window.startNxlCall = async (targetUid, isVideo = false) => {
-            targetUid = targetUid || openChatTargetUid;
+            targetUid = targetUid || window.activePrivateChatTargetUid || openChatTargetUid;
             if (!currentUser || !targetUid || targetUid === 'NXL_AI_FRIEND') {
                 showToast('المكالمات متاحة مع المستخدمين فقط');
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('المتصفح الحالي لا يدعم المكالمات أو يحتاج اتصال HTTPS آمن');
                 return;
             }
             if (nxlPc) { showToast('يوجد مكالمة نشطة بالفعل'); return; }
@@ -14644,7 +14678,8 @@ ${res}`;
                         });
                     }
                 });
-            } catch (_) {
+            } catch (err) {
+                showToast('تعذر بدء المكالمة: ' + (err?.message || 'تحقق من صلاحية المايك وقواعد Firebase'));
                 window.endNxlCall(true);
             }
         };
@@ -14877,15 +14912,15 @@ ${res}`;
                 btn.classList.add('bg-pink-500/30', 'border-pink-400/50', 'text-white');
                 btn.classList.remove('text-gray-300');
             }
-            if (typeof allPostsCache !== 'undefined' && typeof renderPostsFeed === 'function') {
+            if (typeof cachedPosts !== 'undefined' && typeof renderPostsFeed === 'function') {
                 if (mode === 'saved') {
                     currentFeedFilter = 'saved';
-                    renderPostsFeed(allPostsCache);
+                    renderPostsFeed(cachedPosts);
                 } else {
                     currentFeedFilter = 'all';
                     const sub = mode === 'media'
-                        ? allPostsCache.filter(p => Boolean(p.imageUrl))
-                        : (mode === 'text' ? allPostsCache.filter(p => !p.imageUrl) : allPostsCache);
+                        ? cachedPosts.filter(p => Boolean(p.imageUrl))
+                        : (mode === 'text' ? cachedPosts.filter(p => !p.imageUrl) : cachedPosts);
                     renderPostsFeed(sub);
                 }
             }
