@@ -665,7 +665,7 @@
     <!-- الهيدر العلوي -->
     <header id="nxl-top-header" class="nxl-header-glass safe-top-bar pb-2.5 px-3 border-b border-white/10 flex items-center justify-between gap-1.5 shrink-0 z-40 w-full relative">
         <div class="flex items-center gap-2 min-w-0">
-            <button type="button" id="open-settings-drawer-btn" onclick="window.openSettingsDrawer()" class="lg-circle w-9 h-9 text-white text-sm font-black shrink-0" title="الإعدادات والملف الشخصي"></button>
+            <button type="button" id="open-settings-drawer-btn" onclick="window.openSettingsDrawer()" class="lg-circle w-9 h-9 text-white text-sm font-black shrink-0 flex items-center justify-center" title="الإعدادات والملف الشخصي"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg></button>
             <div class="lg-pill px-2.5 py-1 flex items-center gap-1.5 min-w-0">
                 <div class="w-6 h-6 rounded-full overflow-hidden border border-white/25 bg-[#0a0a12] shadow-md shrink-0">
                     <img src="image.png" alt="NXL" class="w-full h-full object-cover">
@@ -683,13 +683,13 @@
         </div>
 
         <div class="lg-capsule-group shrink-0">
-            <button type="button" onclick="window.openProfileRadarModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-pink-200 hover:bg-white/10 text-xs font-bold relative transition" title="رادار البروفايل">
+            <button type="button" onclick="window.openProfileRadarModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-pink-200 hover:bg-white/10 text-xs font-bold relative transition" title="رادار البروفايل"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                  <span id="radar-unread-dot" class="hidden absolute top-1 right-1 w-2 h-2 bg-pink-500 rounded-full"></span>
             </button>
-            <button type="button" onclick="window.openActivityModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-cyan-200 hover:bg-white/10 text-xs font-bold relative transition" title="الطلبات والتنبيهات">
+            <button type="button" onclick="window.openActivityModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-cyan-200 hover:bg-white/10 text-xs font-bold relative transition" title="الطلبات والتنبيهات"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                  <span id="activity-unread-dot" class="hidden absolute top-1 right-1 w-2 h-2 bg-cyan-400 rounded-full"></span>
             </button>
-            <button type="button" onclick="window.openConfessionsInbox()" class="w-8 h-8 rounded-full flex items-center justify-center text-purple-200 hover:bg-white/10 text-xs font-bold relative transition" title="صندوق الصراحة">
+            <button type="button" onclick="window.openConfessionsInbox()" class="w-8 h-8 rounded-full flex items-center justify-center text-purple-200 hover:bg-white/10 text-xs font-bold relative transition" title="صندوق الصراحة"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                  <span id="confession-badge" class="hidden absolute top-1 right-1 w-2 h-2 bg-pink-500 rounded-full"></span>
             </button>
             <div class="relative cursor-pointer p-0.5 interactive-press shrink-0" onclick="switchTab('profile')">
@@ -901,7 +901,7 @@
     </div>
 
     <!-- المحتوى الرئيسي للمنصة -->
-    <main id="nxl-main-container" class="flex-1 overflow-y-auto custom-scrollbar relative w-full z-10">
+    <main id="nxl-main-container" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar relative w-full z-10">
 
         <!-- 1. تبويب الرئيسية (مصفى: الاستوريهات + المنشورات + زر الإضافة +) -->
         <section id="tab-home" class="tab-content p-3 pb-28 max-w-md mx-auto space-y-3">
@@ -958,6 +958,12 @@
             <!-- مؤشر السحب للتحديث -->
             <div id="home-ptr-indicator" class="hidden text-center py-2 text-[11px] font-bold text-pink-300"> جاري تحديث المنشورات...</div>
             <!-- شريط المنشورات -->
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" onclick="window.setNxlHomeTypeFilter('all', this)" class="nxl-home-chip lg-pill px-3 py-1 text-[10px] font-black text-white bg-pink-500/30 border-pink-400/50 shrink-0">الكل</button>
+                <button type="button" onclick="window.setNxlHomeTypeFilter('media', this)" class="nxl-home-chip lg-pill px-3 py-1 text-[10px] font-bold text-gray-300 shrink-0">صور وفيديو</button>
+                <button type="button" onclick="window.setNxlHomeTypeFilter('text', this)" class="nxl-home-chip lg-pill px-3 py-1 text-[10px] font-bold text-gray-300 shrink-0">نصوص</button>
+                <button type="button" onclick="window.setNxlHomeTypeFilter('saved', this)" class="nxl-home-chip lg-pill px-3 py-1 text-[10px] font-bold text-gray-300 shrink-0">المحفوظة</button>
+            </div>
             <div id="home-posts-feed" class="space-y-4">
                 <div class="liquid-glass rounded-3xl p-4 space-y-3">
                     <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full nxl-skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 w-1/3 rounded-full nxl-skeleton"></div><div class="h-2.5 w-1/4 rounded-full nxl-skeleton"></div></div></div>
@@ -1025,7 +1031,7 @@
             <div class="p-2 mx-3 mb-0.5 liquid-glass rounded-full flex flex-col shrink-0 shadow-xl">
                 <div id="global-reply-preview" class="hidden bg-black/40 px-3 py-1.5 rounded-full mb-1.5 border border-purple-500/40 text-[10px] flex justify-between items-center">
                     <span id="global-reply-text" class="text-gray-300 truncate"></span>
-                    <button onclick="cancelGlobalReply()" class="text-red-400 font-bold px-1"></button>
+                    <button onclick="cancelGlobalReply()" class="text-red-400 font-bold px-1" title="إلغاء"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <div class="flex gap-2 items-center">
                     <input type="text" id="global-msg-input" placeholder="اكتب رسالة للجميع..." class="flex-1 bg-transparent nxl-scalable-text rounded-full px-3.5 py-2 text-white focus:outline-none">
@@ -1380,7 +1386,7 @@
                         <h2 class="text-sm font-black text-white flex items-center gap-1.5"><span></span> عقد الجواز الإلكتروني <span class="gradient-text">NXL</span></h2>
                         <p class="text-[9px] text-gray-400">يوزرك واسمك تلقائياً • اقتراحات ذكية • إمضاء وبصمتين</p>
                     </div>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
 
                 <div class="bg-black/35 p-3 rounded-2xl border border-amber-500/35 space-y-2.5">
@@ -1417,7 +1423,7 @@
             <div id="game-zone-lovecard" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-pink-500/50 shadow-xl space-y-3">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-pink-300"> كارت الحب وثيم القلوب</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
 
                 <div class="bond-hearts-banner p-2.5 rounded-2xl flex items-center justify-between gap-2 text-[10px]">
@@ -1500,7 +1506,7 @@
             <div id="game-zone-quiz" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-purple-500/50 shadow-xl space-y-3">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-purple-300"> اختبار التوافق وصندوق الأسرار</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
@@ -1547,7 +1553,7 @@
             <div id="game-zone-zodiac" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-purple-500/50 shadow-xl space-y-3 text-center">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-purple-300"> حاسبة العمر والبرج الفلكي</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <input type="date" id="zodiac-dob-input" class="w-full bg-black/45 border border-white/15 rounded-full px-4 py-2 text-xs text-white focus:outline-none">
                 <button type="button" onclick="window.calculateAgeAndZodiac()" class="w-full py-2 gradient-bg rounded-full text-xs font-black text-white"> احسب الآن</button>
@@ -1563,7 +1569,7 @@
             <div id="game-zone-scramble" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-amber-500/50 shadow-xl space-y-3 text-center">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-amber-300"> تحدي ترتيب الكلمة المبعثرة</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <p class="text-[10px] text-gray-400">رتب الحروف التالية لتكوين الكلمة الصحيحة:</p>
                 <div id="scramble-word-box" class="text-2xl font-black tracking-[0.35em] gradient-text py-2 bg-black/35 rounded-2xl border border-white/10"></div>
@@ -1579,7 +1585,7 @@
             <div id="game-zone-habits" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-emerald-500/50 shadow-xl space-y-3">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-emerald-300"> متابع العادات اليومية</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <div class="flex gap-1.5">
                     <input type="text" id="habit-new-input" placeholder="أضف عادة يومية (مثال: شرب 2 لتر مياه )..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none">
@@ -1592,7 +1598,7 @@
             <div id="game-zone-wyr" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-pink-500/50 shadow-xl space-y-3 text-center">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-pink-300"> لعبة لو خيروك NXL</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <p id="wyr-question-label" class="text-xs font-black text-white leading-relaxed">لو خيروك...</p>
                 <div class="grid grid-cols-2 gap-2">
@@ -1609,7 +1615,7 @@
             <div id="game-zone-guess" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-violet-500/50 shadow-xl space-y-3 text-center">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-violet-300"> تحدي الرقم السري (1 - 100)</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <p id="guess-hint-label" class="text-xs font-bold text-gray-200">اختر رقماً من 1 إلى 100 — لديك 6 محاولات</p>
                 <div class="flex gap-2">
@@ -1624,7 +1630,7 @@
             <div id="game-zone-focus" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-sky-500/50 shadow-xl space-y-3 text-center">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-sky-300"> مؤقت التركيز والمذاكرة</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <div id="focus-timer-display" class="text-4xl font-black gradient-text py-2">15:00</div>
                 <div class="grid grid-cols-3 gap-1.5 text-[10px]">
@@ -1642,7 +1648,7 @@
             <div id="game-zone-xo" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-cyan-500/50 shadow-xl space-y-3 text-center">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-cyan-300">⭕ تحدي XO النيون</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <p id="xo-status-label" class="text-xs font-bold text-white">دورك الآن ()</p>
                 <div id="xo-board-grid" class="grid grid-cols-3 gap-2 max-w-[230px] mx-auto"></div>
@@ -1653,7 +1659,7 @@
             <div id="game-zone-memory" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-emerald-500/50 shadow-xl space-y-3 text-center">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-emerald-300">🃏 تحدي الذاكرة السريعة</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <div class="flex justify-around text-xs font-bold bg-black/35 py-1.5 rounded-full border border-white/10">
                     <span>الحركات: <b id="mem-moves-count" class="text-amber-300">0</b></span>
@@ -1667,7 +1673,7 @@
             <div id="game-zone-truthdare" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-rose-500/50 shadow-xl space-y-3">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-rose-300"> لعبة صراحة أو جرأة NXL</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="window.drawTruthOrDare('truth')" class="py-2.5 gradient-bg rounded-full text-xs font-black text-white"> اسحب صراحة</button>
@@ -1684,7 +1690,7 @@
             <div id="game-zone-friendquiz" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-fuchsia-500/50 shadow-xl space-y-3">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-fuchsia-300"> اختبار مين عارفني أكثر؟</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <div class="bg-black/30 p-3 rounded-2xl border border-white/10 space-y-2.5 text-xs">
                     <p class="text-[10px] text-gray-300 font-bold">اكتب 3 أسئلة و3 اختيارات لكل سؤال، واضغط على <span class="text-emerald-300 font-black"> صح</span> قدام الإجابة الصحيحة:</p>
@@ -1745,7 +1751,7 @@
             <div id="game-zone-countdown" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-amber-500/50 shadow-xl space-y-3">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-amber-300"> عداد تنازلي لمناسبة</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <input type="text" id="cd-event-title" placeholder="اسم المناسبة (مثال: عيد ميلادي / سفرية / تخرج)" class="w-full bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none">
                 <input type="datetime-local" id="cd-event-date" class="w-full bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none">
@@ -1760,7 +1766,7 @@
             <div id="game-zone-capsule" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-sky-500/50 shadow-xl space-y-3">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-sky-300"> كبسولة الزمن السرية</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <div class="bg-black/35 p-3 rounded-2xl border border-white/10 space-y-2">
                     <textarea id="capsule-msg-input" rows="2" placeholder="اكتب رسالة لنفسك في المستقبل تفتح بعد المدة المختارة..." class="w-full bg-black/45 border border-white/15 rounded-2xl p-2.5 text-xs text-white resize-none focus:outline-none"></textarea>
@@ -1780,7 +1786,7 @@
             <div id="game-zone-postcards" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-teal-500/50 shadow-xl space-y-3">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-teal-300"> استوديو بطاقات NXL</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <div class="grid grid-cols-4 gap-1.5 text-[10px]">
                     <button type="button" onclick="window.selectPostcardTheme('birthday')" class="py-1.5 lg-pill font-bold text-pink-200"> عيد ميلاد</button>
@@ -1800,7 +1806,7 @@
             <div id="game-zone-battles" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-orange-500/50 shadow-xl space-y-3">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-black text-orange-300"> مواجهات وتصويت الثنائيات</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <div class="bg-black/35 p-3 rounded-2xl border border-white/10 space-y-2">
                     <input type="text" id="battle-title-input" placeholder="عنوان المواجهة (مثال: قهوة ولا شاي؟ / الأهلي ولا الزمالك؟)" class="w-full bg-black/45 border border-white/15 text-xs rounded-full px-3.5 py-2 text-white focus:outline-none">
@@ -1817,7 +1823,7 @@
             <div id="game-zone-leaderboard" class="game-zone-panel hidden liquid-glass lg-sheet-enter p-4 rounded-3xl border-emerald-500/45 shadow-lg space-y-2">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2">
                     <h2 class="text-sm font-bold flex items-center gap-1.5"><span class="text-lg"></span> لوحة أساطير NXL (Top 10)</h2>
-                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold"></button>
+                    <button type="button" onclick="window.closeAllGameZones()" class="lg-circle w-7 h-7 text-gray-200 text-sm font-bold flex items-center justify-center" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
                 <div id="leaderboard-list" class="space-y-1.5 text-xs">
                     <div class="text-center text-gray-500 py-3">جاري تحميل الأبطال...</div>
@@ -1826,7 +1832,7 @@
         </section>
 
         <!-- 4. تبويب الشاتات الخاصة -->
-        <section id="tab-chats" class="tab-content hidden p-3 pb-28 max-w-md mx-auto space-y-3 bg-[#09090d]">
+        <section id="tab-chats" class="tab-content hidden px-3 pt-4 pb-28 max-w-md mx-auto space-y-3 bg-[#09090d]">
             <div id="chats-online-strip" class="hidden"></div>
 
             <!-- شريط علوي بتصميم محادثات إنستجرام -->
@@ -1873,7 +1879,7 @@
                 <div class="liquid-glass p-2 rounded-full border-[#ff2a85]/40 flex gap-1.5 items-center">
                     <div id="my-note-avatar" class="w-8 h-8 rounded-full bg-gray-800 border border-white/20 shrink-0 overflow-hidden"></div>
                     <input type="text" id="my-note-input" placeholder="نوت سريعة (تختفي بعد 7 ساعات)..." class="flex-1 bg-transparent text-xs px-2 py-1.5 text-white focus:outline-none min-w-0">
-                    <button type="button" onclick="window.openNxlMusicPicker('note')" class="lg-circle w-8 h-8 text-pink-200 text-sm shrink-0" title="أضف أغنية للنوت"></button>
+                    <button type="button" onclick="window.openNxlMusicPicker('note')" class="lg-circle w-8 h-8 text-pink-200 text-sm shrink-0 flex items-center justify-center" title="أضف أغنية للنوت"></button>
                     <button id="save-note-btn" class="gradient-bg text-white px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0">نشر</button>
                 </div>
                 <div id="note-music-preview" class="hidden bg-black/40 border border-pink-500/40 rounded-full px-3 py-1 flex items-center justify-between gap-2 text-[10px]">
@@ -1972,7 +1978,7 @@
                 <div id="profile-sub-radar" class="hidden mb-3 bg-gradient-to-r from-pink-950/40 via-black/30 to-purple-950/40 border border-pink-400/40 rounded-2xl p-3 text-right space-y-2 lg-sheet-enter">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-pink-200"> رادار البروفايل والمعجب السري</span>
-                        <button type="button" onclick="window.toggleProfileSubPanel('radar')" class="text-xs text-gray-400 font-bold"></button>
+                        <button type="button" onclick="window.toggleProfileSubPanel('radar')" class="text-xs text-gray-400 font-bold" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                     </div>
                     <p id="secret-admirer-summary" class="text-[10px] text-gray-300 leading-relaxed">جاري تحليل زيارات ملفك الشخصي...</p>
                     <button type="button" onclick="window.openProfileRadarModal()" class="w-full py-1.5 lg-pill text-[10px] font-black text-pink-100"> فتح رادار الزوار وكشف المعجب السري</button>
@@ -1981,7 +1987,7 @@
                 <div id="profile-sub-verify" class="hidden mb-3 bg-gradient-to-r from-teal-950/35 via-black/30 to-pink-950/35 border border-teal-400/35 rounded-2xl p-2.5 text-right space-y-2 lg-sheet-enter">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-black text-teal-300"> توثيق NXL الماسي وميزة الصورة الخاصة</span>
-                        <button type="button" onclick="window.toggleProfileSubPanel('verify')" class="text-xs text-gray-400 font-bold"></button>
+                        <button type="button" onclick="window.toggleProfileSubPanel('verify')" class="text-xs text-gray-400 font-bold" title="إغلاق"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                     </div>
 
                     <div id="profile-verification-request-box" class="space-y-1.5">
@@ -2292,7 +2298,7 @@
                 <span class="text-amber-300 font-black shrink-0"> مثبتة:</span>
                 <span id="private-pinned-text" class="text-gray-200 truncate"></span>
             </div>
-            <button type="button" onclick="window.unpinPrivateMessage()" class="lg-circle w-5 h-5 text-rose-300 font-bold shrink-0"></button>
+            <button type="button" onclick="window.unpinPrivateMessage()" class="lg-circle w-5 h-5 text-rose-300 font-bold shrink-0 flex items-center justify-center" title="إلغاء التثبيت"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
         </div>
 
         <div id="private-retract-alert" class="hidden px-3 py-1.5 bg-amber-500/15 border-b border-amber-400/35 text-amber-200 text-[10px] font-bold text-center shrink-0"></div>
@@ -2356,7 +2362,7 @@
         <div class="p-2.5 safe-bottom-bar liquid-glass border-t border-white/10 flex flex-col shrink-0">
             <div id="private-reply-preview" class="hidden bg-black/40 px-3 py-1.5 rounded-full mb-1.5 border border-pink-500/40 text-[10px] flex justify-between items-center">
                 <span id="private-reply-text" class="text-gray-300 truncate"></span>
-                <button onclick="cancelPrivateReply()" class="text-red-400 font-bold px-1"></button>
+                <button onclick="cancelPrivateReply()" class="text-red-400 font-bold px-1" title="إلغاء"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
             </div>
             <div id="private-img-preview-container" class="hidden relative bg-black/40 p-2 rounded-2xl mb-2 border border-white/15 w-max">
                 <img id="private-img-preview" class="h-14 w-14 object-cover rounded-xl">
@@ -2695,10 +2701,10 @@
         </div>
         <div id="sv-reactions-bar" class="p-3 safe-bottom-bar flex items-center justify-center gap-2.5 z-20 bg-gradient-to-t from-black/85 to-transparent">
             <button id="sv-like-btn" type="button" onclick="window.toggleStoryLike()" class="lg-circle w-10 h-10 text-lg border-pink-400/50"></button>
-            <button type="button" onclick="window.reactToActiveStory('')" class="lg-circle w-10 h-10 text-lg"></button>
-            <button type="button" onclick="window.reactToActiveStory('')" class="lg-circle w-10 h-10 text-lg"></button>
-            <button type="button" onclick="window.reactToActiveStory('')" class="lg-circle w-10 h-10 text-lg"></button>
-            <button type="button" onclick="window.reactToActiveStory('')" class="lg-circle w-10 h-10 text-lg"></button>
+            <button type="button" onclick="window.reactToActiveStory('حبيت')" class="lg-pill px-2.5 h-8 text-[10px] font-black text-white">حبيت</button>
+            <button type="button" onclick="window.reactToActiveStory('جامد')" class="lg-pill px-2.5 h-8 text-[10px] font-black text-white">جامد</button>
+            <button type="button" onclick="window.reactToActiveStory('ضحك')" class="lg-pill px-2.5 h-8 text-[10px] font-black text-white">ضحك</button>
+            <button type="button" onclick="window.reactToActiveStory('دعم')" class="lg-pill px-2.5 h-8 text-[10px] font-black text-white">دعم</button>
         </div>
         <div id="sv-swipe-up-hint" class="hidden text-center text-[10px] text-gray-300 font-bold pb-2 z-20 cursor-pointer" onclick="window.toggleStoryViewersDrawer(true)">⬆ اسحب لفوق لمشاهدة الزوار واللاف</div>
         <div id="sv-viewers-drawer" class="hidden absolute inset-x-0 bottom-0 max-h-[55vh] liquid-glass rounded-t-3xl p-4 z-30 overflow-y-auto custom-scrollbar space-y-2.5">
@@ -2719,7 +2725,7 @@
                 <p id="nb-text" class="text-sm font-black text-white leading-relaxed break-words"></p>
                 <div id="nb-music-row" class="hidden items-center justify-center gap-2 pt-1">
                     <span id="nb-music-label" class="text-[11px] font-bold text-pink-300 truncate max-w-[190px]"></span>
-                    <button type="button" id="nb-music-play-btn" class="w-7 h-7 rounded-full gradient-bg text-white text-[10px] flex items-center justify-center shrink-0"></button>
+                    <button type="button" id="nb-music-play-btn" class="w-7 h-7 rounded-full gradient-bg text-white text-[10px] flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
                 </div>
                 <span class="absolute -bottom-2 right-10 w-4 h-4 rounded-full bg-[#1b1b2b] border-b-2 border-r-2 border-pink-500/50"></span>
             </div>
@@ -2734,9 +2740,9 @@
             <!-- تفاعل الزائر: لاف + رد -->
             <div id="nb-visitor-actions" class="hidden w-full liquid-glass rounded-3xl p-3 space-y-2.5">
                 <div class="flex items-center gap-2">
-                    <button id="nb-like-btn" type="button" onclick="window.toggleNoteLike()" class="lg-circle w-10 h-10 text-lg shrink-0"></button>
+                    <button id="nb-like-btn" type="button" onclick="window.toggleNoteLike()" class="lg-circle w-10 h-10 shrink-0 text-pink-300 flex items-center justify-center" title="إعجاب"><svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></button>
                     <input type="text" id="nb-reply-input" placeholder="رد على النوت برسالة سريعة..." class="flex-1 bg-black/45 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none focus:border-pink-500 min-w-0">
-                    <button type="button" onclick="window.sendNoteQuickReply()" class="gradient-bg w-9 h-9 rounded-full text-white text-xs flex items-center justify-center shrink-0"></button>
+                    <button type="button" onclick="window.sendNoteQuickReply()" class="gradient-bg w-9 h-9 rounded-full text-white text-xs flex items-center justify-center shrink-0" title="إرسال"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg></button>
                 </div>
             </div>
             <!-- لصاحب النوت: الناس اللي عملت لاف -->
@@ -2813,7 +2819,7 @@
                     <div id="radio-now-title" class="text-xs font-black text-white truncate"></div>
                     <div id="radio-now-artist" class="text-[10px] text-pink-300 truncate"></div>
                 </div>
-                <button type="button" onclick="window.nextRadioTrack()" class="lg-circle w-8 h-8 text-xs text-white shrink-0" title="الأغنية التالية"></button>
+                <button type="button" onclick="window.nextRadioTrack()" class="lg-circle w-8 h-8 text-xs text-white shrink-0 flex items-center justify-center" title="الأغنية التالية"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
             </div>
             <div class="grid grid-cols-2 gap-1.5 text-[10.5px]">
                 <button type="button" onclick="window.startAmbientMood('chill')" class="py-2 lg-pill font-bold text-cyan-200"> رايق</button>
@@ -2898,7 +2904,7 @@
                     <option value="US">🇺🇸</option>
                 </select>
                 <button type="button" onclick="window.suggestAiMusicTracks()" class="lg-pill px-2.5 py-2 text-[10px] font-black text-pink-200 border-pink-500/40 shrink-0" title="اقتراحات ذكية بالذكاء الاصطناعي"></button>
-                <button type="submit" class="gradient-bg px-3.5 py-2 rounded-full text-xs font-black text-white shrink-0"></button>
+                <button type="submit" class="gradient-bg px-3.5 py-2 rounded-full text-xs font-black text-white shrink-0">بحث</button>
             </form>
             <div id="nxl-music-ai-suggestions" class="hidden flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1 text-[10px] shrink-0"></div>
 
@@ -3009,11 +3015,11 @@
             </div>
             <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1">
                 <span class="text-[9.5px] text-gray-400 font-bold shrink-0"> خلفية المنشور:</span>
-                <button type="button" onclick="window.setPostBgStyle('')" class="w-5 h-5 rounded-full bg-[#12121a] border border-white/40 shrink-0" title="عادي"></button>
-                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#ff2a85,#ff7300)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#ff2a85,#ff7300)" title="نيون"></button>
-                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#6366f1,#ec4899)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#6366f1,#ec4899)" title="ملكي"></button>
-                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#06b6d4,#3b82f6)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)" title="سايبر"></button>
-                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#10b981,#047857)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#10b981,#047857)" title="زمردي"></button>
+                <button type="button" onclick="window.setPostBgStyle('')" class="w-5 h-5 rounded-full bg-[#12121a] border border-white/40 shrink-0" title="عادي"><span class="sr-only">لون</span></button>
+                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#ff2a85,#ff7300)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#ff2a85,#ff7300)" title="نيون"><span class="sr-only">لون</span></button>
+                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#6366f1,#ec4899)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#6366f1,#ec4899)" title="ملكي"><span class="sr-only">لون</span></button>
+                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#06b6d4,#3b82f6)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)" title="سايبر"><span class="sr-only">لون</span></button>
+                <button type="button" onclick="window.setPostBgStyle('linear-gradient(135deg,#10b981,#047857)')" class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background:linear-gradient(135deg,#10b981,#047857)" title="زمردي"><span class="sr-only">لون</span></button>
             </div>
             <textarea id="post-input" maxlength="600" placeholder="شارك رأيك، اطرح سؤال نقاش، أو أنشئ استفتاء تفاعلي... (72 ساعة)" class="w-full bg-black/35 nxl-scalable-text text-white rounded-2xl p-3 focus:outline-none resize-none h-24 border border-white/10 focus:border-[#ff2a85]/50"></textarea>
             <div class="flex justify-end">
@@ -3173,10 +3179,10 @@
             </div>
             <textarea id="quote-card-input" rows="2" maxlength="180" oninput="window.updateQuoteCardPreview()" placeholder="اكتب مقولتك هنا..." class="w-full bg-black/45 border border-white/15 rounded-2xl p-2.5 text-xs text-white resize-none focus:outline-none"></textarea>
             <div class="flex gap-1.5 justify-center">
-                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#ff2a85,#ff7300)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#ff2a85,#ff7300)"></button>
-                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#6366f1,#ec4899)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#6366f1,#ec4899)"></button>
-                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#06b6d4,#3b82f6)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)"></button>
-                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#10b981,#047857)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#10b981,#047857)"></button>
+                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#ff2a85,#ff7300)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#ff2a85,#ff7300)"><span class="sr-only">لون</span></button>
+                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#6366f1,#ec4899)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#6366f1,#ec4899)"><span class="sr-only">لون</span></button>
+                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#06b6d4,#3b82f6)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)"><span class="sr-only">لون</span></button>
+                <button type="button" onclick="window.setQuoteCardBg('linear-gradient(135deg,#10b981,#047857)')" class="w-6 h-6 rounded-full border border-white/40" style="background:linear-gradient(135deg,#10b981,#047857)"><span class="sr-only">لون</span></button>
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="window.randomQuotePreset()" class="py-2 lg-pill text-xs font-bold text-amber-200"> اقتباس عشوائي</button>
@@ -3485,6 +3491,7 @@
     <!-- شاشة المكالمة الكاملة (WebRTC) -->
     <div id="nxl-call-overlay" class="hidden fixed inset-0 z-[95] bg-[#06060b]/96 backdrop-blur-2xl flex flex-col justify-between p-5">
         <video id="nxl-remote-video" autoplay playsinline class="hidden absolute inset-0 w-full h-full object-cover"></video>
+        <audio id="nxl-remote-audio" autoplay playsinline></audio>
         <video id="nxl-local-video" autoplay playsinline muted class="hidden absolute top-14 right-4 w-28 h-40 rounded-2xl object-cover border border-white/25 shadow-2xl z-20"></video>
 
         <div class="relative z-10 flex items-center justify-between pt-4">
@@ -4921,7 +4928,7 @@
                     } else if (!isRevealed) {
                         actionBtnHtml = `<button type="button" data-act-reveal="${escapeHTML(it.id)}" class="act-reveal-btn lg-pill text-[9px] text-amber-200 px-2 py-1 font-black shrink-0">كشف (${REVEAL_ACTOR_COST_COINS})</button>`;
                     } else {
-                        actionBtnHtml = `<button type="button" data-act-del="${escapeHTML(it.id)}" class="act-del-btn lg-circle w-6 h-6 text-[10px] text-gray-300" title="حذف"></button>`;
+                        actionBtnHtml = `<button type="button" data-act-del="${escapeHTML(it.id)}" class="act-del-btn lg-circle w-6 h-6 text-[10px] text-gray-300 flex items-center justify-center" title="حذف"><svg class="w-3.5 h-3.5 mx-auto" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>`;
                     }
 
                     return `
@@ -6497,23 +6504,7 @@ ${chUrl}`;
             if (tabId === 'global') {
                 document.getElementById('global-unread-dot')?.classList.add('hidden');
                 const box = document.getElementById('global-messages-box');
-                if (box) if (wasNearBottom) {
-                box.scrollTop = box.scrollHeight;
-                requestAnimationFrame(() => {
-                    box.scrollTop = box.scrollHeight;
-                });
-                box.querySelectorAll('img').forEach(imgEl => {
-                    if (!imgEl.complete) {
-                        imgEl.addEventListener('load', () => {
-                            if ((box.scrollHeight - box.scrollTop - box.clientHeight) < 260) {
-                                box.scrollTop = box.scrollHeight;
-                            }
-                        }, { once: true });
-                    }
-                });
-            } else {
-                box.scrollTop = prevScrollTop;
-            }
+                if (box) requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
             }
             if (tabId === 'games') populateMyWeddingFields();
             };
@@ -7532,7 +7523,7 @@ ${chUrl}`;
                         </div>
                         <div class="lg-capsule-group shrink-0">
                             ${unread > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full gradient-bg text-white text-[9px] font-black flex items-center justify-center">${unread}</span>` : ''}
-                            <button type="button" data-uid="${escapeHTML(c.targetUid)}" data-pinned="${isPinned ? '1' : '0'}" class="chat-pin-btn w-7 h-7 rounded-full flex items-center justify-center text-[10px] hover:bg-white/10 text-amber-300" title="${isPinned ? 'إلغاء التثبيت' : 'تثبيت'}">${isPinned ? '' : ''}</button>
+                            <button type="button" data-uid="${escapeHTML(c.targetUid)}" data-pinned="${isPinned ? '1' : '0'}" class="chat-pin-btn w-7 h-7 rounded-full flex items-center justify-center text-[10px] hover:bg-white/10 ${isPinned ? 'text-amber-300 bg-amber-500/15' : 'text-gray-400'}" title="${isPinned ? 'إلغاء التثبيت' : 'تثبيت'}"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg></button>
                             <button type="button" data-uid="${escapeHTML(c.targetUid)}" data-archived="${isArchived ? '1' : '0'}" class="chat-archive-btn w-7 h-7 rounded-full flex items-center justify-center text-[10px] hover:bg-white/10 text-cyan-300" title="${isArchived ? 'استعادة' : 'أرشفة'}">${isArchived ? '' : ''}</button>
                             <button type="button" data-uid="${escapeHTML(c.targetUid)}" class="chat-delete-btn w-7 h-7 rounded-full flex items-center justify-center text-[10px] hover:bg-rose-500/20 text-rose-300" title="حذف المحادثة"></button>
                         </div>
@@ -8132,7 +8123,21 @@ ${chUrl}`;
                     </div>
                 `;
             }).join('');
-            requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+            if (wasNearBottom) {
+                box.scrollTop = box.scrollHeight;
+                requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+                box.querySelectorAll('img').forEach(imgEl => {
+                    if (!imgEl.complete) {
+                        imgEl.addEventListener('load', () => {
+                            if ((box.scrollHeight - box.scrollTop - box.clientHeight) < 260) {
+                                box.scrollTop = box.scrollHeight;
+                            }
+                        }, { once: true });
+                    }
+                });
+            } else {
+                box.scrollTop = prevScrollTop;
+            }
         }
 
         window.copyPrivateMessageText = (msgId) => {
@@ -11961,7 +11966,7 @@ ${profileLink}`
                             <span class="w-5 h-5 rounded-full border ${isDone ? 'bg-emerald-500 border-emerald-400 text-white' : 'border-white/30 text-transparent'} flex items-center justify-center text-[10px] font-black"></span>
                             <span class="font-bold ${isDone ? 'line-through text-emerald-200' : 'text-white'}">${escapeHTML(h.title)}</span>
                         </button>
-                        <button type="button" onclick="window.deleteDailyHabit(${idx})" class="text-rose-300 text-[10px] font-bold px-1.5"></button>
+                        <button type="button" onclick="window.deleteDailyHabit(${idx})" class="text-rose-300 text-[10px] font-bold px-1.5">حذف</button>
                     </div>
                 `;
             }).join('');
@@ -14530,11 +14535,24 @@ ${res}`;
                 localVid.classList.remove('hidden');
                 if (avatarStage) avatarStage.classList.add('opacity-20');
             }
+            const remoteAudio = document.getElementById('nxl-remote-audio');
             nxlPc.ontrack = (ev) => {
-                if (remoteVid && ev.streams[0]) {
-                    remoteVid.srcObject = ev.streams[0];
-                    if (isVideo) remoteVid.classList.remove('hidden');
+                const stream = ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]);
+                if (remoteAudio) {
+                    remoteAudio.srcObject = stream;
+                    remoteAudio.play().catch(() => {});
                 }
+                if (remoteVid && isVideo) {
+                    remoteVid.srcObject = stream;
+                    remoteVid.classList.remove('hidden');
+                    remoteVid.play().catch(() => {});
+                }
+            };
+            nxlPc.onconnectionstatechange = () => {
+                const st = nxlPc?.connectionState;
+                const badge = document.getElementById('nxl-call-badge');
+                if (badge && st === 'connected') badge.innerText = 'متصل بجودة عالية';
+                if (st === 'failed' || st === 'closed') window.endNxlCall(true);
             };
             nxlPc.onicecandidate = (ev) => {
                 if (ev.candidate && callRefPath) {
@@ -14587,7 +14605,7 @@ ${res}`;
                         startCallTimer();
                     }
                     const peerCands = data.candidates?.[targetUid];
-                    if (peerCands && nxlPc) {
+                    if (peerCands && nxlPc && nxlPc.remoteDescription) {
                         Object.entries(peerCands).forEach(([cid, cand]) => {
                             if (!addedCands.has(cid)) {
                                 addedCands.add(cid);
@@ -14623,7 +14641,7 @@ ${res}`;
                     const val = snap.val();
                     if (!val || val.status === 'ended') { window.endNxlCall(true); return; }
                     const callerCands = val.candidates?.[d.callerUid];
-                    if (callerCands && nxlPc) {
+                    if (callerCands && nxlPc && nxlPc.remoteDescription) {
                         Object.entries(callerCands).forEach(([cid, cand]) => {
                             if (!addedCands.has(cid)) {
                                 addedCands.add(cid);
@@ -14815,6 +14833,60 @@ ${res}`;
                 });
             }
         })();
+
+    
+        /* ==================== 5 مميزات إضافية: فلاتر الرئيسية + تمرير الريلز التلقائي + التوفير الفائق + رنين المكالمات ==================== */
+        window.nxlHomeTypeFilter = 'all';
+        window.setNxlHomeTypeFilter = (mode, btn) => {
+            window.nxlHomeTypeFilter = mode || 'all';
+            document.querySelectorAll('.nxl-home-chip').forEach(b => {
+                b.classList.remove('bg-pink-500/30', 'border-pink-400/50', 'text-white');
+                b.classList.add('text-gray-300');
+            });
+            if (btn) {
+                btn.classList.add('bg-pink-500/30', 'border-pink-400/50', 'text-white');
+                btn.classList.remove('text-gray-300');
+            }
+            if (typeof allPostsCache !== 'undefined' && typeof renderPostsFeed === 'function') {
+                if (mode === 'saved') {
+                    currentFeedFilter = 'saved';
+                    renderPostsFeed(allPostsCache);
+                } else {
+                    currentFeedFilter = 'all';
+                    const sub = mode === 'media'
+                        ? allPostsCache.filter(p => Boolean(p.imageUrl))
+                        : (mode === 'text' ? allPostsCache.filter(p => !p.imageUrl) : allPostsCache);
+                    renderPostsFeed(sub);
+                }
+            }
+            triggerHaptic(8);
+        };
+
+        // Reels Auto-Advance when video ends
+        window.nxlReelsAutoAdvance = localStorage.getItem('nxl_reels_autonext') === '1';
+        document.getElementById('reels-feed-container')?.addEventListener('ended', (e) => {
+            if (!window.nxlReelsAutoAdvance) return;
+            const vid = e.target;
+            if (!vid || vid.tagName !== 'VIDEO') return;
+            const card = vid.closest('.snap-start');
+            const nextCard = card?.nextElementSibling;
+            if (nextCard) nextCard.scrollIntoView({ behavior: 'smooth' });
+        }, true);
+
+        // Low-Data / Battery Ultra Saver Mode
+        window.toggleUltraSaverMode = () => {
+            const on = localStorage.getItem('nxl_ultra_saver') === '1';
+            localStorage.setItem('nxl_ultra_saver', on ? '0' : '1');
+            document.body.classList.toggle('nxl-focus-mode', !on);
+            const aurora = document.getElementById('nxl-aurora-backdrop');
+            if (aurora) aurora.style.display = !on ? 'none' : 'block';
+            showToast(!on ? 'تم تفعيل وضع التوفير الفائق للبطارية والباقة' : 'تم إيقاف وضع التوفير الفائق');
+        };
+        if (localStorage.getItem('nxl_ultra_saver') === '1') {
+            document.body.classList.add('nxl-focus-mode');
+            const aurora = document.getElementById('nxl-aurora-backdrop');
+            if (aurora) aurora.style.display = 'none';
+        }
 
     </script>
 </body>
