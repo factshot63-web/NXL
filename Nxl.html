@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="image.png">
     <meta name="theme-color" content="#060609">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
@@ -38,7 +38,8 @@
             display: flex;
             flex-direction: column;
         }
-        .safe-top-bar { padding-top: calc(0.625rem + var(--safe-top)); }
+        .safe-top-bar { padding-top: calc(0.75rem + var(--safe-top)) !important; }
+        @media (display-mode: standalone) { .safe-top-bar { padding-top: max(calc(0.75rem + env(safe-area-inset-top, 0px)), 16px) !important; } }
         .safe-screen-top { padding-top: var(--safe-top); }
         .safe-bottom-bar { padding-bottom: calc(0.625rem + var(--safe-bottom)); }
         .signature-font { font-family: 'Aref Ruqaa', serif; }
@@ -957,13 +958,23 @@
             <!-- مؤشر السحب للتحديث -->
             <div id="home-ptr-indicator" class="hidden text-center py-2 text-[11px] font-bold text-pink-300"> جاري تحديث المنشورات...</div>
             <!-- شريط المنشورات -->
-            <div id="home-posts-feed" class="space-y-4"></div>
+            <div id="home-posts-feed" class="space-y-4">
+                <div class="liquid-glass rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full nxl-skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 w-1/3 rounded-full nxl-skeleton"></div><div class="h-2.5 w-1/4 rounded-full nxl-skeleton"></div></div></div>
+                    <div class="h-56 w-full rounded-2xl nxl-skeleton"></div>
+                    <div class="flex gap-3"><div class="h-7 w-16 rounded-full nxl-skeleton"></div><div class="h-7 w-16 rounded-full nxl-skeleton"></div></div>
+                </div>
+                <div class="liquid-glass rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full nxl-skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 w-2/5 rounded-full nxl-skeleton"></div><div class="h-2.5 w-1/5 rounded-full nxl-skeleton"></div></div></div>
+                    <div class="h-44 w-full rounded-2xl nxl-skeleton"></div>
+                </div>
+            </div>
         </section>
 
         <!-- 1.5 تبويب ريلزات NXL الحصري -->
         <section id="tab-reels" class="tab-content hidden relative max-w-md mx-auto h-[calc(100dvh-5.4rem)] bg-[#050508] overflow-hidden">
             <!-- شريط علوي زجاجي عائم خاص بـ NXL -->
-            <div class="absolute top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
+            <div style="top: calc(0.75rem + var(--safe-top));" class="absolute left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
                 <div class="pointer-events-auto flex items-center gap-1 bg-[#10101a]/80 backdrop-blur-xl border border-white/15 rounded-full p-1 shadow-lg">
                     <button type="button" id="reels-mode-algo" onclick="window.setReelsAlgoMode('algo')" class="px-2.5 py-1 rounded-full text-[10px] font-black gradient-bg text-white"> لك</button>
                     <button type="button" id="reels-mode-recent" onclick="window.setReelsAlgoMode('recent')" class="px-2.5 py-1 rounded-full text-[10px] font-bold text-gray-300">🆕 الأحدث</button>
@@ -976,7 +987,12 @@
             </div>
 
             <!-- حاوية الريلزات العمودية (Snap Scroll) -->
-            <div id="reels-feed-container" class="h-full w-full overflow-y-auto snap-y snap-mandatory custom-scrollbar"></div>
+            <div id="reels-feed-container" class="h-full w-full overflow-y-auto snap-y snap-mandatory custom-scrollbar">
+                <div class="h-full w-full flex flex-col justify-end p-5 space-y-3 bg-[#08080e]">
+                    <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-full nxl-skeleton"></div><div class="space-y-2 flex-1"><div class="h-3 w-1/3 rounded-full nxl-skeleton"></div><div class="h-2.5 w-1/2 rounded-full nxl-skeleton"></div></div></div>
+                    <div class="h-3 w-3/4 rounded-full nxl-skeleton"></div>
+                </div>
+            </div>
         </section>
 
         <!-- 2. تبويب الشات العام -->
@@ -2226,7 +2242,7 @@
 
     <!-- شاشة الشات الخاص -->
     <div id="private-chat-window" class="fixed inset-0 z-50 bg-[#060609] flex flex-col hidden">
-        <header class="bg-[#09090d]/95 backdrop-blur-md safe-top-bar pb-2.5 pt-2 px-3 border-b border-white/10 flex items-center justify-between shrink-0 gap-2">
+        <header class="bg-[#09090d]/95 backdrop-blur-md safe-top-bar pb-2.5 px-3 border-b border-white/10 flex items-center justify-between shrink-0 gap-2">
             <div class="flex items-center gap-2 min-w-0 flex-1">
                 <button id="close-private-chat" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white shrink-0" title="رجوع">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -13688,7 +13704,8 @@ ${res}`;
         const CLOUD_NAME = "mmwnaryk";
         const UPLOAD_PRESET = "nxl_reels";
 
-        const MAX_REEL_SIZE_MB = 40;
+        const MAX_RAW_REEL_SIZE_MB = 150;
+        const MAX_REEL_SIZE_MB = 48;
 
         function optimizeCloudinaryReelUrl(url) {
             const s = String(url || '');
@@ -13765,22 +13782,44 @@ ${res}`;
         }
 
         async function uploadReel(file) {
-            if (file.size > MAX_REEL_SIZE_MB * 1024 * 1024) {
-                throw new Error(`حجم الفيديو كبير جداً (الحد الأقصى ${MAX_REEL_SIZE_MB} ميجا للحفاظ على الباقة)`);
+            if (!file) throw new Error('لم يتم اختيار فيديو');
+            if (file.size > MAX_RAW_REEL_SIZE_MB * 1024 * 1024) {
+                throw new Error(`حجم الفيديو الأصلي كبير جداً (الحد الأقصى ${MAX_RAW_REEL_SIZE_MB} ميجا)`);
             }
+            window.showNxlLoader('جاري ضغط الفيديو لتوفير الباقة...');
             const compressedFile = await compressReelVideoClientSide(file);
+            if (compressedFile.size > MAX_REEL_SIZE_MB * 1024 * 1024) {
+                throw new Error(`حجم الفيديو بعد الضغط ما زال أكبر من ${MAX_REEL_SIZE_MB} ميجا، جرب فيديو أقصر`);
+            }
             const form = new FormData();
             form.append("file", compressedFile);
             form.append("upload_preset", UPLOAD_PRESET);
             form.append("folder", "nxl-reels");
 
-            const res = await fetch(
-                `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`,
-                { method: "POST", body: form }
-            );
-            const data = await res.json();
-            if (!data.secure_url) throw new Error(data?.error?.message || 'فشل رفع الفيديو إلى Cloudinary');
-            return optimizeCloudinaryReelUrl(data.secure_url);
+            return await new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`, true);
+                xhr.upload.onprogress = (e) => {
+                    if (e.lengthComputable) {
+                        const pct = Math.min(99, Math.round((e.loaded / e.total) * 100));
+                        window.showNxlLoader(`جاري رفع الريل: ${pct}%`);
+                    }
+                };
+                xhr.onload = () => {
+                    try {
+                        const data = JSON.parse(xhr.responseText || '{}');
+                        if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
+                            resolve(data.secure_url);
+                        } else {
+                            reject(new Error(data?.error?.message || 'فشل رفع الفيديو على سحابة NXL'));
+                        }
+                    } catch (_) {
+                        reject(new Error('استجابة غير صالحة من خادم الفيديو'));
+                    }
+                };
+                xhr.onerror = () => reject(new Error('تعذر الاتصال بخادم رفع الفيديو'));
+                xhr.send(form);
+            });
         }
 
         let allReelsList = [];
@@ -14662,6 +14701,120 @@ ${res}`;
                 triggerHaptic(30);
             });
         }, 2500);
+
+    
+        /* ==================== 5 مميزات إضافية: سرعة الريلز 2x + لايك مزدوج + سرعة الفويس + حفظ المسودات ==================== */
+        (function initNxlExtraNativeFeatures() {
+            // 1) Hold-to-2x Speed + Double-Tap Heart on Reels
+            const reelsBox = document.getElementById('reels-feed-container');
+            if (reelsBox) {
+                let holdTimer = null;
+                let lastTapTs = 0;
+                const speedBadge = document.createElement('div');
+                speedBadge.id = 'nxl-reel-2x-pill';
+                speedBadge.className = 'hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-3 py-1 rounded-full bg-black/75 border border-white/20 text-[11px] font-black text-white pointer-events-none';
+                speedBadge.innerText = '2x سرعة التشغيل';
+                document.body.appendChild(speedBadge);
+
+                reelsBox.addEventListener('pointerdown', (e) => {
+                    const vid = e.target.closest('video');
+                    if (!vid) return;
+                    clearTimeout(holdTimer);
+                    holdTimer = setTimeout(() => {
+                        vid.playbackRate = 2.0;
+                        speedBadge.classList.remove('hidden');
+                        triggerHaptic(8);
+                    }, 320);
+                });
+                const resetSpeed = () => {
+                    clearTimeout(holdTimer);
+                    reelsBox.querySelectorAll('video').forEach(v => { if (v.playbackRate !== 1) v.playbackRate = 1.0; });
+                    speedBadge.classList.add('hidden');
+                };
+                reelsBox.addEventListener('pointerup', resetSpeed);
+                reelsBox.addEventListener('pointercancel', resetSpeed);
+                reelsBox.addEventListener('click', (e) => {
+                    const vid = e.target.closest('video');
+                    if (!vid) return;
+                    const now = Date.now();
+                    if (now - lastTapTs < 280) {
+                        const card = vid.closest('[data-reel-id]');
+                        const rid = card?.dataset?.reelId;
+                        if (rid && typeof window.toggleReelLike === 'function') window.toggleReelLike(rid);
+                        triggerHaptic(12);
+                    }
+                    lastTapTs = now;
+                });
+            }
+
+            // 2) Voice Message Playback Speed Toggle (1x / 1.5x / 2x)
+            const msgBox = document.getElementById('private-messages-box');
+            if (msgBox) {
+                msgBox.addEventListener('click', (e) => {
+                    const audioEl = e.target.closest('audio');
+                    if (!audioEl) return;
+                    if (!audioEl.dataset.speedBound) {
+                        audioEl.dataset.speedBound = '1';
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'mt-1 px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-black text-pink-300 hover:bg-white/20';
+                        btn.innerText = 'السرعة: 1x';
+                        btn.onclick = (ev) => {
+                            ev.stopPropagation();
+                            const speeds = [1, 1.5, 2];
+                            const next = speeds[(speeds.indexOf(audioEl.playbackRate) + 1) % speeds.length] || 1;
+                            audioEl.playbackRate = next;
+                            btn.innerText = `السرعة: ${next}x`;
+                            triggerHaptic(6);
+                        };
+                        audioEl.parentElement?.appendChild(btn);
+                    }
+                });
+            }
+
+            // 3) Auto-Draft Recovery for Private Chat & Post Composer
+            const chatInput = document.getElementById('private-msg-input');
+            if (chatInput) {
+                chatInput.addEventListener('input', () => {
+                    if (!openChatTargetUid) return;
+                    const v = chatInput.value || '';
+                    if (v.trim()) localStorage.setItem('nxl_draft_chat_' + openChatTargetUid, v);
+                    else localStorage.removeItem('nxl_draft_chat_' + openChatTargetUid);
+                });
+            }
+            const origOpenChat = window.openPrivateChat;
+            if (typeof origOpenChat === 'function') {
+                window.openPrivateChat = async function(...args) {
+                    const res = await origOpenChat.apply(this, args);
+                    const uid = args[0];
+                    if (uid && chatInput) {
+                        const saved = localStorage.getItem('nxl_draft_chat_' + uid);
+                        if (saved && !chatInput.value) chatInput.value = saved;
+                    }
+                    return res;
+                };
+            }
+            const origSendPrivate = window.sendPrivateMessage;
+            if (typeof origSendPrivate === 'function') {
+                window.sendPrivateMessage = async function(...args) {
+                    const uid = openChatTargetUid;
+                    const res = await origSendPrivate.apply(this, args);
+                    if (uid && (!chatInput || !chatInput.value.trim())) {
+                        localStorage.removeItem('nxl_draft_chat_' + uid);
+                    }
+                    return res;
+                };
+            }
+            const postInput = document.getElementById('post-text-input');
+            if (postInput) {
+                const savedPost = localStorage.getItem('nxl_draft_post');
+                if (savedPost && !postInput.value) postInput.value = savedPost;
+                postInput.addEventListener('input', () => {
+                    if (postInput.value.trim()) localStorage.setItem('nxl_draft_post', postInput.value);
+                    else localStorage.removeItem('nxl_draft_post');
+                });
+            }
+        })();
 
     </script>
 </body>
