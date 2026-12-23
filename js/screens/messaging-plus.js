@@ -346,7 +346,7 @@ const editedVal=m.editedAt;const text=m.text;
          <div class="mx-sticker-grid">${arr(activePack.items).map(s =>
             `<button class="mx-sticker ${String(s).length > 3 ? "text-sticker" : ""}" data-action="x-sticker-send"
               data-id="${esc(chat.id)}" data-v="${esc(s)}" aria-label="ملصق ${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
-    const picker = mg.pickerOpen === false ? "" : `<section aria-label="منتقي الملصقات" style="margin-top:6px">
+    const picker = mg.pickerOpen !== true ? "" : `<section aria-label="منتقي الملصقات" style="margin-top:6px">
       <div class="mx-chip-row" role="tablist" aria-label="نوع المنتقي">
         ${[["emoji", "😀 إيموجي"], ["stickers", "💞 ملصقات"], ["gif", "🎞️ متحرك"]].map(([v, label]) =>
           `<button class="chip ${pickerTab === v ? "active" : ""}" role="tab" aria-selected="${pickerTab === v}"
@@ -427,44 +427,15 @@ const editedVal=m.editedAt;const text=m.text;
       ${editRaw ? bar("✏️ تعديل الرسالة:", first(byId[editRaw] && byId[editRaw].text, ""), "x-edit-cancel") : ""}
       ${fwdRaw ? bar("⤴ تحويل الرسالة:", first(byId[fwdRaw] && byId[fwdRaw].text, "اختار محادثة"), "x-forward-cancel") : ""}
 
-      <div style="display:flex;gap:8px;overflow-x:auto;padding:10px 16px 2px;scrollbar-width:none" role="toolbar" aria-label="أدوات المحادثة">
-        ${tool("x-attach", "📎", "إرفاق")}
-        ${tool("x-stickers", "😀", "ملصقات", mg.pickerOpen !== false)}
-        ${tool("x-voice-record", "🎙️", "صوت")}
-        ${tool("x-schedule", "🕐", "جدولة")}
-        ${tool("x-poll", "📊", "استطلاع")}
-        ${tool("x-disappearing", "⏳", "مختفية", !!disappearing, disappearing || "")}
-        ${tool("x-secret", "🔒", "سرية", secret)}
-        ${tool("x-chat-theme", "🎨", "الثيم: " + theme, false, theme)}
-        ${tool("x-ai-reply", "✨", "اقترح رد")}
-        <button class="chip" data-action="nav" data-route="aiassistant">✨ مساعد NXL</button>
-        ${tool("x-hearts", "💗", "قلوب")}
-        ${tool("x-love-note-chat", "💌", "رسالة حب")}
-        ${tool("x-contact", "ℹ️", "معلومات", false, chat.kind)}
-      </div>
 
-      <details style="margin:8px 16px 0"><summary class="bold" style="cursor:pointer">📊 استطلاع جديد · 🕐 جدولة رسالة</summary>
-        <form id="x-poll-form" data-id="${esc(chat.id)}" style="display:grid;gap:8px;margin-top:10px">
-          <input class="input" id="x-poll-question" name="question" placeholder="سؤال الاستطلاع…" required>
-          <input class="input" id="x-poll-opt1" name="opt1" placeholder="اختيار ١" required>
-          <input class="input" id="x-poll-opt2" name="opt2" placeholder="اختيار ٢" required>
-          <input class="input" id="x-poll-opt3" name="opt3" placeholder="اختيار ٣ (اختياري)">
-          <button class="btn btn-primary" type="submit" data-action="x-poll-create" data-id="${esc(chat.id)}">إنشاء الاستطلاع</button>
-        </form>
-        <form id="x-schedule-form" data-id="${esc(chat.id)}" style="display:grid;gap:8px;margin-top:14px">
-          <input class="input" id="x-schedule-input" name="text" placeholder="نص الرسالة المجدولة…" required>
-          <input class="input" id="x-schedule-at" name="at" type="datetime-local" required>
-          <button class="btn" type="submit" data-action="x-schedule-add" data-id="${esc(chat.id)}">جدولة الرسالة</button>
-        </form>
-      </details>
-
-      <form class="composer" id="x-chat-form" data-id="${esc(chat.id)}" data-kind="${chat.kind}" data-room="${esc(chat.roomId||"")}">
+      <form class="composer v61-composer" id="x-chat-form" data-id="${esc(chat.id)}" data-kind="${chat.kind}" data-room="${esc(chat.roomId||"")}">
+        <button class="v61-plus" type="button" data-v61="plus" data-id="${esc(chat.id)}" data-v="${chat.kind}" aria-label="المزيد">＋</button>
         <input class="input" id="x-chat-input" name="text" autocomplete="off" style="flex:1"
           placeholder="${secret ? "رسالة سرية… 🔒" : disappearing ? "رسالة هتختفي… ⏳" : "اكتب رسالة…"}"
           value="${esc(first(obj(mg.draft)[chat.id], mg.editText, ""))}">
-        <button class="btn btn-primary" type="submit" data-action="x-send" data-id="${esc(chat.id)}" aria-label="إرسال">${icon("send")}</button>
+        <button class="v61-mic" type="button" data-action="x-voice-record" data-id="${esc(chat.id)}" aria-label="تسجيل صوتي">🎙️</button>
+        <button class="v61-send" type="submit" data-action="x-send" data-id="${esc(chat.id)}" aria-label="إرسال" hidden>${icon("send")}</button>
       </form>
-      <div class="mx-note-box">اسحب الرسالة للرد، ودوس مطولًا أو ⋯ للخيارات. المكالمات صوت وفيديو حقيقية، والفويس بيتسجل ويتبعت على حسابك.</div>
     </div>`;
   };
 })();

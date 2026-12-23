@@ -408,7 +408,7 @@ NXL.backend = (() => {
       return true;},
     async createPost({text,caption,imageUrl="",moodTag="",bgStyle="",poll=null,music=null,collabWith=null}={}){
       needUser();const body=String(text||caption||"").trim();
-      if(!body&&!imageUrl)throw new Error("اكتب حاجة الأول");
+      if(!body&&!imageUrl&&!music)throw new Error("اكتب حاجة أو اختر صورة أو أغنية الأول");
       const r=await fns.push(fns.ref(db,"posts"),{userId:user.uid,nickname:NXL.me.name,
         username:NXL.me.username||"",privateGender:NXL.me.raw?.privateGender||"male",
         isVerified:!!NXL.me.verified,verifiedTitle:NXL.me.verified?(NXL.me.verifiedTitle||"NXL-V"):"",
@@ -417,7 +417,7 @@ NXL.backend = (() => {
       if(collabWith)for(const uid of collabWith)pushActivity(uid,"collab","دعاك لمنشور تعاوني 🤝",{forceVisible:true,postId:r.key});
       return r.key;},
     async createStory({caption="",imageUrl="",music=null}={}){needUser();
-      if(!imageUrl)throw new Error("اختر صورة للاستوري الأول");
+      if(!imageUrl&&!music)throw new Error("اختر صورة أو أغنية للاستوري الأول");
       const r=await fns.push(fns.ref(db,"stories"),{userId:user.uid,
         nickname:NXL.me.name||"مستخدم",username:NXL.me.username||"",
         avatarUrl:NXL.me.avatarUrl||"",imageUrl,caption,music,views:{},reactions:{},

@@ -24,7 +24,7 @@ NXL.screens.oldnxl = () => {
       <div class="stat-card"><b>👑 ${NXL.me.vip ? "VIP" : "—"}</b><span class="muted small">العضوية</span></div>
     </div>
     <a class="list-row" href="game.html"><span class="grow bold">🎮 صالة ألعاب NXL</span><span>›</span></a>
-    <a class="list-row" href="admin.html"><span class="grow bold">🛡️ مركز القيادة والتحكم (أدمن)</span><span>›</span></a>
+    ${(NXL.me.raw&&(NXL.me.raw.isAdmin||NXL.me.raw.admin||NXL.me.raw.role==="admin"))?`<a class="list-row" href="admin.html"><span class="grow bold">🛡️ مركز القيادة والتحكم (أدمن)</span><span>›</span></a>`:""}
     <button class="list-row" data-action="nav" data-route="saraha"><span class="grow bold">🤫 صراحة سرية</span><span>›</span></button>
     <div class="card" style="margin:12px 0"><div class="bold" style="margin-bottom:10px">🎁 إرسال عملات</div>
       <form id="coin-gift-form" style="display:grid;gap:8px">

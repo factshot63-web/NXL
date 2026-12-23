@@ -1,7 +1,7 @@
 /* Hash router + topbar/bottomnav chrome per route. */
 NXL.router = (() => {
   let current = "home", param = null;
-  const navItems = [["home","home"],["reels","reels"],["create","create"],["explore","search"],["profile","user"]];
+  const navItems = [["home","home","الرئيسية"],["reels","reels","ريلز"],["global","comment","عام"],["explore","search","استكشف"],["messages","send","شاتاتي"],["profile","user","ملفي"]];
   function chrome(){
     const {icon,esc} = NXL.ui, st=NXL.state.get();
     const unreadMsgs=(NXL.messages||[]).reduce((a,m)=>a+(Number(m.unread)||0),0);
@@ -15,16 +15,17 @@ NXL.router = (() => {
         <button class="icon-btn" data-action="open-menu" aria-label="القائمة">${icon("menu")}</button>`;
     } else if (current==="home"){
       top.innerHTML = `<img class="top-logo" src="image.png" alt="NXL"><div class="logo grad-text">NXL</div><button class="chip" data-action="nav" data-route="aiassistant">✨ مساعد NXL</button><div class="spacer"></div>
+        <button class="icon-btn" data-action="nav" data-route="create" aria-label="إنشاء منشور أو قصة">${icon("create")}</button>
         <button class="icon-btn" data-action="nav" data-route="activity" aria-label="الإشعارات">${icon("heart")}${badge(unreadNotifs)}</button>
-        <button class="icon-btn" data-action="nav" data-route="messages" aria-label="الرسائل">${icon("send")}${badge(unreadMsgs)}</button>`;
+        <button class="icon-btn" data-action="nav" data-route="messages" aria-label="شاتاتي">${icon("send")}${badge(unreadMsgs)}</button>`;
     } else {
-      const titles={reels:"الريلز",explore:"اكتشف",create:"إنشاء",messages:"الرسائل",activity:"الإشعارات",couple:"مساحتنا ❤️",surprises:"مفاجآت ✨",chat:"محادثة",login:"حساب NXL",channels:"القنوات",communities:"المجتمعات",groups:"المجموعات",bots:"البوتات والتطبيقات المصغرة",calls:"المكالمات",status:"الحالة",saved:"الرسائل المحفوظة",broadcast:"قوائم البث",secretchat:"محادثة سرية",closefriends:"الأصدقاء المقربون",notes:"الملحوظات",live:"بث مباشر",collab:"منشور مشترك",remix:"ريمكس ودويتو",storystickers:"ملصقات القصص",highlightsedit:"تعديل المميزة",insights:"الرؤى",verification:"التوثيق",broadcastchannel:"قناة بث",nxlplus:"NXL بلس ✨",couplechannel:"قناتنا الخاصة",calendar:"تقويمنا",wallet:"محفظة الشركاء",vault:"خزنة الذكريات",saraha:"صراحة",discovery:"اكتشاف التوافق",safedate:"أمان الموعد",health:"صحة العلاقة",aiassistant:"مساعد NXL الذكي",sharing:"مشاركة الشريك",streakrewards:"مكافآت السلسلة",oldnxl:"NXL الأصلي 🪙",radio:"راديو مزاج NXL 🎧",legacy:"NXL الأصلي كله 🕰️"};
+      const titles={reels:"الريلز",explore:"اكتشف",create:"إنشاء",messages:"شاتاتي",global:"الشات العام 🌐",activity:"الإشعارات",couple:"مساحتنا ❤️",surprises:"مفاجآت ✨",chat:"محادثة",login:"حساب NXL",channels:"القنوات",communities:"المجتمعات",groups:"المجموعات",bots:"البوتات والتطبيقات المصغرة",calls:"المكالمات",status:"الحالة",saved:"الرسائل المحفوظة",broadcast:"قوائم البث",secretchat:"محادثة سرية",closefriends:"الأصدقاء المقربون",notes:"الملحوظات",live:"بث مباشر",collab:"منشور مشترك",remix:"ريمكس ودويتو",storystickers:"ملصقات القصص",highlightsedit:"تعديل المميزة",insights:"الرؤى",verification:"التوثيق",broadcastchannel:"قناة بث",nxlplus:"NXL بلس ✨",couplechannel:"قناتنا الخاصة",calendar:"تقويمنا",wallet:"محفظة الشركاء",vault:"خزنة الذكريات",saraha:"صراحة",discovery:"اكتشاف التوافق",safedate:"أمان الموعد",health:"صحة العلاقة",aiassistant:"مساعد NXL الذكي",sharing:"مشاركة الشريك",streakrewards:"مكافآت السلسلة",oldnxl:"NXL الأصلي 🪙",radio:"راديو مزاج NXL 🎧",legacy:"NXL الأصلي كله 🕰️"};
       top.innerHTML = `<button class="icon-btn" data-action="nav" data-route="home" aria-label="رجوع">${icon("back")}</button>
         <div class="bold" style="font-size:1.05rem">${titles[current]||"NXL"}</div><div class="spacer"></div>
         <button class="icon-btn" data-action="open-menu" aria-label="القائمة">${icon("menu")}</button>`;
     }
-    document.getElementById("bottomnav").innerHTML = navItems.map(([r,ic])=>
-      `<button class="nav-btn ${current===r?"active":""}" data-action="nav" data-route="${r}" aria-label="${r}">${icon(ic,current===r)}</button>`).join("");
+    document.getElementById("bottomnav").innerHTML = navItems.map(([r,ic,label])=>
+      `<button class="nav-btn ${current===r||(r==="messages"&&current==="chat")?"active":""}" data-action="nav" data-route="${r}" aria-label="${label}">${icon(ic,current===r)}<span class="nav-label">${label}</span>${r==="messages"?badge(unreadMsgs):""}</button>`).join("");
   }
   function go(route,p){
     current=route; param=p||null;

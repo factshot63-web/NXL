@@ -165,12 +165,12 @@
         const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
       try{ toast("بيتنشر على NXL…");
         if(kind==="reel"){ if(!file)throw new Error("اختر فيديو الأول");
-          await NXL.backend.uploadReel(file,caption,val("create-category")||""); NXL.router.go("reels"); }
-        else if(kind==="story"){ const imageUrl=await readData(); if(!imageUrl)throw new Error("اختر صورة الأول");
-          await NXL.backend.createStory({caption,imageUrl}); NXL.router.go("home"); }
+          await NXL.backend.uploadReel(file,caption,val("create-category")||"",{music:window.__nxlCreateMusic||null}); NXL.router.go("reels"); }
+        else if(kind==="story"){ const imageUrl=await readData(); if(!imageUrl&&!window.__nxlCreateMusic)throw new Error("اختر صورة أو أغنية الأول");
+          await NXL.backend.createStory({caption,imageUrl,music:window.__nxlCreateMusic||null}); NXL.router.go("home"); }
         else { const imageUrl=file?await readData():"";
-          await NXL.backend.createPost({text:caption,imageUrl,bgStyle:S.surprises.bgStyle||""}); NXL.router.go("home"); }
-        toast("اتنشر على NXL 🎉");
+          await NXL.backend.createPost({text:caption,imageUrl,music:window.__nxlCreateMusic||null,bgStyle:S.surprises.bgStyle||""}); NXL.router.go("home"); }
+        window.__nxlCreateMusic=null; toast("اتنشر على NXL 🎉");
       }catch(err){toast(err.message||"ما اتنشرش، حاول تاني");} }
     else if(f.id==="edit-form"){ if(needLogin())return;
       try{await NXL.backend.updateProfile({name:val("name-input"),bio:val("bio-input"),avatarUrl:val("avatar-input")});

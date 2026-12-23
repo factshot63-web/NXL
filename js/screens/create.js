@@ -10,10 +10,12 @@ NXL.screens.create = () => {
   </div>
   <form class="section" id="create-form" data-kind="${kind}">
     <label class="bold" style="display:block;margin-bottom:8px">${kind==="post"?"نص المنشور":kind==="reel"?"وصف الريل":"وصف القصة"}</label>
-    <textarea class="input" id="create-caption" placeholder="اكتب حاجة من قلبك…" maxlength="500" ${kind==="post"?"required":""}>${esc(localStorage.getItem("nxl_draft_post")||"")}</textarea>
+    <textarea class="input" id="create-caption" placeholder="اكتب حاجة من قلبك…" maxlength="500">${esc(localStorage.getItem("nxl_draft_post")||"")}</textarea>
     <label class="bold" style="display:block;margin:16px 0 8px">${kind==="reel"?"ملف الفيديو":"الصورة"}</label>
-    <input class="input" id="create-file" type="file" accept="${kind==="reel"?"video/*":"image/*"}" ${kind==="post"?"": "required"}>
+    <input class="input" id="create-file" type="file" accept="${kind==="reel"?"video/*":"image/*"}">
     ${kind==="reel"?`<input class="input" id="create-category" placeholder="تصنيف الريل (اختياري)" style="margin-top:10px">`:""}
+    <button class="ai-chip" type="button" data-v61="create-music" style="margin-top:12px">🎵 أضف أغنية من iTunes</button>
+    <div id="v61-create-music"></div>
     <button class="ai-chip" type="button" data-action="x-ai-caption" style="margin-top:12px">✨ كابشن بمساعد NXL</button>
     <button class="btn btn-primary btn-block" style="margin-top:18px" type="submit">نشر ${labels[kind]} على NXL</button>
     <p class="muted small" style="margin-top:10px;text-align:center">بيتنشر على حسابك الحقيقي في قاعدة NXL</p>
