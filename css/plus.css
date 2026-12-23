@@ -1,0 +1,19 @@
+/* NXL Plus layer — compact, matches base sizes */
+#nxl-plus-sheet{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center}
+#nxl-plus-sheet.hidden{display:none}
+.nxl-plus-panel{width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:#14141f;border:1px solid rgba(255,255,255,.14);border-radius:22px 22px 0 0;padding:14px;color:#fff;font-family:Cairo,sans-serif}
+.nxl-plus-panel h3{font-size:15px;font-weight:900;margin:0}
+.nxl-plus-sub{font-size:11px;color:#9ca3af;margin:2px 0 10px}
+.nxl-plus-row{display:flex;gap:8px;margin:8px 0}
+.nxl-plus-in{flex:1;min-width:0;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:8px 12px;font-size:12px;color:#fff;outline:none}
+.nxl-plus-btn{background:linear-gradient(135deg,#ff2a85,#ff7300);border:none;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:900;color:#fff;cursor:pointer;white-space:nowrap}
+.nxl-plus-ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 12px;font-size:11px;font-weight:800;color:#fff;cursor:pointer}
+.nxl-plus-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px 12px;margin:8px 0;font-size:12px}
+.nxl-plus-card b{font-size:12.5px}
+.nxl-plus-meta{font-size:10px;color:#9ca3af}
+.nxl-plus-empty{text-align:center;color:#9ca3af;font-size:12px;padding:18px 0}
+.nxl-plus-msgs{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow-y:auto;padding:6px 2px}
+.nxl-plus-msg{align-self:flex-start;background:rgba(255,255,255,.09);border-radius:14px;padding:6px 10px;font-size:12px;max-width:80%}
+.nxl-plus-msg.me{align-self:flex-end;background:linear-gradient(135deg,#ff2a85,#ff7300)}
+.nxl-plus-toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:12.5px;font-weight:700}
+.nxl-plus-toggle input{width:18px;height:18px;accent-color:#ff2a85}
