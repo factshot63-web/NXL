@@ -2,7 +2,7 @@
    removed on activate; localStorage/IndexedDB user data is never touched by SW. */
 /* NXL service worker — adapted from GitHub main sw.js (cache v58 lineage).
    Same idea: core assets cached, live data/AI always network. */
-const CACHE_NAME = 'nxl-ultimate-cache-v58-meta';
+const CACHE_NAME = 'nxl-ultimate-cache-v59-meta';
 const CORE_ASSETS = [
   './',
   './Nxl.html',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   './css/mega.css',
   './css/premium.css',
   './css/refine.css',
+  './css/repair-v59.css',
   './css/screens.css',
   './css/tokens.css',
   './firebase-messaging-sw.js',
@@ -34,6 +35,7 @@ const CORE_ASSETS = [
   './js/firebase-config.js',
   './js/github-extras.js',
   './js/legacy.js',
+  './js/repair-v59.js',
   './js/router.js',
   './js/screens/activity.js',
   './js/screens/couple.js',
