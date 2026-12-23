@@ -1,0 +1,42 @@
+/* v60 notes strip + bubble modal (Instagram-style, old NXL design) */
+.nv60-wrap{padding:10px 16px 4px}
+.nv60-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.nv60-strip{display:flex;gap:14px;overflow-x:auto;padding:16px 2px 8px;scrollbar-width:none}
+.nv60-strip::-webkit-scrollbar{display:none}
+.nv60-card{background:none;border:0;color:inherit;display:flex;flex-direction:column;align-items:center;
+  width:76px;flex-shrink:0;cursor:pointer;padding:0;font:inherit}
+.nv60-bubble{position:relative;background:#1b1b2b;border:1px solid rgba(255,255,255,.2);color:#d1d5db;
+  font-size:9.5px;font-weight:700;padding:6px 10px;border-radius:16px;margin-bottom:8px;max-width:80px;
+  text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv60-bubble.active{border-color:rgba(244,114,182,.6);color:#fff}
+.nv60-bubble.song{border-color:rgba(236,72,153,.55)}
+.nv60-bubble i{position:absolute;bottom:-4px;inset-inline-end:12px;width:8px;height:8px;border-radius:50%;
+  background:#1b1b2b;border-bottom:1px solid rgba(255,255,255,.2);border-inline-end:1px solid rgba(255,255,255,.2)}
+.nv60-artist{display:block;font-size:8px;color:#f9a8d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv60-av{position:relative;display:inline-flex;padding:2px;border-radius:50%;background:rgba(255,255,255,.18)}
+.nv60-av.song{background:linear-gradient(135deg,#ff2a85,#ff7300)}
+.nv60-plus{position:absolute;bottom:-2px;inset-inline-start:-2px;width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(135deg,#ff2a85,#ff7300);color:#fff;font-size:11px;display:flex;
+  align-items:center;justify-content:center;border:2px solid #060609}
+.nv60-name{font-size:10px;font-weight:700;margin-top:5px;max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv60-composer{display:flex;gap:8px;align-items:center;margin:8px 0}
+.nv60-composer input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+  border-radius:999px;padding:10px 14px;color:inherit;font:inherit;font-size:13px;outline:none}
+.nv60-composer input:focus{border-color:#ec4899}
+.nv60-selected,.nv60-track,.nv60-songrow{display:flex;align-items:center;gap:10px;width:100%;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:16px;
+  padding:8px;margin:6px 0;color:inherit;font:inherit;text-align:start}
+.nv60-selected img,.nv60-track img,.nv60-songrow img{width:40px;height:40px;border-radius:12px;object-fit:cover;flex-shrink:0}
+.nv60-modal{text-align:center}
+.nv60-big-bubble{position:relative;display:inline-block;background:#1b1b2b;border:1px solid rgba(244,114,182,.6);
+  color:#fff;font-weight:800;padding:14px 20px;border-radius:24px;max-width:90%;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.nv60-big-bubble i{position:absolute;bottom:-5px;inset-inline-end:24px;width:10px;height:10px;border-radius:50%;
+  background:#1b1b2b;border-bottom:1px solid rgba(244,114,182,.6);border-inline-end:1px solid rgba(244,114,182,.6)}
+.nv60-owner{display:flex;align-items:center;gap:12px;justify-content:center;margin:16px 0 8px;text-align:start}
+.nv60-sec{font-weight:900;color:#fbcfe8;margin:16px 0 8px;text-align:start}
+.nv60-lover{display:flex;justify-content:space-between;background:rgba(0,0,0,.35);
+  border-radius:12px;padding:9px 12px;margin:6px 0;font-size:13px}
+.nv60-actions{display:flex;gap:8px;align-items:center;margin-top:14px}
+.nv60-actions input{flex:1;min-width:0;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);
+  border-radius:999px;padding:10px 14px;color:inherit;font:inherit;font-size:13px;outline:none}
+.nv60-actions input:focus{border-color:#ec4899}
