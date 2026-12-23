@@ -2,7 +2,7 @@
    removed on activate; localStorage/IndexedDB user data is never touched by SW. */
 /* NXL service worker — adapted from GitHub main sw.js (cache v55 lineage).
    Same idea: core assets cached, live data/AI always network. */
-const CACHE_NAME = 'nxl-ultimate-cache-v56-meta';
+const CACHE_NAME = 'nxl-ultimate-cache-v57-meta';
 const CORE_ASSETS = [
   './', './index.html', './Nxl.html', './manifest.json', './image.png', './assets/image.png',
   './css/tokens.css', './css/base.css', './css/layout.css', './css/components.css',
@@ -10,7 +10,7 @@ const CORE_ASSETS = [
   './css/premium.css', './css/github.css',
   './js/data.js', './js/data-mega.js', './js/firebase-config.js', './js/state.js',
   './js/components/ui.js', './js/backend.js', './js/ai.js', './js/github-extras.js',
-  './js/router.js', './js/app.js',
+  './js/legacy.js', './js/router.js', './js/app.js',
   'https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@300;400;600;700;900&display=swap',
   'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js',
   'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js',

@@ -18,6 +18,8 @@ NXL.openMenu = () => {
         <span class="grow bold">${t}</span>${icon("back")}</button>`).join("")}
     <div class="menu-group">الحساب</div>
     <button class="list-row" data-action="nav" data-route="oldnxl"><span class="grow bold">🪙 عملاتي والألعاب والأدمن</span></button>
+    <button class="list-row" data-action="nav" data-route="radio"><span class="grow bold">🎧 راديو مزاج NXL والإشعارات</span></button>
+    <button class="list-row" data-action="nav" data-route="legacy"><span class="grow bold">🕰️ كل مميزات NXL الأصلي</span></button>
     <button class="list-row" data-action="switch-account">${icon("swap")}<span class="grow bold">تبديل الحساب</span></button>
     <button class="list-row" data-action="logout" style="color:#ff4d6d">${icon("logout")}<span class="grow bold">تسجيل الخروج</span></button>`);
 };
