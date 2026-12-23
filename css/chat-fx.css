@@ -1,0 +1,38 @@
+/* Chat experience FX: swipe reply, long-press, bursts, typing, ticks, themes */
+.msg-bubble{position:relative;transition:transform .25s var(--spring);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.msg-bubble.swiping{transition:none}
+.msg-bubble .swipe-hint{position:absolute;top:50%;inset-inline-end:-34px;transform:translateY(-50%) scale(.6);opacity:0;transition:all .2s;font-size:1.1rem}
+.msg-bubble.swipe-ready .swipe-hint{opacity:1;transform:translateY(-50%) scale(1.15)}
+.msg-bubble.pinned{outline:2px solid var(--amber);outline-offset:2px}
+.msg-bubble.starred::after{content:"⭐";position:absolute;top:-9px;inset-inline-start:-6px;font-size:.75rem}
+.msg-bubble.found{outline:2px solid var(--pink);outline-offset:2px}
+.quote-bar{margin:0 16px;padding:10px 14px;border-inline-start:4px solid var(--pink);background:var(--surface2);border-radius:12px;display:flex;gap:10px;align-items:center;font-size:.88rem}
+.ticks{display:inline-block;margin-inline-start:6px;font-size:.72rem;letter-spacing:-3px;color:rgba(255,255,255,.75)}
+.ticks.seen{color:#53bdeb;animation:tick-pop .45s var(--spring)}
+@keyframes tick-pop{0%{transform:scale(.4)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+.typing{display:inline-flex;gap:5px;padding:13px 16px;background:var(--surface2);border-radius:20px;align-self:flex-end}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:typing-bounce 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes typing-bounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+.reaction-row{display:flex;gap:4px;margin-top:-4px}
+.reaction-row span{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:.8rem;animation:pop .3s var(--spring)}
+.hearts-burst{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
+.hearts-burst span{position:absolute;bottom:-40px;animation:heart-rise 2.6s ease-in forwards}
+@keyframes heart-rise{0%{transform:translateY(0) scale(.6) rotate(0);opacity:0}12%{opacity:1}100%{transform:translateY(-105dvh) scale(1.25) rotate(24deg);opacity:0}}
+.voice-wave{display:inline-flex;align-items:center;gap:2.5px;vertical-align:middle;margin:0 8px}
+.voice-wave i{width:3px;border-radius:3px;background:currentColor;opacity:.85}
+.voice-wave.playing i{animation:wave-dance .7s ease-in-out infinite alternate}
+@keyframes wave-dance{from{transform:scaleY(.45)}to{transform:scaleY(1.15)}}
+.chat-theme-وردي{background:radial-gradient(circle at 85% 8%,rgba(255,46,126,.20),transparent 42%),radial-gradient(circle at 8% 92%,rgba(255,122,24,.16),transparent 42%)}
+.chat-theme-ليلي{background:radial-gradient(circle at 80% 0%,rgba(123,47,247,.28),transparent 45%),linear-gradient(180deg,rgba(10,8,32,.55),transparent)}
+.chat-theme-قلوب{background-image:radial-gradient(rgba(255,46,126,.14) 2px,transparent 2.6px);background-size:34px 34px}
+.chat-theme-هادي{background:linear-gradient(180deg,rgba(83,189,235,.10),rgba(46,204,150,.08))}
+.streak-flame{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#ff7a18,#ff2e7e);color:#fff;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800;animation:flame-flicker 1.6s ease-in-out infinite}
+@keyframes flame-flicker{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.mood-chip{display:inline-flex;gap:5px;align-items:center;background:var(--chip);border-radius:999px;padding:4px 11px;font-size:.78rem;font-weight:700}
+.poll-bar{height:9px;border-radius:99px;background:var(--chip);overflow:hidden;margin:5px 0 10px}
+.poll-bar i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .6s var(--spring)}
+.sticker-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sticker-grid button{font-size:1.9rem;padding:10px 0;border-radius:14px;background:var(--surface2);transition:transform .18s var(--spring)}
+.sticker-grid button:active{transform:scale(.88)}
+@media (prefers-reduced-motion:reduce){.typing i,.streak-flame,.voice-wave.playing i{animation:none}}

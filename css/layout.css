@@ -1,0 +1,19 @@
+.app{max-width:520px;margin:0 auto;min-height:100dvh;position:relative;background:var(--bg2);box-shadow:var(--shadow)}
+@media(min-width:900px){.app{max-width:560px;border-inline:1px solid var(--border)}}
+.topbar{position:sticky;top:0;z-index:40;height:calc(var(--top-h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;display:flex;align-items:center;gap:12px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--border)}
+.topbar .spacer{flex:1}
+.logo{font-size:1.55rem;font-weight:900;letter-spacing:.5px}
+.icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;position:relative;transition:transform .18s var(--spring),background .2s}
+.icon-btn:hover{background:var(--chip)} .icon-btn:active{transform:scale(.88)}
+.icon-btn svg{width:25px;height:25px}
+.badge{position:absolute;top:4px;inset-inline-end:4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--grad);color:#fff;font-size:.66rem;font-weight:800;display:grid;place-items:center}
+.screen{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);min-height:calc(100dvh - var(--top-h))}
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);z-index:40;display:flex;justify-content:space-around;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--glass);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-top:1px solid var(--border)}
+@media(min-width:900px){.bottomnav{width:560px}}
+.nav-btn{width:52px;height:48px;border-radius:16px;display:grid;place-items:center;color:var(--muted);transition:all .2s var(--spring);position:relative}
+.nav-btn svg{width:27px;height:27px}
+.nav-btn.active{color:var(--text);transform:translateY(-3px)}
+.nav-btn.active::after{content:"";position:absolute;bottom:2px;width:22px;height:3px;border-radius:99px;background:var(--grad)}
+.nav-btn:active{transform:scale(.88)}
+.section{padding:16px}
+.section-title{font-size:1.05rem;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}

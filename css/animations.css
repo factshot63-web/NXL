@@ -1,0 +1,10 @@
+@keyframes fade{from{opacity:0}}
+@keyframes sheet-up{from{transform:translate(-50%,60px);opacity:0}}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+@keyframes toast-in{from{transform:translateY(16px) scale(.94);opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes screen-in{from{opacity:0;transform:translateY(14px)}}
+@keyframes heart-burst{0%{transform:scale(.4);opacity:0}45%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+.screen>*{animation:screen-in .4s var(--ease) both}
+.burst{animation:heart-burst .45s var(--spring)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

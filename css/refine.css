@@ -1,0 +1,98 @@
+/* Visual/layout refinement 2026-12-23 — Mohamed approved shape/placement changes for the better.
+   Additive layer only: no feature, data path, AI route, logo, or identity change. */
+
+/* Hierarchy & rhythm */
+body{line-height:1.55;letter-spacing:.1px}
+.section{padding:20px 16px}
+.section-title{font-size:1.12rem;letter-spacing:.2px}
+.section-title::before{content:"";width:4px;height:20px;border-radius:99px;background:var(--grad);flex:none}
+.card{border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.btn{border-radius:999px;padding:12px 20px}
+.chip{padding:9px 17px}
+.chip.active{box-shadow:0 8px 22px rgba(255,46,126,.35)}
+.input{border-radius:16px}
+.input:focus{box-shadow:0 0 0 3px rgba(255,46,126,.22)}
+
+/* Floating pill bottom nav (modern Instagram-style), easier thumb reach */
+.bottomnav{bottom:calc(10px + env(safe-area-inset-bottom));width:min(492px,calc(100% - 24px));
+  border-radius:30px;border:1px solid var(--border);box-shadow:0 18px 44px rgba(0,0,0,.42);
+  padding:7px 12px}
+@media(min-width:900px){.bottomnav{width:532px}}
+.nav-btn{width:56px;height:50px;border-radius:20px}
+.nav-btn.active{background:var(--grad-soft)}
+.screen{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 34px)}
+.toast-root{bottom:calc(var(--nav-h) + 36px)}
+.composer{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 22px);margin:0 12px;border-radius:26px;
+  border:1px solid var(--border);box-shadow:0 14px 36px rgba(0,0,0,.35)}
+
+/* Top bar: slimmer, logo presence */
+.topbar{padding-inline:18px}
+.logo{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.icon-btn{width:44px;height:44px}
+
+/* Stories: bigger tap target, clearer ring */
+.stories{gap:18px;padding:18px 16px 12px}
+.story .avatar{width:66px;height:66px}
+.story{font-size:.76rem;font-weight:600}
+
+/* Home banners: two compact tiles side by side instead of stacked full-width */
+.home-tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:6px 16px 12px}
+.home-tiles .couple-banner{margin:0;width:100%;padding:16px 14px;border-radius:22px;flex-direction:column;align-items:flex-start;gap:8px;min-height:118px}
+.home-tiles .couple-banner b{font-size:1.02rem}
+.home-tiles .couple-banner small{line-height:1.55;opacity:.92}
+.account-strip{margin:0 16px 16px;padding:12px 16px;border-radius:18px}
+
+/* Feed: inset rounded media cards, calmer separators */
+.post{border-bottom:0;margin-bottom:22px}
+.post-head{padding:4px 18px 11px}
+.post-media{width:calc(100% - 24px);margin:0 auto;border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.28)}
+.post-actions{padding:8px 16px 0}
+.post-meta{padding:2px 20px;line-height:1.7}
+
+/* Explore grid: breathing room + rounded tiles */
+.grid{gap:3px;padding:0 3px}
+.grid .media{border-radius:10px}
+.search-bar{border-radius:999px;margin:14px 16px 12px}
+.chips-row{padding-bottom:16px}
+
+/* Profile: stronger hierarchy like the reference screenshot */
+.profile-top{gap:24px;padding:22px 20px 10px}
+.profile-top .avatar-ring .avatar{width:94px;height:94px}
+.stats b{font-size:1.22rem}
+.stats span{font-size:.82rem}
+.profile-bio{padding:10px 20px;line-height:1.75}
+.dashboard{border-radius:20px;margin:14px 16px;padding:17px}
+.profile-actions{gap:10px;padding:6px 16px 16px}
+.profile-actions .btn{min-height:46px}
+.profile-actions .icon-square{flex:0 0 52px;padding:0;font-size:1.05rem}
+.highlights{gap:20px;padding:6px 20px 18px}
+.highlight .avatar{width:64px;height:64px}
+.tabs{position:sticky;top:calc(var(--top-h) + env(safe-area-inset-top));background:var(--glass);
+  backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);z-index:5}
+.tab{padding:15px}
+.tab.active{border-top-width:3px}
+
+/* Chat: softer bubbles, clearer own/other separation */
+.bubbles{gap:7px;padding:18px 16px}
+.bubble{max-width:78%;padding:12px 17px;border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.bubble.me{border-bottom-inline-start-radius:8px}
+.bubble.them{border-bottom-inline-end-radius:8px}
+.chat-head{padding:14px 18px}
+
+/* Reels: glass action rail */
+.reel-side{gap:14px;bottom:104px}
+.reel-side button{background:rgba(10,6,18,.38);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:10px 9px;min-width:54px}
+.reel-info{bottom:34px}
+
+/* Menu/settings: grouped rows feel */
+.list-row{border-radius:18px;padding:16px}
+.menu-group{padding:20px 16px 7px;letter-spacing:.4px}
+.sheet{border-radius:32px 32px 0 0}
+.sheet-handle{width:52px}
+
+/* Couple/surprises cards */
+.couple-hero{border-radius:30px;padding:28px 22px}
+.stat-card{border-radius:20px;padding:18px 8px}
+.create-opt{border-radius:22px}
+.notif{padding:15px 18px}
