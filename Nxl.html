@@ -551,7 +551,7 @@
         }
 
     </style>
-<link rel="stylesheet" href="css/plus.css?v=67">
+<link rel="stylesheet" href="css/plus.css?v=68">
 </head>
 <body class="select-none">
     <div id="nxl-aurora-backdrop" aria-hidden="true"></div>
@@ -2845,7 +2845,7 @@
             <div id="nb-owner-likes-box" class="hidden w-full liquid-glass rounded-3xl p-3 space-y-2 text-right">
                 <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
                     <span class="text-xs font-black text-pink-200"> اللي عملوا لاف على نوتك</span>
-                    <button type="button" onclick="window.deleteMyActiveNote()" class="text-[10px] text-rose-300 font-bold"> حذف النوت</button>
+                    <span class="flex items-center gap-3"><button type="button" onclick="window.editMyActiveNote()" class="text-[10px] text-pink-300 font-bold">تعديل النوت</button><button type="button" onclick="window.deleteMyActiveNote()" class="text-[10px] text-rose-300 font-bold">حذف النوت</button></span>
                 </div>
                 <div id="nb-likes-list" class="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar text-xs"></div>
             </div>
@@ -10110,6 +10110,8 @@ ${chUrl}`;
             document.getElementById('nb-visitor-actions')?.classList.toggle('hidden', Boolean(isSelf));
             document.getElementById('nb-owner-likes-box')?.classList.toggle('hidden', !isSelf);
             document.getElementById('nb-reply-input').value = '';
+            // المودال يظهر فورًا، واللافات تتحمل بعده من غير ما تعطل الفتح
+            document.getElementById('note-bubble-modal')?.classList.remove('hidden');
 
             if (isSelf) {
                 const likesBox = document.getElementById('nb-likes-list');
@@ -10139,7 +10141,21 @@ ${chUrl}`;
                 }).catch(() => {});
             }
 
-            document.getElementById('note-bubble-modal')?.classList.remove('hidden');
+        };
+
+        window.editMyActiveNote = () => {
+            const note = userData?.note;
+            window.closeNoteBubbleModal();
+            window.switchTab?.('chats');
+            window.openNoteComposer();
+            const inp = document.getElementById('my-note-input');
+            if (inp && note?.text) {
+                inp.value = note.text;
+                const c = document.getElementById('my-note-counter');
+                if (c) c.innerText = `${note.text.length}/120`;
+            }
+            if (note?.color) window.setNoteColor(note.color);
+            if (note?.music) showToast('اختار الأغنية من جديد لو عايز تغيرها، أو انشر النص بس');
         };
 
         window.closeNoteBubbleModal = () => {
@@ -14095,6 +14111,8 @@ ${res}`;
         }
 
         let allReelsList = [];
+        let reelsLoaded = false;
+        let reelsLoadError = false;
         let activeReelsAlgoMode = 'algo';
         let reelsMuted = false;
         let activeReelCommentId = null;
@@ -14123,19 +14141,38 @@ ${res}`;
             return (engagement * decay * 10) + prefBoost;
         }
 
-        onValue(query(ref(db, 'reels'), limitToLast(35)), (snap) => {
+        function applyReelsSnapshot(snap) {
             const arr = [];
-            if (snap.exists()) {
+            if (snap && snap.exists()) {
                 snap.forEach(c => {
                     const v = c.val();
                     if (v && v.videoUrl) arr.push({ id: c.key, ...v });
                 });
             }
             allReelsList = arr;
+            reelsLoaded = true;
+            reelsLoadError = false;
             if (window.activeTabId === 'reels') window.renderNxlReelsFeed();
             if (typeof cachedPosts !== 'undefined' && typeof renderPostsFeed === 'function') renderPostsFeed(cachedPosts);
             if (activeReelCommentId) renderReelCommentsList(activeReelCommentId);
+        }
+        window.retryLoadReels = async () => {
+            try {
+                const snap = await get(query(ref(db, 'reels'), limitToLast(35)));
+                applyReelsSnapshot(snap);
+            } catch (_) {
+                reelsLoadError = true;
+                if (window.activeTabId === 'reels') window.renderNxlReelsFeed();
+            }
+        };
+        onValue(query(ref(db, 'reels'), limitToLast(35)), applyReelsSnapshot, () => {
+            // فشل المستمع (قواعد/شبكة): ما نعرضش فاضي وهمي، نجرب جلب مباشر
+            window.retryLoadReels();
         });
+        // لو دخل تبويب الريلز والبيانات لسه ما وصلتش، اجلبها مباشرة
+        setInterval(() => {
+            if (window.activeTabId === 'reels' && !reelsLoaded) window.retryLoadReels();
+        }, 4000);
 
         window.setReelsAlgoMode = (mode) => {
             activeReelsAlgoMode = mode;
@@ -14297,6 +14334,11 @@ ${res}`;
                 list.sort((a, b) => scoreNxlReel(b) - scoreNxlReel(a));
             }
 
+            if (!list.length && !reelsLoaded) {
+                box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center p-6 space-y-3"><div class="w-10 h-10 rounded-full border-2 border-white/20 border-t-pink-500 animate-spin"></div><p class="text-xs text-gray-300 font-bold">جاري تحميل الريلز...</p>${reelsLoadError ? '<button type="button" onclick="window.retryLoadReels()" class="gradient-bg px-5 py-2.5 rounded-full text-xs font-black text-white">إعادة المحاولة</button>' : ''}</div>`;
+                if (!reelsLoadError) window.retryLoadReels();
+                return;
+            }
             if (!list.length) {
                 box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center p-6 space-y-3"><div class="w-16 h-16 rounded-3xl gradient-bg flex items-center justify-center text-3xl shadow-xl"></div><h3 class="text-sm font-black text-white">لا توجد ريلزات بعد على NXL</h3><p class="text-xs text-gray-400">كن أول من يشارك ريل مميز بتصميم NXL الحصري!</p><button type="button" onclick="window.openReelUploadModal()" class="gradient-bg px-5 py-2.5 rounded-full text-xs font-black text-white">+ انشر أول ريل</button></div>`;
                 return;
@@ -15446,6 +15488,6 @@ ${res}`;
         </div>
     </div>
 
-<script type="module" src="js/plus.js?v=67"></script>
+<script type="module" src="js/plus.js?v=68"></script>
 </body>
 </html>
