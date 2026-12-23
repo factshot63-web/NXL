@@ -29,6 +29,8 @@ NXL.screens = NXL.screens || {};
       ${row("x-schedule","🕐","جدولة رسالة")}
       ${row("x-ai-reply","✨","اقتراح رد بالذكاء")}
       <button class="list-row" data-action="nav" data-route="aiassistant"><span class="v61-plus-ico">🤖</span><span class="grow bold">مساعد NXL</span></button>
+      ${row("x-streak","🔥","سلسلة أيامكم")}
+      <button class="list-row" data-v61="chat-search"><span class="v61-plus-ico">🔍</span><span class="grow bold">بحث في المحادثة</span></button>
       ${row("x-mood-share","🌡️","شارك مزاجك")}
       ${row("x-chat-theme","🎨","ثيم المحادثة")}
       ${row("x-disappearing","⏳","رسائل مختفية")}
@@ -100,6 +102,7 @@ NXL.screens = NXL.screens || {};
     const a = el.dataset.v61;
     if (a === "room") { room = el.dataset.v; NXL.router.refresh(); }
     if (a === "plus") plusSheet(el.dataset.id, el.dataset.v);
+    if (a === "chat-search") { const q = prompt("ابحث جوه المحادثة… (سيبه فاضي للمسح)"); if (q !== null) { try { const st=NXL.state.get(); st.mega=st.mega||{}; st.mega.chatFind=q.trim(); NXL.state.save(); } catch(e){} closeSheet(); NXL.router.refresh(); } }
     if (a === "create-music") musicSheet();
     if (a === "music-clear") { window.__nxlCreateMusic = null; renderSelected(); }
     if (a === "music-search") {

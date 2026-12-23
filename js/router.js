@@ -24,7 +24,7 @@ NXL.router = (() => {
         <div class="bold" style="font-size:1.05rem">${titles[current]||"NXL"}</div><div class="spacer"></div>
         <button class="icon-btn" data-action="open-menu" aria-label="القائمة">${icon("menu")}</button>`;
     }
-    document.getElementById("bottomnav").innerHTML = navItems.map(([r,ic,label])=>
+    document.body.dataset.route=current; const inChat=current==="chat"; top.style.display=inChat?"none":""; document.getElementById("bottomnav").style.display=inChat?"none":""; document.getElementById("bottomnav").innerHTML = navItems.map(([r,ic,label])=>
       `<button class="nav-btn ${current===r||(r==="messages"&&current==="chat")?"active":""}" data-action="nav" data-route="${r}" aria-label="${label}">${icon(ic,current===r)}<span class="nav-label">${label}</span>${r==="messages"?badge(unreadMsgs):""}</button>`).join("");
   }
   function go(route,p){

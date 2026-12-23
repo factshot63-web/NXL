@@ -309,13 +309,6 @@ const editedVal=m.editedAt;const text=m.text;
             <span class="mx-reaction-count">${fmt(r.count)}</span></button>`).join("")}
         </div>
         ${picker}
-        <div style="display:flex;gap:2px" role="group" aria-label="إجراءات الرسالة">
-          <button class="muted" style="padding:2px 7px" data-action="x-reply" data-id="${esc(m.id)}" data-v="${esc(chat.id)}" aria-label="رد" title="رد">↩</button>
-          <button class="muted" style="padding:2px 7px" data-action="x-react" data-id="${esc(m.id)}" data-v="❤️" aria-label="تفاعل بقلب" title="تفاعل">❤️</button>
-          <button class="muted" style="padding:2px 7px" data-action="x-forward" data-id="${esc(m.id)}" data-v="${esc(chat.id)}" aria-label="تحويل" title="تحويل">⤴</button>
-          <button class="muted" style="padding:2px 7px" data-action="x-star" data-id="${esc(m.id)}" aria-label="نجمة" title="حفظ بنجمة">${starred ? "⭐" : "☆"}</button>
-          <button class="muted" style="padding:2px 7px" data-action="x-msg-menu" data-id="${esc(m.id)}" data-v="${esc(chat.id)}" aria-label="خيارات الرسالة" title="رد / تفاعل / تحويل / تعديل / حذف / نجمة / تثبيت">⋯</button>
-        </div>
       </div>`;
     };
 
@@ -375,32 +368,18 @@ const editedVal=m.editedAt;const text=m.text;
       <div class="chat-head">
         <button class="icon-btn" data-action="x-back" data-v="messages" aria-label="رجوع">${icon("back")}</button>
         <button data-action="x-contact" data-id="${esc(chat.id)}" data-v="${chat.kind}"
-          style="display:flex;align-items:center;gap:11px;flex:1;min-width:0;text-align:start" aria-label="معلومات جهة الاتصال">
-          ${avatar({ initial: chat.initial, hue: chat.hue, avatarUrl:chat.avatarUrl }, 42)}
+          style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;text-align:start" aria-label="معلومات جهة الاتصال">
+          ${avatar({ initial: chat.initial, hue: chat.hue, avatarUrl:chat.avatarUrl }, 34)}
           <span style="min-width:0"><span class="bold" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
             ${esc(chat.title)} ${chat.verified ? '<span class="mx-verified">✔</span>' : ""}</span>
           <span class="muted small">${subtitle}</span></span>
         </button>
-        <button class="streak-flame" data-action="x-streak" data-id="${esc(chat.id)}"
-          title="سلسلة أيامكم مع بعض" aria-label="سلسلة الأيام">🔥 ${fmt(streak)}</button>
         ${chat.kind==="dm"?`<button class="icon-btn" data-action="x-call" data-id="${esc(chat.id)}" data-v="audio" aria-label="مكالمة صوتية">📞</button>
         <button class="icon-btn" data-action="x-call" data-id="${esc(chat.id)}" data-v="video" aria-label="مكالمة فيديو">🎥</button>`:`<button class="icon-btn" data-action="nav" data-route="aiassistant" aria-label="مساعد NXL">✨</button>`}
         <button class="icon-btn" data-action="x-chat-menu" data-id="${esc(chat.id)}" data-v="${chat.kind}" aria-label="خيارات المحادثة">⋯</button>
       </div>
 
-      <div style="display:flex;gap:8px;align-items:center;padding:10px 16px 2px;flex-wrap:wrap">
-        <button class="mood-chip" data-action="x-mood-share" data-id="${esc(chat.id)}"
-          title="مزاج مشترك بينكم">${mood ? `🌡️ مزاجي: ${esc(mood)}` : "🌡️ شارك مزاجك"}</button>
-        ${secret ? '<span class="mx-mini-chip">🔒 سرية</span>' : ""}
-        ${disappearing ? `<span class="mx-mini-chip">⏳ بتختفي: ${esc(disappearing === true ? "مفعّلة" : disappearing)}</span>` : ""}
-        <span class="mx-mini-chip">🎨 الثيم: ${esc(theme)}</span>
-        </div>
 
-      <div class="mx-chat-search" style="margin-top:8px">${icon("search")}
-        <input id="x-chat-find" type="search" placeholder="ابحث جوه المحادثة…" autocomplete="off" value="${esc(findQ)}">
-        ${findQ ? `<span class="mx-mini-chip">${fmt(foundCount)} نتيجة</span>
-          <button class="mx-search-clear" data-action="x-chat-find-clear" aria-label="مسح البحث في المحادثة">✕</button>` : ""}
-      </div>
 
       ${pinnedMsg ? `<button class="list-row" data-action="x-pinned-msg" data-id="${esc(pinnedMsg.id)}" data-v="${esc(chat.id)}">
         <span>📌</span><span class="grow"><span class="bold" style="display:block">رسالة مثبتة</span>

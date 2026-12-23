@@ -35,20 +35,14 @@ NXL.screens.home = () => {
   return `<div class="stories">
       <button class="story" data-action="nav" data-route="create"><span class="avatar-ring">${avatar(NXL.me.id?NXL.me:{initial:"+",hue:335},62)}</span><span>قصتك</span></button>
       ${stories}</div>
-    <button class="ai-entry" data-action="nav" data-route="aiassistant">
-      <span style="font-size:2rem">✨</span><span style="flex:1"><b>مساعد NXL الذكي</b><br>
-      <small>اسأله عن رسالة حب، فكرة خروجة، هدية، أو رد مناسب</small></span><span>‹</span></button>
-    <div class="home-tiles">
-    <button class="couple-banner" data-action="nav" data-route="couple">
-      <span style="font-size:1.7rem">❤️</span>
-      <span><b>مساحتنا</b><br><small>${esc(dqText||"سؤال اليوم وسلسلة أيامكم مستنياكم")}</small></span></button>
-    <button class="couple-banner" data-action="nav" data-route="nxlplus" style="background:linear-gradient(135deg,#7b2ff7,#ff2e7e)">
-      <span style="font-size:1.7rem">✨</span>
-      <span><b>NXL بلس</b><br><small>صراحة وخزنة ذكريات ومفاجآت أكتر من الباقيين</small></span></button>
+    <div class="home-quick">
+      <button class="home-quick-btn grad" data-action="nav" data-route="aiassistant">✨ مساعد NXL</button>
+      <button class="home-quick-btn" data-action="nav" data-route="couple">❤️ مساحتنا</button>
+      <button class="home-quick-btn" data-action="nav" data-route="nxlplus">✨ NXL بلس</button>
     </div>
-    <button class="dashboard account-strip" data-action="nav" data-route="login">
-      <span style="flex:1"><b>${signedIn?"حسابك على NXL":"سجل دخول بحساب NXL"}</b><br>
-      <span class="muted small" id="backend-status">${esc(NXL.backend?NXL.backend.status.reason:"بيتصل بقاعدة NXL…")}</span></span></button>
+    ${signedIn?"":`<button class="dashboard account-strip" data-action="nav" data-route="login">
+      <span style="flex:1"><b>سجل دخول بحساب NXL</b><br>
+      <span class="muted small" id="backend-status">${esc(NXL.backend?NXL.backend.status.reason:"بيتصل بقاعدة NXL…")}</span></span></button>`}
     ${posts||`<div class="empty"><span class="empty-ico">🌙</span>لسه مفيش منشورات في الفيد<br>
       <button class="btn btn-primary" style="margin-top:14px" data-action="nav" data-route="create">انشر أول لحظة</button></div>`}`;
 };

@@ -70,6 +70,7 @@
       <div style="display:flex;gap:8px;justify-content:center;font-size:1.7rem;padding:8px 0">
       ${["❤️","😂","😮","😢","🔥","👍"].map(e => `<button data-action="x-react" data-id="${esc(msgId)}" data-v="${e}" aria-label="تفاعل ${e}">${e}</button>`).join("")}</div>
       <button class="list-row" data-action="x-reply" data-id="${esc(msgId)}"><span class="grow bold">↩️ رد</span></button>
+      <button class="list-row" data-action="x-copy-msg" data-id="${esc(msgId)}"><span class="grow bold">📋 نسخ</span></button>
       <button class="list-row" data-action="x-forward" data-id="${esc(msgId)}"><span class="grow bold">↗️ تحويل</span></button>
       <button class="list-row" data-action="x-star" data-id="${esc(msgId)}"><span class="grow bold">⭐ نجمة</span></button>
       <button class="list-row" data-action="x-pin-msg" data-id="${esc(msgId)}"><span class="grow bold">📌 تثبيت</span></button>
@@ -288,6 +289,9 @@
       case "x-ai-gift": aiSheet("gift", "اقترح هدية لشريكي بمناسبة ذكرى، ميزانية متوسطة", "مكتشف الهدايا بالذكاء"); break;
       case "x-ai-compat": aiSheet("compat", "اشرح توافق شريكين بيحبوا الضحك والسفر والقهوة، من غير نسبة مخترعة", "شرح التوافق بالذكاء"); break;
       case "x-msg-menu": msgMenu(id, chat); break;
+      case "x-copy-msg": { closeSheet(); const cm=findMsg(chat,id);
+        if(cm&&cm.text&&navigator.clipboard){ await navigator.clipboard.writeText(cm.text); toast("اتنسخت الرسالة 📋"); }
+        else toast("مفيش نص يتنسخ في الرسالة دي"); break; }
       case "x-reply": m.replyTo = id; save(); closeSheet(); refresh(); break;
       case "x-reply-cancel": m.replyTo = null; save(); refresh(); break;
       case "x-forward": {
