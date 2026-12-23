@@ -551,7 +551,7 @@
         }
 
     </style>
-<link rel="stylesheet" href="css/plus.css?v=65">
+<link rel="stylesheet" href="css/plus.css?v=66">
 </head>
 <body class="select-none">
     <div id="nxl-aurora-backdrop" aria-hidden="true"></div>
@@ -642,6 +642,7 @@
 
                 <button id="login-btn" class="w-full py-3 gradient-bg text-white font-bold text-xs rounded-full interactive-press">دخول إلى حسابي </button>
                 <button id="signup-btn" class="w-full py-3 gradient-bg text-white font-bold text-xs rounded-full interactive-press hidden">إنشاء حساب جديد </button>
+                <button type="button" onclick="window.continueAsGuest()" class="w-full py-2.5 rounded-full bg-white/10 border border-white/15 text-white font-bold text-xs">تصفح كضيف الأول</button>
                 <button id="forgot-pass-btn" type="button" class="text-[11px] text-gray-400 hover:text-white transition underline pt-1">نسيت كلمة المرور؟</button>
             </div>
         </div>
@@ -6230,8 +6231,10 @@
                 currentUser = null;
                 userData = null;
                 setHeartsThemeActive(false);
-                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('auth-screen').classList.add('hidden');
                 hideNxlSplash();
+                if (!window.__nxlGuestStarted) { window.__nxlGuestStarted = true; startPostsFeed(); startGlobalChat(); startUnifiedUsersListener(); startPhotoStoriesListener(); }
+                showToast('أهلاً بيك في NXL — اتصفح براحتك، وسجل دخولك لما تحب تتفاعل');
             }
         });
 
@@ -6851,7 +6854,7 @@ ${chUrl}`;
                     snapshot.forEach(c => {
                         const d = { id: c.key, ...c.val() };
                         if ((d.timestamp || 0) >= cutoff72h) postsArr.push(d);
-                        else remove(ref(db, `posts/${c.key}`)).catch(() => {});
+                        else if (currentUser) remove(ref(db, `posts/${c.key}`)).catch(() => {});
                     });
                 }
                 cachedPosts = postsArr;
@@ -9856,7 +9859,7 @@ ${chUrl}`;
                     snap.forEach(c => {
                         const d = { id: c.key, ...c.val() };
                         if ((d.timestamp || 0) >= cutoff24h) arr.push(d);
-                        else remove(ref(db, `stories/${c.key}`)).catch(() => {});
+                        else if (currentUser) remove(ref(db, `stories/${c.key}`)).catch(() => {});
                     });
                 }
                 arr.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -15326,7 +15329,7 @@ ${res}`;
             }
             if (action === 'games') {
                 window.closeSettingsDrawer();
-                if (typeof window.switchTab === 'function') window.switchTab('explore');
+                if (typeof window.switchTab === 'function') window.switchTab('games');
                 return;
             }
             if (action === 'radio') {
@@ -15336,7 +15339,7 @@ ${res}`;
             }
             if (action === 'features') {
                 window.closeSettingsDrawer();
-                if (typeof window.switchTab === 'function') window.switchTab('explore');
+                if (typeof window.switchTab === 'function') window.switchTab('games');
                 return;
             }
             if (action === 'switch') {
@@ -15344,6 +15347,20 @@ ${res}`;
                 document.getElementById('drawer-logout-btn')?.click();
             }
         };
+
+
+        window.requireNxlAuth = (msg) => { document.getElementById('auth-screen')?.classList.remove('hidden'); if (msg) showToast(msg); };
+        window.continueAsGuest = () => { document.getElementById('auth-screen')?.classList.add('hidden'); };
+        document.addEventListener('click', (e) => {
+            if (currentUser) return;
+            const el = e.target.closest('[onclick]');
+            if (!el) return;
+            const code = el.getAttribute('onclick') || '';
+            if (/switchTab\('(chats|profile)'/.test(code) || /(reactToPost|toggleLike|openComments|submitComment|openPrivateChat|startPrivateChat|toggleFollow|followUser|openCreate|createPost|publishPost|sendGlobal|sendPrivate|openConfess|toggleSavePost|sharePost|openStoryCreator|addStory)/.test(code)) {
+                e.preventDefault(); e.stopPropagation();
+                window.requireNxlAuth('سجل دخولك أو اعمل حساب عشان تتفاعل — التصفح مفتوح ليك');
+            }
+        }, true);
 
         // Screen time tracker (per day)
         setInterval(() => {
@@ -15391,6 +15408,6 @@ ${res}`;
         </div>
     </div>
 
-<script type="module" src="js/plus.js?v=65"></script>
+<script type="module" src="js/plus.js?v=66"></script>
 </body>
 </html>

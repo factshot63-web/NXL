@@ -257,3 +257,19 @@ function openExtraSettings() {
 const boot = () => { injectMenu(); maybeAdmin(null); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 setInterval(injectMenu, 3000);
+
+/* v66: SVG icons instead of emoji/empty buttons */
+(function(){
+  const P={heart:'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',users:'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',mega:'M3 11l18-7v16L3 13v-2zM11.6 16.8a3 3 0 11-5.8-1.6',bot:'M4 8h16v10H4zM12 8V4M8 4h8M9 13h.01M15 13h.01',live:'M12 12h.01M7.5 7.5a6.4 6.4 0 000 9M16.5 7.5a6.4 6.4 0 010 9M5 5a10 10 0 000 14M19 5a10 10 0 010 14',gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z',shield:'M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z',send:'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',music:'M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM21 16a3 3 0 11-6 0 3 3 0 016 0z',bell:'M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M10.3 21a2 2 0 003.4 0',x:'M18 6L6 18M6 6l12 12',play:'M6 4l14 8-14 8V4z',refresh:'M21 12a9 9 0 11-2.6-6.4M21 3v6h-6',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z',trash:'M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15',target:'M12 12h.01M12 19a7 7 0 100-14 7 7 0 000 14zM12 15a3 3 0 100-6 3 3 0 000 6z'};
+  const svg=n=>`<span class="nxl-svg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]||P.spark}"/></svg></span>`;
+  const menuIcons=['heart','users','mega','bot','live','gear','shield'];
+  const fix=()=>{
+    document.querySelectorAll('#nxl-plus-menu button').forEach((b,i)=>{const sp=b.querySelector('span:not(.nxl-svg-ic)'); if(sp&&menuIcons[i]&&!b.querySelector('.nxl-svg-ic')) sp.outerHTML=svg(menuIcons[i]);});
+    const map={'send-global-btn':'send','send-ai-btn':'send','clear-feed-search-btn':'x','modal-notify-bell-btn':'bell','sv-like-btn':'heart','sv-music-mute-btn':'music','reflex-tap-btn':'target'};
+    Object.entries(map).forEach(([id,ic])=>{const el=document.getElementById(id); if(el&&!el.querySelector('svg')) el.innerHTML=svg(ic);});
+    document.querySelectorAll('button[onclick*="openNxlMusicPicker"],button[onclick*="suggestAiMusicTracks"],button[onclick*="previewNxlMusicResult"],button[onclick*="toggleInlineMusicPlay"]').forEach(el=>{if(!el.querySelector('svg')&&!el.textContent.trim())el.innerHTML=svg('music');});
+    document.querySelectorAll('button[onclick*="regenerateMyAvatar"]').forEach(el=>{if(!el.querySelector('svg'))el.innerHTML=svg('refresh');});
+    document.querySelectorAll('.chat-delete-btn').forEach(el=>{if(!el.querySelector('svg'))el.innerHTML=svg('trash');});
+  };
+  fix(); new MutationObserver(()=>fix()).observe(document.body,{childList:true,subtree:true});
+})();

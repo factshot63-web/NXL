@@ -1,12 +1,12 @@
-const CACHE_NAME = 'nxl-ultimate-cache-v65-base-plus';
+const CACHE_NAME = 'nxl-ultimate-cache-v66-base-plus';
 const CORE_ASSETS = [
   './',
   './Nxl',
   './index.html',
   './manifest.json',
   './Nxl.html',
-  './css/plus.css?v=65',
-  './js/plus.js?v=65',
+  './css/plus.css?v=66',
+  './js/plus.js?v=66',
   './image.png',
   'https://cdn.tailwindcss.com',
   'https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@300;400;600;700;900&display=swap',

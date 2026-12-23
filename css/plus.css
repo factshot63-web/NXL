@@ -17,3 +17,13 @@
 .nxl-plus-msg.me{align-self:flex-end;background:linear-gradient(135deg,#ff2a85,#ff7300)}
 .nxl-plus-toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:12.5px;font-weight:700}
 .nxl-plus-toggle input{width:18px;height:18px;accent-color:#ff2a85}
+
+/* v66 nav: equal spacing, clean SVG, no emoji bulk */
+.nxl-liquid-nav{gap:2px;padding:5px 8px}
+.nxl-liquid-nav .nav-btn{flex:1 1 0;min-width:0;font-size:9.5px;gap:3px}
+.nxl-liquid-nav .nav-btn.is-active{transform:scale(1.04)}
+.nxl-liquid-nav .nav-btn svg{width:21px;height:21px;flex:none}
+#nav-profile-avatar{width:21px;height:21px;font-size:11px;line-height:1}
+#nav-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:999px}
+.nxl-svg-ic{width:18px;height:18px;display:inline-flex;flex:none}
+.nxl-svg-ic svg{width:100%;height:100%}
