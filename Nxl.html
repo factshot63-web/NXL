@@ -551,7 +551,7 @@
         }
 
     </style>
-<link rel="stylesheet" href="css/plus.css?v=66">
+<link rel="stylesheet" href="css/plus.css?v=67">
 </head>
 <body class="select-none">
     <div id="nxl-aurora-backdrop" aria-hidden="true"></div>
@@ -1920,7 +1920,7 @@
 
             <!-- شريط علوي بتصميم محادثات إنستجرام -->
             <div class="flex items-center justify-between px-1 pt-1">
-                <button type="button" onclick="window.toggleChatsPanel('note')" class="flex items-center gap-1.5 text-white font-black text-base">
+                <button type="button" onclick="window.openNoteComposer()" class="flex items-center gap-1.5 text-white font-black text-base" title="انشر نوت">
                     <span id="chats-header-username" dir="ltr">المحادثات</span>
                     <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     <span class="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -1955,15 +1955,25 @@
                 <button type="button" onclick="window.setChatListMode('all')" class="bg-[#1c1c24] border border-white/15 rounded-xl px-3.5 py-1.5 text-[11px] font-bold text-white shrink-0">الأساسية</button>
                 <button type="button" onclick="window.setChatListMode('pinned')" class="bg-[#1c1c24] border border-white/10 rounded-xl px-3.5 py-1.5 text-[11px] font-bold text-gray-300 shrink-0">المثبتة</button>
                 <button type="button" onclick="window.setChatListMode('archived')" class="bg-[#1c1c24] border border-white/10 rounded-xl px-3.5 py-1.5 text-[11px] font-bold text-gray-300 shrink-0">الأرشيف</button>
-                <button type="button" onclick="window.toggleChatsPanel('note')" class="bg-[#1c1c24] border border-white/10 rounded-xl px-3 py-1.5 text-[11px] font-bold text-pink-300 shrink-0">+ نوت</button>
+                <button type="button" onclick="window.openNoteComposer()" class="gradient-bg rounded-xl px-3.5 py-1.5 text-[11px] font-black text-white shrink-0 shadow-lg">+ نوت</button>
             </div>
 
             <div id="chats-note-composer-box" class="hidden space-y-1.5 lg-sheet-enter">
                 <div class="liquid-glass p-2 rounded-full border-[#ff2a85]/40 flex gap-1.5 items-center">
                     <div id="my-note-avatar" class="w-8 h-8 rounded-full bg-gray-800 border border-white/20 shrink-0 overflow-hidden"></div>
-                    <input type="text" id="my-note-input" placeholder="نوت سريعة (تختفي بعد 7 ساعات)..." class="flex-1 bg-transparent text-xs px-2 py-1.5 text-white focus:outline-none min-w-0">
-                    <button type="button" onclick="window.openNxlMusicPicker('note')" class="lg-circle w-8 h-8 text-pink-200 text-sm shrink-0 flex items-center justify-center" title="أضف أغنية للنوت"></button>
+                    <input type="text" id="my-note-input" maxlength="120" placeholder="نوت سريعة (تختفي بعد 7 ساعات)..." class="flex-1 bg-transparent text-xs px-2 py-1.5 text-white focus:outline-none min-w-0">
+                    <span id="my-note-counter" class="text-[9px] text-gray-400 shrink-0 tabular-nums">0/120</span>
+                    <button type="button" onclick="window.openNxlMusicPicker('note')" class="lg-circle w-8 h-8 text-pink-200 shrink-0 flex items-center justify-center" title="أضف أغنية للنوت"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
                     <button id="save-note-btn" class="gradient-bg text-white px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0">نشر</button>
+                </div>
+                <div class="flex items-center gap-2 px-2 pt-0.5">
+                    <span class="text-[9px] text-gray-400 font-bold">لون النوت:</span>
+                    <button type="button" onclick="window.setNoteColor('dark')" data-note-color="dark" class="note-color-dot w-5 h-5 rounded-full border-2 border-white/70" style="background:#26262f" title="غامق"></button>
+                    <button type="button" onclick="window.setNoteColor('pink')" data-note-color="pink" class="note-color-dot w-5 h-5 rounded-full border-2 border-white/20" style="background:#e91e63" title="بينك"></button>
+                    <button type="button" onclick="window.setNoteColor('red')" data-note-color="red" class="note-color-dot w-5 h-5 rounded-full border-2 border-white/20" style="background:#d32f2f" title="أحمر"></button>
+                    <button type="button" onclick="window.setNoteColor('purple')" data-note-color="purple" class="note-color-dot w-5 h-5 rounded-full border-2 border-white/20" style="background:#7b1fa2" title="بنفسجي"></button>
+                    <button type="button" onclick="window.setNoteColor('white')" data-note-color="white" class="note-color-dot w-5 h-5 rounded-full border-2 border-white/20" style="background:#f5f5f5" title="أبيض"></button>
+                    <span class="text-[9px] text-gray-500 mr-auto">كلام بس أو كلام + أغنية</span>
                 </div>
                 <div id="note-music-preview" class="hidden bg-black/40 border border-pink-500/40 rounded-full px-3 py-1 flex items-center justify-between gap-2 text-[10px]">
                     <span id="note-music-label" class="text-pink-200 font-bold truncate"></span>
@@ -6695,6 +6705,7 @@ ${chUrl}`;
                 if (box) requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
             }
             if (tabId === 'games') populateMyWeddingFields();
+            if (tabId === 'chats' && typeof renderStoriesFromUsers === 'function') renderStoriesFromUsers(allKnownUsersCache || []);
             };
             if (document.startViewTransition && !document.body.classList.contains('nxl-focus-mode')) {
                 try { document.startViewTransition(runSwitch); } catch (_) { runSwitch(); }
@@ -7292,8 +7303,28 @@ ${chUrl}`;
             if (e.key === 'Enter') { e.preventDefault(); saveMyNote(); }
         });
 
+        let selectedNoteColor = 'dark';
+        window.setNoteColor = (c) => {
+            selectedNoteColor = ['dark','pink','red','purple','white'].includes(c) ? c : 'dark';
+            document.querySelectorAll('.note-color-dot').forEach(d => {
+                d.style.borderColor = d.dataset.noteColor === selectedNoteColor ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.2)';
+            });
+        };
+        window.openNoteComposer = () => {
+            if (!currentUser) { window.requireNxlAuth?.('سجل دخولك عشان تنشر نوت — التصفح مفتوح ليك'); return; }
+            document.getElementById('chats-note-composer-box')?.classList.remove('hidden');
+            document.getElementById('chats-search-user-box')?.classList.add('hidden');
+            document.getElementById('chats-filter-box')?.classList.add('hidden');
+            setTimeout(() => document.getElementById('my-note-input')?.focus(), 60);
+        };
+        document.getElementById('my-note-input')?.addEventListener('input', (e) => {
+            const c = document.getElementById('my-note-counter');
+            if (c) c.innerText = `${e.target.value.length}/120`;
+        });
+
         async function saveMyNote() {
-            if (!currentUser || !userData) return;
+            if (!currentUser) { window.requireNxlAuth?.('سجل دخولك عشان تنشر نوت — التصفح مفتوح ليك'); return; }
+            if (!userData) return showToast('استنى ثانية، حسابك لسه بيتحمل');
             const inp = document.getElementById('my-note-input');
             const btn = document.getElementById('save-note-btn');
             const text = inp.value.trim();
@@ -7302,6 +7333,8 @@ ${chUrl}`;
             try {
                 await publishNoteText(text);
                 inp.value = "";
+                const cEl = document.getElementById('my-note-counter'); if (cEl) cEl.innerText = '0/120';
+                document.getElementById('chats-note-composer-box')?.classList.add('hidden');
                 showToast(' تم نشر النوت لمدة 7 ساعات');
             } catch (err) {
                 showToast(` ${firebaseErrorMessage(err)}`);
@@ -7314,20 +7347,18 @@ ${chUrl}`;
             if (!currentUser || !userData) return;
             const cleanText = String(text || '').trim().slice(0, 120);
             if (!cleanText && !selectedNoteMusic) return;
-            const notePayload = { text: cleanText || (selectedNoteMusic ? ` ${selectedNoteMusic.title}` : ''), timestamp: Date.now() };
+            const nowTs = Date.now();
+            const notePayload = { text: cleanText, color: selectedNoteColor || 'dark', timestamp: nowTs, expiresAt: nowTs + (7 * 60 * 60 * 1000) };
             if (selectedNoteMusic) notePayload.music = selectedNoteMusic;
 
-            // تحديث فوري محلياً عشان النوت يظهر فوراً في الشريط بدون أي انتظار
+            // الكتابة الحقيقية أولاً: لو القواعد رفضت يظهر خطأ بجد ومفيش نجاح وهمي
+            await update(ref(db, `users/${currentUser.uid}`), { note: notePayload });
+            remove(ref(db, `note_likes/${currentUser.uid}`)).catch(() => {});
+
             userData.note = notePayload;
             saveFastOfflineCache('nxl_cached_user', userData);
             window.clearSelectedMusic('note');
             renderStoriesFromUsers(allKnownUsersCache);
-
-            // مسح لافات النوت القديمة عشان ما تظهرش على النوت الجديد
-            await Promise.allSettled([
-                remove(ref(db, `note_likes/${currentUser.uid}`)),
-                update(ref(db, `users/${currentUser.uid}`), { note: notePayload })
-            ]);
             awardStructuredExp(2, "", 'note_publish').catch(() => {});
         }
 
@@ -7378,6 +7409,19 @@ ${chUrl}`;
             }
         };
 
+        const NOTE_COLORS = { dark: ['#26262f', '#ffffff'], pink: ['#e91e63', '#ffffff'], red: ['#d32f2f', '#ffffff'], purple: ['#7b1fa2', '#ffffff'], white: ['#f5f5f5', '#111111'] };
+        function noteBubbleHTML(note, fallbackText) {
+            const [bg, fg] = NOTE_COLORS[note?.color] || NOTE_COLORS.dark;
+            const song = note?.music;
+            const title = (note?.text || '').trim() || song?.title || fallbackText || '';
+            const audioIcon = song ? '<svg class="w-3 h-3 shrink-0 inline-block align-[-1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> ' : '';
+            return `<div class="relative text-[10px] font-bold px-2.5 py-1.5 rounded-2xl mb-1.5 w-[86px] text-center shadow-lg note-bubble" style="background:${bg};color:${fg}">
+                        <div class="leading-snug break-words" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${audioIcon}${escapeHTML(title)}</div>
+                        ${song ? `<div class="text-[8px] opacity-75 truncate mt-0.5">${escapeHTML(song.artist || song.title || '')}</div>` : ''}
+                        <span class="absolute -bottom-1 right-4 w-2.5 h-2.5 rounded-full" style="background:${bg}"></span>
+                    </div>`;
+        }
+
         function renderStoriesFromUsers(usersArr) {
             const container = document.getElementById('stories-container');
             const notesTray = document.getElementById('chats-notes-tray');
@@ -7422,17 +7466,9 @@ ${chUrl}`;
             if (notesTray) {
                 const myNoteActive = userData?.note && (userData.note.text || userData.note.music) && (userData.note.timestamp || 0) >= cutoff7h;
                 const myAv = resolveSafeAvatar(userData?.avatarUrl, userData?.privateGender, userData?.username || currentUser?.uid, userData);
-                const myBubbleText = myNoteActive
-                    ? `${userData.note.music ? ' ' : ''}${escapeHTML(userData.note.text || userData.note.music?.title || '')}`
-                    : 'نوتك +';
-
                 const myNoteCard = `
-                    <div onclick="${myNoteActive ? `window.openNoteBubbleModal('${escapeHTML(currentUser?.uid || '')}')` : `document.getElementById('my-note-input')?.focus()`}" class="flex flex-col items-center shrink-0 cursor-pointer w-[74px] interactive-press relative">
-                        <div class="relative bg-[#1b1b2b] border ${myNoteActive ? 'border-pink-400/60 text-white' : 'border-white/20 text-gray-300'} text-[9.5px] font-bold px-2.5 py-1.5 rounded-2xl mb-1.5 max-w-[78px] text-center shadow-lg note-bubble">
-                            <div class="truncate">${myBubbleText}</div>
-                            ${myNoteActive && userData.note.music ? `<div class="text-[8px] text-pink-300 truncate">${escapeHTML(userData.note.music.artist || '')}</div>` : ''}
-                            <span class="absolute -bottom-1 right-3 w-2 h-2 rounded-full bg-[#1b1b2b] border-b border-r border-white/20"></span>
-                        </div>
+                    <div onclick="${myNoteActive ? `window.openNoteBubbleModal('${escapeHTML(currentUser?.uid || '')}')` : `window.openNoteComposer()`}" class="flex flex-col items-center shrink-0 cursor-pointer w-[86px] interactive-press relative">
+                        ${myNoteActive ? noteBubbleHTML(userData.note) : noteBubbleHTML(null, 'شارك نوتك +')}
                         <div class="relative w-14 h-14 rounded-full p-0.5 ${myNoteActive ? 'gradient-bg' : 'bg-white/15'}">
                             <div class="w-full h-full rounded-full overflow-hidden bg-gray-900">${renderAvatarImgHTML(myAv, userData?.privateGender, userData?.username || currentUser?.uid)}</div>
                             <span class="absolute -bottom-0.5 -left-0.5 w-5 h-5 rounded-full gradient-bg text-white text-[11px] font-black flex items-center justify-center border-2 border-[#060609]">+</span>
@@ -7448,12 +7484,8 @@ ${chUrl}`;
                         const uAv = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || u.nickname || u.uid, u);
                         const hasSong = Boolean(u.note.music && u.note.music.previewUrl);
                         return `
-                            <div onclick="window.openNoteBubbleModal('${escapeHTML(u.uid)}')" class="flex flex-col items-center shrink-0 cursor-pointer w-[74px] interactive-press relative">
-                                <div class="relative bg-[#1a1a28] border ${hasSong ? 'border-pink-500/55' : 'border-white/20'} text-white text-[9.5px] font-bold px-2.5 py-1.5 rounded-2xl mb-1.5 max-w-[78px] text-center shadow-lg note-bubble">
-                                    <div class="truncate">${hasSong ? ' ' : ''}${escapeHTML(u.note.text || u.note.music?.title || '')}</div>
-                                    ${hasSong ? `<div class="text-[8px] text-pink-300 truncate">${escapeHTML(u.note.music.artist || '')}</div>` : ''}
-                                    <span class="absolute -bottom-1 right-3 w-2 h-2 rounded-full bg-[#1a1a28] border-b border-r border-white/20"></span>
-                                </div>
+                            <div onclick="window.openNoteBubbleModal('${escapeHTML(u.uid)}')" class="flex flex-col items-center shrink-0 cursor-pointer w-[86px] interactive-press relative">
+                                ${noteBubbleHTML(u.note)}
                                 <div class="w-14 h-14 rounded-full p-0.5 ${hasSong ? 'gradient-bg' : 'bg-white/25'} ${uVerified ? 'nxl-verified-avatar-ring' : ''}">
                                     <div class="w-full h-full rounded-full overflow-hidden bg-gray-900">${renderAvatarImgHTML(uAv, u.privateGender, u.username || u.nickname || u.uid)}</div>
                                 </div>
@@ -10051,7 +10083,9 @@ ${chUrl}`;
             activeNoteOwnerObj = u;
             const isSelf = currentUser && uid === currentUser.uid;
 
-            document.getElementById('nb-text').innerText = u.note.text || (u.note.music ? ` ${u.note.music.title}` : '');
+            document.getElementById('nb-text').innerText = (u.note.text || '').trim() || (u.note.music ? u.note.music.title : '');
+            const nbBubble = document.getElementById('nb-text')?.closest('.rounded-3xl');
+            if (nbBubble) { const [bg, fg] = NOTE_COLORS[u.note.color] || NOTE_COLORS.dark; nbBubble.style.background = bg; nbBubble.style.color = fg; document.getElementById('nb-text').style.color = fg; }
             document.getElementById('nb-nickname').innerText = u.nickname || 'مستخدم';
             document.getElementById('nb-username').innerText = `@${u.username || ''}`;
             const uAv = resolveSafeAvatar(u.avatarUrl, u.privateGender, u.username || uid, u);
@@ -10185,8 +10219,12 @@ ${chUrl}`;
 
         window.deleteMyActiveNote = async () => {
             if (!currentUser) return;
-            await remove(ref(db, `users/${currentUser.uid}/note`)).catch(() => {});
-            await remove(ref(db, `note_likes/${currentUser.uid}`)).catch(() => {});
+            try {
+                await remove(ref(db, `users/${currentUser.uid}/note`));
+            } catch (err) { return showToast(` ${firebaseErrorMessage(err)}`); }
+            remove(ref(db, `note_likes/${currentUser.uid}`)).catch(() => {});
+            if (userData) { delete userData.note; saveFastOfflineCache('nxl_cached_user', userData); }
+            renderStoriesFromUsers(allKnownUsersCache || []);
             window.closeNoteBubbleModal();
             showToast(' تم حذف النوت');
         };
@@ -15408,6 +15446,6 @@ ${res}`;
         </div>
     </div>
 
-<script type="module" src="js/plus.js?v=66"></script>
+<script type="module" src="js/plus.js?v=67"></script>
 </body>
 </html>
