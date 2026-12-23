@@ -32,9 +32,11 @@ NXL.ui = (() => {
   const icon = (name, filled) =>
     `<svg viewBox="0 0 24 24" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||""}</svg>`;
   const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const avatar = (u,size) =>
-    `<span class="avatar" style="width:${size||42}px;height:${size||42}px;background:linear-gradient(135deg,hsl(${u.hue??335} 85% 58%),hsl(${(u.hue??335)+45} 90% 55%))">${esc(u.initial||"?")}</span>`;
-  const media = (label,hue,cls) => {
+  const avatar = (u,size) => {
+    u=u||{}; const s=size||42;
+    const img=u.avatarUrl?`<img class="avatar-img" src="${esc(u.avatarUrl)}" alt="" loading="lazy" onerror="this.remove()">`:"";
+    return `<span class="avatar" style="width:${s}px;height:${s}px;background:linear-gradient(135deg,hsl(${u.hue??335} 85% 58%),hsl(${(u.hue??335)+45} 90% 55%))">${img}<span>${esc(u.initial||"?")}</span></span>`; };
+  const media = (label,hue,cls,imageUrl,videoUrl) => {
     const h2=(hue+55)%360;
     const art=`<svg class="art" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><radialGradient id="g${hue}" cx="78%" cy="12%"><stop offset="0%" stop-color="#fff" stop-opacity=".85"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
@@ -44,6 +46,8 @@ NXL.ui = (() => {
       <path d="M318 118c-14-24-52-18-52 8 0 20 28 34 52 52 24-18 52-32 52-52 0-26-38-32-52-8z" fill="rgba(255,255,255,.34)"/>
       <circle cx="70" cy="86" r="7" fill="rgba(255,255,255,.7)"/><circle cx="112" cy="58" r="4" fill="rgba(255,255,255,.55)"/>
       <circle cx="352" cy="205" r="5" fill="rgba(255,255,255,.6)"/></svg>`;
+    if(videoUrl) return `<div class="media ${cls||""}"><video class="media-video" src="${esc(videoUrl)}" muted playsinline preload="metadata"></video>${label?`<div class="media-label media-label-small">${esc(label)}</div>`:""}</div>`;
+    if(imageUrl) return `<div class="media ${cls||""}"><img class="media-img" src="${esc(imageUrl)}" alt="${esc(label||"")}" loading="lazy">${label?`<div class="media-label media-label-small">${esc(label)}</div>`:""}</div>`;
     return `<div class="media ${cls||""}" style="background:linear-gradient(150deg,hsl(${hue} 88% 54%),hsl(${h2} 90% 40%) 72%,hsl(${(hue+110)%360} 82% 30%))">${art}<div class="media-label">${esc(label)}</div></div>`; };
   function toast(msg){
     const t=document.createElement("div"); t.className="toast"; t.textContent=msg;

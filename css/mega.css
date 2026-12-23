@@ -6,7 +6,7 @@
 /* ---------- shared bits ---------- */
 .mx-section-head{display:flex;align-items:center;gap:8px;padding:18px 16px 10px;font-weight:800;font-size:1.02rem}
 .mx-section-head .spacer{flex:1}
-.mx-demo-note{margin:0 16px 12px;padding:10px 14px;border-radius:var(--radius);background:var(--surface2);border:1px dashed var(--border);color:var(--muted);font-size:.82rem;line-height:1.7}
+.mx-note-box{margin:0 16px 12px;padding:10px 14px;border-radius:var(--radius);background:var(--surface2);border:1px dashed var(--border);color:var(--muted);font-size:.82rem;line-height:1.7}
 .mx-row-badges{display:inline-flex;align-items:center;gap:5px;flex:none}
 .mx-unread{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--grad);color:#fff;font-size:.68rem;font-weight:800;display:inline-grid;place-items:center}
 .mx-unread.muted-badge{background:var(--chip);color:var(--muted)}

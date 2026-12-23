@@ -4,7 +4,7 @@ NXL.state = (() => {
   const defaults = { theme:"dark", likes:{}, saves:{}, follows:{}, profileTab:"posts",
     settings:{ notif:true, private:false, dark:true, online:true, mentions:true },
     couple:{ answers:{}, streak:0, lastDay:"", challengeDone:{}, memories:[], startDate:"" },
-    myPosts:[], chatExtra:{}, readNotifs:false, bio:"", timeLimit:"ساعة",
+    readNotifs:false, notifReadAt:0, bio:"", timeLimit:"ساعة",
     surprises:{ gratitude:[], wishlist:[] },
     mega:{ folder:"الكل", chatQuery:"", pinned:{}, archived:{}, muted:{}, reactions:{},
       starred:{}, edited:{}, deleted:{}, scheduled:[], pollVotes:{}, chatTheme:"وردي",
@@ -15,7 +15,7 @@ NXL.state = (() => {
       liveOn:false, insightsRange:"30", verified:false, storyStickers:[],
       highlightsEdit:[], collab:{}, remix:{}, streakRewards:{}, discoveryLiked:{},
       coupleChannel:[], slowMode:{}, bcJoined:{}, chatSearch:"", chatFind:"",
-      ccPosts:[], mood:"", typing:{}, pickerOpen:true, pickerTab:"emoji" } };
+      ccPosts:[], mood:"", typing:{}, pickerOpen:true, pickerTab:"emoji", legacy:{}, partner:null, aiLoading:false, liveHost:"", stickerPack:"sp1", draft:{}, replyTo:null, forwarding:null, editing:null, reactTo:null } };
   let s;
   try { s = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || "{}")); }
   catch(e){ s = Object.assign({}, defaults); }
@@ -24,6 +24,9 @@ NXL.state = (() => {
   s.surprises = Object.assign({}, defaults.surprises, s.surprises);
   s.mega = Object.assign({}, defaults.mega, s.mega);
   s.mega.wallet = Object.assign({}, defaults.mega.wallet, s.mega.wallet);
+  delete s.myPosts; delete s.chatExtra;
+  ["pinned","archived","muted","reactions","starred","edited","deleted","pollVotes","disappearing","secret","joinedChannels","joinedGroups","joinedCommunities","botUsed","broadcastSel","slowMode","closeFriends","sarahaReplies","sarahaDeleted","health","collab","remix","streakRewards","discoveryLiked","bcJoined","draft","legacy"].forEach(k=>{if(!s.mega[k]||typeof s.mega[k]!=="object"||Array.isArray(s.mega[k]))s.mega[k]={};});
+  ["scheduled","savedMsgs","notes","calendar","vault","aiChat","storyStickers","highlightsEdit","ccPosts","broadcastSent"].forEach(k=>{if(!Array.isArray(s.mega[k]))s.mega[k]=[];});
 
   /* --- Update safety: read old-app localStorage keys, never delete/rename them.
      Old keys preserved: nxl_saved_posts, nxl_ultra_datasaver, nxl_gemini_api_key,
@@ -38,7 +41,8 @@ NXL.state = (() => {
       ultraSaver: localStorage.getItem("nxl_ultra_datasaver") === "1",
       hasGeminiKey: !!localStorage.getItem("nxl_gemini_api_key") };
   } catch(e){ s.legacy = {}; }
-  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} };
+  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
+    try{ if(window.NXL.backend&&NXL.backend.queueStateSave)NXL.backend.queueStateSave(s); }catch(e){} };
   return { get:()=>s, save,
     toggle:(bag,id)=>{ s[bag][id]=!s[bag][id]; save(); return s[bag][id]; } };
 })();

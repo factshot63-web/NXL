@@ -1,7 +1,8 @@
 NXL.screens.couple = () => {
   const {esc} = NXL.ui, st=NXL.state.get(), c=st.couple;
   const day = Math.floor(Date.now()/864e5);
-  const q = NXL.coupleQuestions[day % NXL.coupleQuestions.length];
+  const dq=NXL.realData.dailyQuestion;
+  const q = (typeof dq==="string"?dq:(dq&&(dq.question||dq.text))) || NXL.coupleQuestions[day % NXL.coupleQuestions.length];
   const ch = NXL.coupleChallenges[day % NXL.coupleChallenges.length];
   const today = new Date().toISOString().slice(0,10);
   const answered = c.answers[today], chDone = c.challengeDone[today];
@@ -22,7 +23,7 @@ NXL.screens.couple = () => {
       <div class="bold" style="margin-bottom:8px">💬 سؤال اليوم</div>
       <p style="line-height:1.8;margin-bottom:12px">${esc(q)}</p>
       ${answered ? `<div class="bubble me" style="max-width:100%">${esc(answered)}</div>
-        <p class="muted small" style="margin-top:10px">إجابتك محفوظة على جهازك — مزامنة الشريك مع الباك إند</p>`
+        <p class="muted small" style="margin-top:10px">إجابتك محفوظة على حسابك في قاعدة NXL</p>`
       : `<form id="couple-answer"><textarea class="input" id="couple-input" placeholder="اكتب إجابتك من قلبك…" required></textarea>
         <button class="btn btn-primary btn-block" style="margin-top:12px">حفظ الإجابة</button></form>`}
     </div>
@@ -47,9 +48,9 @@ NXL.screens.couple = () => {
         : `<p class="muted small">لسه مفيش ذكريات — أول ذكرى مستنياكم</p>`}
       <button class="btn btn-block" style="margin-top:14px" data-action="love-note">💌 رسالة حب جاهزة للمشاركة</button>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-        <button class="ai-chip" data-action="x-ai-date">✨ فكرة موعد بالذكاء</button>
-        <button class="ai-chip" data-action="x-ai-question">✨ سؤال اليوم بالذكاء</button>
-        <button class="ai-chip" data-action="x-ai-gift">✨ هدية بالذكاء</button>
+        <button class="ai-chip" data-action="x-ai-date">✨ فكرة موعد بمساعد NXL</button>
+        <button class="ai-chip" data-action="x-ai-question">✨ سؤال اليوم بمساعد NXL</button>
+        <button class="ai-chip" data-action="x-ai-gift">✨ هدية بمساعد NXL</button>
         <button class="ai-chip" data-action="x-ai-compat">✨ شرح توافقنا</button>
       </div>
     </div>

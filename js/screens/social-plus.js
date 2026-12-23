@@ -1,8 +1,4 @@
-/* Social-plus screens: close friends, notes, live, collab, remix, story
-   stickers, highlights editor, insights, verification, broadcast channels.
-   Demo preview only — all data is labelled demo; the integrator wires every
-   data-action="x-..." button and x- form. Defensive against missing
-   NXL.megaData (js/data-mega.js) and missing st.mega fields. */
+/* Social-plus screens — real users/posts/reels + nxl_meta feature documents. */
 NXL.screens = NXL.screens || {};
 (() => {
   const {icon, esc, avatar, media} = NXL.ui;
@@ -26,10 +22,7 @@ NXL.screens = NXL.screens || {};
   const D = () => NXL.megaData || {};
   const A = v => Array.isArray(v) ? v : [];
   const num = v => (Number(v) || 0).toLocaleString("ar-EG");
-  const users = () => A(NXL.users).length ? NXL.users
-    : [{id:"u1",username:"sara.love",name:"سارة",initial:"س",hue:330},
-       {id:"u2",username:"omar.heart",name:"عمر",initial:"ع",hue:20},
-       {id:"u3",username:"nour.x",name:"نور",initial:"ن",hue:265}];
+  const users = () => A(NXL.users).filter(u=>u.id!==NXL.me.id);
   const person = (it, i) => {
     if (typeof it === "string") return {id:it, username:it, name:it, initial:it[0] || "?", hue:335};
     it = it || {};
@@ -37,13 +30,13 @@ NXL.screens = NXL.screens || {};
     const nm = it.name || u.name || it.username || u.username || "مستخدم NXL";
     return { id:String(it.id || it.user || it.userId || ("p" + i)),
       username:it.username || u.username || nm, name:nm,
-      initial:it.initial || u.initial || nm[0] || "?", hue:it.hue ?? u.hue ?? 335 };
+      initial:it.initial || u.initial || nm[0] || "?", hue:it.hue ?? u.hue ?? 335, avatarUrl:it.avatarUrl||u.avatarUrl||"" };
   };
   const head = (emoji, title, sub) => `
     <div class="section" style="padding-bottom:4px">
       <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px">
         <button class="chip" data-action="x-nav" data-route="nxlplus">${icon("back")} NXL بلس</button>
-        <span class="demo-tag">بيانات تجريبية</span><div class="spacer" style="flex:1"></div>
+        <button class="chip" data-action="nav" data-route="aiassistant">✨ مساعد NXL</button><div class="spacer" style="flex:1"></div>
       </div>
       <h2 style="font-size:1.35rem;margin-bottom:5px">${emoji} ${esc(title)}</h2>
       <p class="muted small" style="line-height:1.8">${esc(sub)}</p>
@@ -57,7 +50,7 @@ NXL.screens = NXL.screens || {};
   /* ---------- 1) الأصدقاء المقربون ---------- */
   NXL.screens.closefriends = () => {
     const st = NXL.state.get(), m = M(st);
-    const seed = A(D().closeFriends).length ? A(D().closeFriends) : users();
+    const seed = users();
     const list = seed.map(person);
     const count = list.filter(u => m.closeFriends[u.id]).length;
     return head("🟢", "الأصدقاء المقربون",
@@ -75,7 +68,7 @@ NXL.screens = NXL.screens || {};
           <button class="switch ${on ? "on" : ""}" data-action="x-close-toggle" data-id="${esc(u.id)}"
             aria-label="تبديل ${esc(u.username)} في الأصدقاء المقربين" aria-pressed="${on}"></button>
         </div>`; }).join("") +
-        consent("التغيير بيتحفظ على جهازك في المعاينة دي. المزامنة الحقيقية والإشعارات مع الباك إند، وبموافقتك بس."))}
+        consent("القائمة بتتحفظ على حسابك في قاعدة NXL، ومحدش بيعرف إنه فيها."))}
       <button class="btn btn-primary btn-block" data-action="x-nav" data-route="notes">شوف ملاحظات المقربين 💬</button>
     </div>`;
   };
@@ -83,16 +76,13 @@ NXL.screens = NXL.screens || {};
   /* ---------- 2) الملاحظات ---------- */
   NXL.screens.notes = () => {
     const st = NXL.state.get(), m = M(st);
-    const seed = A(D().notes).length ? A(D().notes) : [
-      {id:"dn1", user:"u1", text:"أغنيتنا اشتغلت 🎧", time:"قبل ساعة"},
-      {id:"dn2", user:"u3", text:"مين جاي قهوة؟ ☕", time:"قبل ساعتين"},
-      {id:"dn3", user:"u5", text:"يوم حلو أوي 🌸", time:"أمس"}];
+    const seed = A(D().notes);
     const mine = m.notes.map((n, i) => ({text:(n && n.text) || String(n || ""), time:(n && n.time) || "الآن", i}))
       .filter(n => n.text);
-    const row = seed.map((n, i) => { const u = person(n, i);
+    const row = seed.map((n, i) => { const u = person({id:n.userId,...n}, i);
       const text = (n && (n.text || n.note)) || String(n || ""); if (!text) return "";
       return `<div style="flex:none;width:104px;text-align:center">
-        <button data-action="x-note-reply" data-id="${esc((n && n.id) || u.id)}" style="width:100%"
+        <button data-action="x-note-reply" data-id="${esc(u.id)}" data-v="${esc(text)}" style="width:100%"
           aria-label="الرد على ملاحظة ${esc(u.username)}">
           <span class="bubble them" style="display:block;max-width:100%;margin-bottom:8px;font-size:.8rem">${esc(text)}</span>
           <span class="avatar-ring" style="display:inline-block">${avatar(u, 52)}</span>
@@ -120,36 +110,46 @@ NXL.screens = NXL.screens || {};
 
   /* ---------- 3) البث المباشر ---------- */
   NXL.screens.live = () => {
-    const st = NXL.state.get(), m = M(st), on = !!m.liveOn;
-    const viewers = users().slice(0, 5);
-    const comments = [["sara.love","منورين 🔥"],["nour.x","الصوت واضح؟"],["omar.heart","أحلى لايف ❤️"]];
+    const st = NXL.state.get(), m = M(st);
+    const sessions=A(NXL.realData.liveSessions).filter(s=>s.status==="live");
+    const mine=sessions.find(s=>s.hostUid===NXL.me.id);
+    const on=!!mine;
+    const hostId=m.liveHost||(mine&&mine.hostUid)||(sessions[0]&&sessions[0].hostUid)||"";
+    const host=sessions.find(s=>s.hostUid===hostId);
+    const comments=A(NXL.realData.liveComments&&NXL.realData.liveComments[hostId]);
+    const viewers=host&&host.viewers?Object.keys(host.viewers):[];
     return head("🔴", "البث المباشر",
-      on ? "إنت لايف دلوقتي (تجريبي) — المشاهدين والتعليقات دي بيانات عرض."
-         : "ابدأ لايف مع صحابك أو شريكك. دي معاينة تجريبية: مفيش كاميرا أو بث حقيقي بيشتغل هنا.") + `
+      "بث حقيقي على NXL: كاميرا، مشاهدين، تعليقات وقلوب بتتسجل على قاعدة البيانات.") + `
     <div class="section" style="padding-top:8px">
-      <div style="position:relative;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:14px">
-        ${media(on ? "🔴 لايف دلوقتي" : "جاهز تطلع لايف؟ 📹", 335, "post-media")}
-        <span class="demo-tag" style="position:absolute;top:14px;inset-inline-start:14px;background:rgba(0,0,0,.45);color:#fff">
-          ${on ? "LIVE · " + num(128) + " مشاهد (تجريبي)" : "معاينة تجريبية"}</span>
+      <div style="position:relative;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:14px;background:#000">
+        <video id="live-video" class="live-video" autoplay playsinline ${on?"muted":""}></video>
+        <span class="status-tag" style="position:absolute;top:14px;inset-inline-start:14px;background:rgba(0,0,0,.45);color:#fff">
+          ${host?`LIVE · ${num(viewers.length)} مشاهد · ${esc(host.hostUsername||host.hostName||"")}`:"مفيش بث شغال دلوقتي"}</span>
       </div>
-      <button class="btn ${on ? "" : "btn-primary"} btn-block" data-action="x-live-start" data-on="${on}">
-        ${on ? "إنهاء البث" : "🔴 ابدأ البث المباشر"}</button>
+      ${sessions.length?card("🔴 بثوث شغالة دلوقتي",sessions.map(s=>`
+        <div class="list-row" style="padding-inline:4px">${avatar({initial:(s.hostName||"؟")[0],hue:335,avatarUrl:s.avatarUrl},44)}
+          <div class="grow"><div class="bold">${esc(s.title||"بث NXL")}</div>
+          <div class="muted small">@${esc(s.hostUsername||"")} · ❤️ ${num(s.likes||0)}</div></div>
+          <button class="btn ${hostId===s.hostUid?"":"btn-primary"}" data-action="x-live-join" data-id="${esc(s.hostUid)}">${hostId===s.hostUid?"بتشاهد":"مشاهدة"}</button></div>`).join("")):""}
+      <button class="btn ${on?"":"btn-primary"} btn-block" data-action="x-live-start" data-on="${on}">
+        ${on?"إنهاء البث":"🔴 ابدأ البث المباشر"}</button>
       <div style="display:flex;gap:9px;margin:12px 0 14px">
         <button class="btn" style="flex:1" data-action="x-live-invite">دعوة ضيف</button>
         <button class="btn" style="flex:1" data-action="x-live-share">مشاركة اللايف</button>
-        <button class="btn" style="flex:1" data-action="x-live-like">❤️ ${num(342)}</button>
+        <button class="btn" style="flex:1" data-action="x-live-like" data-id="${esc(hostId)}">❤️ ${num(host?host.likes||0:0)}</button>
       </div>
-      ${card("👀 المشاهدين (تجريبي)", viewers.map(u => `
-        <div class="list-row" style="padding-inline:4px">${avatar(u, 42)}
-          <div class="grow"><div class="bold">${esc(u.username)}</div>
-          <div class="muted small">${esc(u.name)}</div></div><span aria-hidden="true">👀</span></div>`).join(""))}
-      ${card("💬 تعليقات اللايف (تجريبي)", comments.map(([u, t]) => `
-        <div class="memory"><span>💬</span><div><b>${esc(u)}</b><div>${esc(t)}</div></div></div>`).join("") + `
-        <form id="x-live-form" style="display:flex;gap:9px;margin-top:12px">
-          <input class="input" id="x-live-input" maxlength="120" required style="flex:1" placeholder="اكتب تعليق في اللايف…">
-          <button class="btn btn-primary" type="submit" data-action="x-live-send">إرسال</button>
+      ${card("👀 المشاهدين", viewers.length?viewers.map(uid=>{const u=NXL.userById(uid);return `
+        <div class="list-row" style="padding-inline:4px">${avatar(u,42)}
+          <div class="grow"><div class="bold">${esc(u.username)}</div><div class="muted small">${esc(u.name)}</div></div><span>👀</span></div>`;}).join("")
+        :`<p class="muted small">لسه مفيش مشاهدين مسجلين</p>`)}
+      ${card("💬 تعليقات اللايف", (comments.length?comments.map(c=>`
+        <div class="memory"><span>💬</span><div><b>${esc(c.senderUsername||c.senderName||"مستخدم")}</b><div>${esc(c.text||"")}</div></div></div>`).join("")
+        :`<p class="muted small">لسه مفيش تعليقات</p>`) + `
+        <form id="x-live-form" data-id="${esc(hostId)}" style="display:flex;gap:9px;margin-top:12px">
+          <input class="input" id="x-live-input" maxlength="120" required style="flex:1" placeholder="اكتب تعليق في اللايف…" ${hostId?"":"disabled"}>
+          <button class="btn btn-primary" type="submit" data-action="x-live-send" ${hostId?"":"disabled"}>إرسال</button>
         </form>
-        ${consent("الضيف بيطلع معاك بموافقته بس، وتقدر تنهي البث أو تحذف أي تعليق في أي وقت.")}`)}
+        ${consent("الضيف بيطلع معاك بموافقته بس، وتقدر تنهي البث في أي وقت.")}`)}
     </div>`;
   };
 
@@ -165,7 +165,7 @@ NXL.screens = NXL.screens || {};
       ${card("👥 ادعُ شريك المنشور", users().map(u => { const on = !!m.collab[u.id]; return `
         <div class="list-row" style="padding-inline:4px">${avatar(u, 46)}
           <div class="grow"><div class="bold">${esc(u.username)}</div>
-          <div class="muted small">${on ? "الدعوة اتبعتت — مستني قبوله (تجريبي)" : esc(u.name)}</div></div>
+          <div class="muted small">${on ? "الدعوة اتبعتت في محادثته — مستني قبوله" : esc(u.name)}</div></div>
           <button class="btn ${on ? "" : "btn-primary"}" data-action="x-collab-invite" data-id="${esc(u.id)}">
             ${on ? "إلغاء الدعوة" : "دعوة"}</button></div>`; }).join("") +
         consent("المنشور مش بيظهر عند الشريك غير لما يقبل بنفسه، ويقدر ينسحب منه في أي وقت."))}
@@ -174,7 +174,7 @@ NXL.screens = NXL.screens || {};
           <textarea class="input" id="x-collab-caption" maxlength="300" required
             placeholder="اكتب وصف المنشور التعاوني…"></textarea>
           <div style="display:flex;gap:9px;margin-top:12px">
-            <button class="btn" type="button" style="flex:1" data-action="x-collab-media">📸 اختيار صورة</button>
+            <label class="btn" style="flex:1;text-align:center">📸 اختيار صورة<input id="x-collab-file" type="file" accept="image/*" hidden></label>
             <button class="btn btn-primary" type="submit" style="flex:1" data-action="x-collab-publish">نشر تعاوني</button>
           </div>
         </form>
@@ -187,27 +187,26 @@ NXL.screens = NXL.screens || {};
   /* ---------- 5) ريمكس / دويتو ---------- */
   NXL.screens.remix = () => {
     const st = NXL.state.get(), m = M(st);
-    const reels = A(NXL.reels).length ? NXL.reels
-      : [{id:"r1", user:"u5", label:"ثانية واحدة بتغيّر كل حاجة ⏱️", hue:340}];
-    const picked = reels.find(r => m.remix.picked === r.id) || reels[0];
+    const reels = A(NXL.reels);
+    const picked = reels.find(r => m.remix.picked === r.id) || reels[0] || {id:"",label:"لسه مفيش ريلز",hue:340};
     const layout = m.remix.layout || "duet";
     const layouts = [["duet","دويتو جنب بعض"],["split","شاشة مقسومة"],["green","خلفية خضرا"]];
     return head("🎬", "ريمكس ودويتو",
       "رد على ريل بصورتك وصوتك جنبه. صاحب الريل الأصلي لازم يكون مفعّل الريمكس لعمله.") + `
     <div class="section" style="padding-top:8px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:14px">
-        ${media(picked.label || "الريل الأصلي", picked.hue ?? 340)}
+        ${media(picked.label || "الريل الأصلي", picked.hue ?? 340,"","",picked.videoUrl)}
         ${media("إنت هنا 🎤", 20)}
       </div>
       <div class="chips-row" style="padding-inline:0">${layouts.map(([k, t]) =>
         `<button class="chip ${layout === k ? "active" : ""}" data-action="x-remix-layout" data-layout="${k}">${t}</button>`).join("")}</div>
-      ${card("🎞️ اختار ريل للريمكس (تجريبي)", reels.map(r => { const u = person({user:r.user}, 0); return `
+      ${card("🎞️ اختار ريل للريمكس", reels.map(r => { const u = person({id:r.userId,username:r.username,name:r.nickname,avatarUrl:r.avatarUrl}, 0); return `
         <div class="list-row" style="padding-inline:4px">${avatar(u, 44)}
           <div class="grow"><div class="bold">${esc(r.label || "ريل")}</div>
-          <div class="muted small">@${esc(u.username)} · الريمكس مفعّل</div></div>
+          <div class="muted small">@${esc(u.username)} </div></div>
           <button class="btn ${picked.id === r.id ? "" : "btn-primary"}" data-action="x-remix-pick" data-id="${esc(r.id)}">
             ${picked.id === r.id ? "مختار ✓" : "اختيار"}</button></div>`; }).join(""))}
-      <button class="btn btn-primary btn-block" data-action="x-remix" data-id="${esc(picked.id)}" data-layout="${esc(layout)}">
+      <button class="btn btn-primary btn-block" data-action="x-remix-start" data-id="${esc(picked.id)}" data-layout="${esc(layout)}">
         🎬 ابدأ الريمكس</button>
       ${consent("الريمكس بيحتفظ باسم صاحب العمل الأصلي، وصاحبه يقدر يقفل الريمكس على أعماله في أي وقت.")}
     </div>`;
@@ -233,7 +232,7 @@ NXL.screens = NXL.screens || {};
         ${types.map(([k, e, t]) => `<button class="create-opt" data-action="x-sticker-add" data-type="${k}">
           <span style="font-size:1.6rem">${e}</span>${t}</button>`).join("")}
       </div>
-      ${seed.length ? card("🎁 ملصقات جاهزة (تجريبي)", `<div class="chips-row" style="padding:0;flex-wrap:wrap">
+      ${seed.length ? card("🎁 ملصقات جاهزة", `<div class="chips-row" style="padding:0;flex-wrap:wrap">
         ${seed.slice(0, 8).map((s, i) => { const t = (s && (s.label || s.name || s.text)) || String(s);
           return `<button class="chip" data-action="x-sticker-add" data-type="${esc((s && s.type) || "poll")}"
             data-label="${esc(t)}">${esc((s && s.emoji) || "✨")} ${esc(t)}</button>`; }).join("")}</div>`) : ""}
@@ -251,8 +250,8 @@ NXL.screens = NXL.screens || {};
         <div class="memory"><span>${emojiOf(s.type)}</span><div style="flex:1">
           <div><b>${esc(labelOf(s.type))}</b> — ${esc(s.text || "")}</div>
           ${s.type === "poll" ? `<div style="display:flex;gap:8px;margin-top:8px">
-            <button class="chip" data-action="x-sticker-vote" data-i="${i}" data-opt="a">${esc(s.a || "أيوه")} · ٦٢٪</button>
-            <button class="chip" data-action="x-sticker-vote" data-i="${i}" data-opt="b">${esc(s.b || "لأ")} · ٣٨٪</button></div>` : ""}
+            <button class="chip" data-action="x-sticker-vote" data-i="${i}" data-opt="a">${esc(s.a || "أيوه")}</button>
+            <button class="chip" data-action="x-sticker-vote" data-i="${i}" data-opt="b">${esc(s.b || "لأ")}</button></div>` : ""}
         </div><button class="chip" data-action="x-sticker-remove" data-i="${i}">حذف</button></div>`).join("")
         : `<p class="muted small">لسه مفيش ملصقات — اختار نوع من فوق أو اكتب واحد بنفسك</p>`)}
     </div>`;
@@ -261,8 +260,7 @@ NXL.screens = NXL.screens || {};
   /* ---------- 7) تعديل القصص المميزة ---------- */
   NXL.screens.highlightsedit = () => {
     const st = NXL.state.get(), m = M(st);
-    const base = A(NXL.highlights).length ? NXL.highlights
-      : [{label:"❤️", name:"حب"}, {label:"🎧", name:"أغاني"}];
+    const base = [];
     const mine = m.highlightsEdit.map((h, i) =>
       ({name:(h && h.name) || String(h || ""), label:(h && h.label) || "⭐", i, mine:true})).filter(h => h.name);
     const all = [...base.map(h => ({name:h.name, label:h.label || "⭐"})), ...mine];
@@ -280,7 +278,7 @@ NXL.screens = NXL.screens || {};
         <div class="list-row" style="padding-inline:4px">
           <span class="avatar" style="width:48px;height:48px;background:var(--surface2);color:var(--text);border:1px solid var(--border)">${esc(h.label)}</span>
           <div class="grow"><div class="bold">${esc(h.name)}</div>
-          <div class="muted small">${h.mine ? "أضفتها إنت" : "من قصصك (تجريبي)"}</div></div>
+          <div class="muted small">${h.mine ? "أضفتها إنت" : "على بروفايلك"}</div></div>
           <button class="chip" data-action="x-highlight-cover" data-name="${esc(h.name)}">الغلاف</button>
           ${h.mine ? `<button class="chip" data-action="x-highlight-remove" data-i="${h.i}">حذف</button>`
                    : `<button class="chip" data-action="x-highlight-remove" data-name="${esc(h.name)}" data-base="1">إخفاء</button>`}
@@ -293,43 +291,49 @@ NXL.screens = NXL.screens || {};
   NXL.screens.insights = () => {
     const st = NXL.state.get(), m = M(st);
     const range = [7, 30, 90].includes(Number(m.insightsRange)) ? Number(m.insightsRange) : 30;
-    const f = range / 30;
-    const bars = [42, 58, 47, 71, 64, 88, 76, 95, 69, 82, 91, 100]
-      .map(v => Math.round(v * (0.55 + f * 0.45)));
-    const top = (A(NXL.posts).length ? NXL.posts : [{id:"p1", label:"أول قهوة مع بعض ☕", likes:248, hue:330}]).slice(0, 3);
+    const cut=Date.now()-range*864e5;
+    const myPosts=A(NXL.posts).filter(p=>p.userId===NXL.me.id&&(p.timestamp||0)>=cut);
+    const myReels=A(NXL.reels).filter(r=>r.userId===NXL.me.id&&(r.timestamp||0)>=cut);
+    const views=Object.values(NXL.realData.profileViews||{}).reduce((a,v)=>a+(Number(v&&v.count)||1),0);
+    const reelViews=myReels.reduce((a,r)=>a+(r.views||0),0);
+    const engagement=myPosts.reduce((a,p)=>a+(p.likes||0)+(p.comments||[]).length,0)+
+      myReels.reduce((a,r)=>a+(r.likes||0)+(r.comments||[]).length,0);
+    const activities=A(NXL.notifications).filter(n=>(n.timestamp||0)>=cut).length;
+    const top=[...myPosts,...myReels].sort((a,b)=>(b.likes||0)-(a.likes||0)).slice(0,3);
+    const days=Array.from({length:7},(_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);
+      const key=d.toDateString();return [...myPosts,...myReels]
+        .filter(x=>new Date(x.timestamp||0).toDateString()===key)
+        .reduce((a,x)=>a+(x.likes||0)+(x.views||0),0);});
+    const max=Math.max(1,...days);
     return head("📊", "إحصائيات حسابك",
-      "مشاهدات وتفاعل ونمو متابعينك في آخر فترة — أرقام تجريبية للعرض لحد ما يتوصل الباك إند.") + `
+      "أرقام حقيقية من منشوراتك وريلزك ومشاهدات بروفايلك على NXL.") + `
     <div class="section" style="padding-top:8px">
       <div class="chips-row" style="padding-inline:0">
         ${[7, 30, 90].map(r => `<button class="chip ${range === r ? "active" : ""}"
           data-action="x-insights-range" data-range="${r}">آخر ${num(r)} يوم</button>`).join("")}
       </div>
       <div class="stat-row" style="margin:0 0 14px">
-        <div class="stat-card"><b>${num(Math.round(2600 * f))}</b><span class="muted small">مشاهدة</span></div>
-        <div class="stat-card"><b>${num(Math.round(412 * f))}</b><span class="muted small">تفاعل</span></div>
-        <div class="stat-card"><b>+${num(Math.round(38 * f))}</b><span class="muted small">متابع جديد</span></div>
+        <div class="stat-card"><b>${num(views+reelViews)}</b><span class="muted small">مشاهدة</span></div>
+        <div class="stat-card"><b>${num(engagement)}</b><span class="muted small">تفاعل</span></div>
+        <div class="stat-card"><b>${num(NXL.me.followers||0)}</b><span class="muted small">متابِع</span></div>
       </div>
-      ${card("📈 المشاهدات اليومية (تجريبي)", `
-        <div style="display:flex;align-items:flex-end;gap:6px;height:130px" role="img"
-          aria-label="رسم أعمدة لمشاهدات آخر ${range} يوم">
-          ${bars.map(v => `<div style="flex:1;height:${v}%;border-radius:8px 8px 3px 3px;background:var(--grad)"
-            title="${num(v * 10)} مشاهدة"></div>`).join("")}
-        </div>
-        <div style="display:flex;justify-content:space-between;margin-top:8px" class="muted small">
-          <span>من ${num(range)} يوم</span><span>النهارده</span></div>`)}
-      ${card("🏆 أنجح منشوراتك", top.map(p => `
+      ${card("📈 نشاط آخر ٧ أيام", `
+        <div style="display:flex;align-items:flex-end;gap:6px;height:130px" role="img" aria-label="نشاط آخر سبعة أيام">
+          ${days.map(v => `<div style="flex:1;height:${Math.max(4,Math.round(v/max*100))}%;border-radius:8px 8px 3px 3px;background:var(--grad)" title="${num(v)}"></div>`).join("")}
+        </div><div style="display:flex;justify-content:space-between;margin-top:8px" class="muted small"><span>من ٧ أيام</span><span>النهارده</span></div>`)}
+      ${card("🏆 أنجح منشوراتك وريلزك", top.length?top.map(p => `
         <div class="list-row" style="padding-inline:4px">
-          <span style="width:52px;height:52px;border-radius:14px;overflow:hidden;flex:none">${media("❤️", p.hue ?? 335)}</span>
+          <span style="width:52px;height:52px;border-radius:14px;overflow:hidden;flex:none">${media("❤️", p.hue ?? 335,"",p.imageUrl,p.videoUrl)}</span>
           <div class="grow"><div class="bold">${esc(p.label || "منشور")}</div>
-          <div class="muted small">${num(p.likes || 0)} إعجاب · وصول ${num((p.likes || 0) * 4)}</div></div>
-          <button class="chip" data-action="x-insights-post" data-id="${esc(p.id || "")}">التفاصيل</button>
-        </div>`).join(""))}
-      ${card("👥 جمهورك (تجريبي)", `
-        ${[["أكتر وقت نشاط", "٩–١١ بالليل", 86], ["متابعين من مصر", "٧٤٪", 74], ["بيتابعوك من الريلز", "٥٨٪", 58]]
-          .map(([t, v, p]) => `<div style="margin-bottom:12px">
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-              <span class="bold small">${t}</span><span class="muted small">${v}</span></div>${bar(p)}</div>`).join("")}
-        <button class="btn btn-block" data-action="x-insights-export" data-range="${range}">تصدير تقرير الفترة</button>
+          <div class="muted small">${num(p.likes||0)} إعجاب · ${num((p.comments||[]).length)} تعليق${p.views!=null?" · "+num(p.views)+" مشاهدة":""}</div></div>
+          <button class="chip" data-action="explore-item" data-id="${esc(p.id||"")}" data-kind="${p.videoUrl?"reel":"post"}">فتح</button>
+        </div>`).join(""):`<p class="muted small">لسه مفيش منشورات أو ريلز في الفترة دي</p>`)}
+      ${card("👥 حسابك", `
+        ${[["متابِعون",num(NXL.me.followers||0),Math.min(100,(NXL.me.followers||0))],
+           ["بتابع",num(NXL.me.following||0),Math.min(100,(NXL.me.following||0))],
+           ["نشاط وارد في الفترة",num(activities),Math.min(100,activities*10)]]
+          .map(([t,v,p])=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span class="bold small">${t}</span><span class="muted small">${v}</span></div>${bar(p)}</div>`).join("")}
         ${consent("الإحصائيات دي عن حسابك إنت بس، ومش بتتشارك مع أي حد من غير إذنك.")}`)}
     </div>`;
   };
@@ -337,25 +341,26 @@ NXL.screens = NXL.screens || {};
   /* ---------- 9) التوثيق ---------- */
   NXL.screens.verification = () => {
     const st = NXL.state.get(), m = M(st);
-    const me = NXL.me || {username:"mohamed.nxl", name:"Mohamed", followers:0, posts:0, initial:"M"};
-    const status = m.verified === true ? "done" : (m.verified === "pending" ? "pending" : "none");
+    const me = NXL.me;
+    const req=NXL.realData.verification;
+    const status = me.verified ? "done" : ((req&&req.status==="pending")||me.raw&&me.raw.verificationRequestStatus==="pending" ? "pending" : "none");
     const reqs = [
-      ["صورة بروفايل واضحة", true],
-      ["نبذة مكتملة في البروفايل", !!(st.bio || me.bio)],
-      ["منشور واحد على الأقل", (me.posts || 0) + A(st.myPosts).length > 0],
+      ["صورة بروفايل واضحة", !!me.avatarUrl],
+      ["نبذة مكتملة في البروفايل", !!me.bio],
+      ["منشور واحد على الأقل", A(NXL.posts).some(p=>p.userId===me.id)],
       ["حساب عام (مش خاص)", !(st.settings && st.settings.private)],
-      ["تأكيد الهوية ببطاقة رسمية", status === "done"]];
+      ["طلب مراجعة من إدارة NXL", status !== "none"]];
     const done = reqs.filter(r => r[1]).length;
     return head("✔️", "توثيق الحساب",
-      "شارة التوثيق بتأكد إن الحساب ده بتاعك فعلًا وبتحميك من الحسابات المزيفة. دي معاينة تجريبية — مفيش طلب حقيقي بيتبعت.") + `
+      "شارة التوثيق بتأكد إن الحساب ده بتاعك فعلًا وبتحميك من الحسابات المزيفة. الطلب بيتبعت لإدارة NXL على قاعدة البيانات.") + `
     <div class="section" style="padding-top:8px">
       ${card("", `<div style="display:flex;align-items:center;gap:13px">
-          <span class="avatar-ring">${avatar({initial:me.initial || "M", hue:335}, 62)}</span>
+          <span class="avatar-ring">${avatar(me, 62)}</span>
           <div style="flex:1"><div class="bold" style="font-size:1.05rem">${esc(me.username)}
             ${status === "done" ? `<span style="color:var(--pink)" title="موثّق">${icon("shield")}</span>` : ""}</div>
-          <div class="muted small">${status === "done" ? "حسابك موثّق ✔️ (تجريبي)"
-            : status === "pending" ? "طلبك قيد المراجعة ⏳ (تجريبي)" : "لسه مش موثّق"}</div></div>
-          <span class="demo-tag">تجريبي</span></div>
+          <div class="muted small">${status === "done" ? "حسابك موثّق ✔️"
+            : status === "pending" ? "طلبك قيد المراجعة ⏳" : "لسه مش موثّق"}</div></div>
+          </div>
         <div style="margin-top:14px">${bar(done / reqs.length * 100)}</div>
         <p class="muted small" style="margin-top:8px">أنجزت ${num(done)} من ${num(reqs.length)} متطلبات</p>`)}
       ${card("✅ متطلبات التوثيق", reqs.map(([t, ok]) => `
@@ -379,7 +384,7 @@ NXL.screens = NXL.screens || {};
               data-action="x-verify-apply" ${status === "pending" ? "data-pending=\"1\"" : ""}>
               ${status === "pending" ? "الطلب قيد المراجعة — دوس للمتابعة" : "قدّم طلب التوثيق"}</button>
           </form>
-          ${consent("بيانات الهوية بتتراجع بسرية ومش بتظهر على بروفايلك. في المعاينة دي مفيش أي بيانات بتتبعت أو بتتحفظ بره جهازك.")}`)}
+          ${consent("طلب التوثيق بيتحفظ في قاعدة NXL للمراجعة، ومش بيظهر على بروفايلك.")}`)}
     </div>`;
   };
 
@@ -387,15 +392,11 @@ NXL.screens = NXL.screens || {};
   NXL.screens.broadcastchannel = () => {
     const st = NXL.state.get(), m = M(st);
     const joined = (m.bcJoined && typeof m.bcJoined === "object") ? m.bcJoined : {};
-    const seed = A(D().channels).length ? A(D().channels)
-      : (A(D().broadcastLists).length ? A(D().broadcastLists) : [
-        {id:"bc1", name:"أخبار NXL ❤️", desc:"جديد التطبيق والمفاجآت أول بأول", members:1240, hue:335},
-        {id:"bc2", name:"أفكار خروجات 🌇", desc:"كل أسبوع فكرة خروجة للشركاء", members:386, hue:25},
-        {id:"bc3", name:"أغاني للحب 🎧", desc:"ترشيحات أغاني رومانسية", members:912, hue:280}]);
+    const seed = A(D().channels);
     const chans = seed.map((c, i) => (typeof c === "string")
       ? {id:"bc" + i, name:c, desc:"", members:0, hue:335}
       : {id:String(c.id || "bc" + i), name:c.name || c.title || "قناة بث",
-         desc:c.desc || c.description || "", members:c.members || c.followers || 0,
+         desc:c.desc || c.description || "", members:c.members || c.subscribers || c.followers || 0,
          hue:c.hue ?? 335, joined:!!c.joined});
     return head("📣", "قنوات البث",
       "قناة من اتجاه واحد: صاحبها ينشر ومتابعينه يقرأوا ويتفاعلوا. اعمل قناتك أو انضم لقنوات تعجبك.") + `
@@ -407,14 +408,15 @@ NXL.screens = NXL.screens || {};
           <button class="btn btn-primary btn-block" type="submit" style="margin-top:12px" data-action="x-bc-create">
             إنشاء القناة</button>
         </form>`)}
-      ${card("📣 قنوات مقترحة (تجريبي)", chans.map(c => { const on = !!(joined[c.id] ?? c.joined); return `
+      ${card("📣 قنوات NXL", chans.map(c => { const on = !!(joined[c.id] ?? c.joined); return `
         <div class="list-row" style="padding-inline:4px">
           ${avatar({initial:(c.name || "ق")[0], hue:c.hue}, 50)}
           <div class="grow"><div class="bold">${esc(c.name)}</div>
             <div class="muted small">${esc(c.desc)}</div>
             <div class="muted small">${num(c.members)} عضو</div></div>
-          <button class="btn ${on ? "" : "btn-primary"}" data-action="x-bc-join" data-id="${esc(c.id)}" aria-pressed="${on}">
-            ${on ? "منضم ✓" : "انضمام"}</button>
+<button class="btn" data-action="x-channel-open" data-id="${esc(c.id)}">فتح</button>
+          <button class="btn ${on ? "" : "btn-primary"}" data-action="x-bc-join" data-id="${esc(c.id)}" aria-pressed="${!!(on||(NXL.realData.memberships.channels||{})[c.id])}">
+            ${(on||(NXL.realData.memberships.channels||{})[c.id]) ? "منضم ✓" : "انضمام"}</button>
         </div>`; }).join("") +
         consent("تقدر تسيب أي قناة أو تكتم إشعاراتها في أي وقت، وصاحب القناة مش بيشوف رقمك أو بياناتك الخاصة."))}
     </div>`;

@@ -1,14 +1,17 @@
 NXL.screens.explore = (q="") => {
-  const {icon,esc,media,avatar} = NXL.ui, st = NXL.state.get();
-  const cats = ["الكل","حب","شركاء","ذكريات","سفر","أغاني","ضحك"];
-  const items = NXL.explore.filter(e=>!q || e.label.includes(q));
-  const people = NXL.users.filter(u=>!q || u.username.includes(q) || u.name.includes(q));
+  const {icon,esc,media,avatar} = NXL.ui;
+  const query=String(q||"").trim().toLowerCase();
+  const cats=["الكل","حب","شركاء","ذكريات","سفر","أغاني","ضحك"];
+  const items=(NXL.explore||[]).filter(e=>!query||String(e.label||"").toLowerCase().includes(query)||String(e.category||"").toLowerCase().includes(query));
+  const people=(NXL.users||[]).filter(u=>u.id!==NXL.me.id&&(!query||String(u.username||"").toLowerCase().includes(query)||String(u.name||"").toLowerCase().includes(query)));
   return `<div class="search-bar">${icon("search")}
       <input id="explore-q" placeholder="ابحث عن أشخاص أو لحظات…" value="${esc(q)}" autocomplete="off"></div>
-    <div class="chips-row">${cats.map((c,i)=>`<button class="chip ${i===0?"active":""}" data-action="explore-cat" data-cat="${c}">${c}</button>`).join("")}</div>
-    ${q && people.length ? `<div class="section"><div class="section-title">أشخاص</div>` +
-      people.map(u=>`<div class="list-row">${avatar(u,46)}<div class="grow"><div class="bold">${esc(u.username)}</div><div class="muted small">${esc(u.name)}</div></div>
-        <button class="btn ${st.follows[u.id]?"":"btn-primary"}" data-action="follow" data-id="${u.id}">${st.follows[u.id]?"بتتابعه":"متابعة"}</button></div>`).join("") + `</div>` : ""}
-    <div class="grid">${items.map(e=>`<button data-action="explore-item" data-label="${esc(e.label)}">${media(e.label,e.hue)}</button>`).join("")}</div>
-    ${!items.length && !people.length ? `<div class="empty">مفيش نتائج لـ «${esc(q)}»<br>جرّب كلمة تانية</div>`:""}`;
+    <div class="chips-row">${cats.map(c=>`<button class="chip ${(!query&&c==="الكل")||query===c?"active":""}" data-action="explore-cat" data-cat="${c}">${c}</button>`).join("")}</div>
+    ${people.length?`<div class="section"><div class="section-title">${query?"أشخاص":"ناس على NXL"}</div>`+
+      people.slice(0,20).map(u=>{const f=NXL.isFollowing(u.id);return `<div class="list-row">${avatar(u,46)}
+        <div class="grow"><div class="bold">${esc(u.username)} ${u.verified?"✔️":""}</div><div class="muted small">${esc(u.name)}${u.isOnline&&u.showOnline?" · نشط الآن":""}</div></div>
+        <button class="btn" data-action="open-chat" data-id="${esc(u.id)}">رسالة</button>
+        <button class="btn ${f?"":"btn-primary"}" data-action="follow" data-id="${esc(u.id)}">${f?"بتتابعه":"متابعة"}</button></div>`;}).join("")+`</div>`:""}
+    ${items.length?`<div class="grid">${items.map(e=>`<button data-action="explore-item" data-id="${esc(e.postId)}" data-kind="${esc(e.kind)}">${media(e.label,e.hue,"",e.imageUrl,e.videoUrl)}</button>`).join("")}</div>`
+      :`<div class="empty">مفيش منشورات أو ريلز مطابقة${query?` لـ «${esc(q)}»`:" لسه"}</div>`}`;
 };

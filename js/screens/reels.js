@@ -1,18 +1,22 @@
 NXL.screens.reels = () => {
-  const {icon,esc,avatar} = NXL.ui, st = NXL.state.get();
-  return `<div class="reels-wrap">` + NXL.reels.map(r=>{
-    const u = NXL.userById(r.user), liked = !!st.likes[r.id], saved = !!st.saves[r.id];
-    return `<section class="reel" style="background:linear-gradient(160deg,hsl(${r.hue} 85% 45%),hsl(${(r.hue+60)%360} 85% 30%))">
-      <div class="media-label" style="font-size:1.7rem;font-weight:900;text-align:center;padding:30px;line-height:1.6;text-shadow:0 6px 30px rgba(0,0,0,.5)">${esc(r.label)}</div>
+  const {icon,esc,avatar} = NXL.ui, st=NXL.state.get();
+  if(!(NXL.reels||[]).length) return `<div class="empty"><span class="empty-ico">🎬</span>لسه مفيش ريلز<br>
+    <button class="btn btn-primary" style="margin-top:14px" data-action="nav" data-route="create">ارفع أول ريل</button></div>`;
+  return `<div class="reels-wrap">`+NXL.reels.map(r=>{
+    const found=NXL.userById(r.userId);
+    const u={...found,username:r.username||found.username,name:r.nickname||found.name,
+      avatarUrl:r.avatarUrl||found.avatarUrl,initial:(r.nickname||r.username||found.initial||"؟")[0]};
+    const liked=!!r.likedByMe,saved=!!st.saves[r.id],following=NXL.isFollowing(r.userId);
+    return `<section class="reel reel-card" data-reel-id="${esc(r.id)}">
+      <video class="reel-video" src="${esc(r.videoUrl)}" playsinline loop preload="metadata" data-reel-id="${esc(r.id)}"></video>
       <div class="reel-side">
-        <button data-action="like" data-id="${r.id}" style="color:${liked?"#ff5e8a":"#fff"}">${icon("heart",liked)}${(r.likes+(liked?1:0)).toLocaleString("ar-EG")}</button>
-        <button data-action="comments" data-id="${r.id}">${icon("comment")}تعليق</button>
-        <button data-action="share" data-id="${r.id}">${icon("share")}مشاركة</button>
-        <button data-action="save" data-id="${r.id}" style="color:${saved?"#ffb03a":"#fff"}">${icon("save",saved)}حفظ</button>
+        <button data-action="like-reel" data-id="${esc(r.id)}" style="color:${liked?"#ff5e8a":"#fff"}">${icon("heart",liked)}${Number(r.likes||0).toLocaleString("ar-EG")}</button>
+        <button data-action="comments-reel" data-id="${esc(r.id)}">${icon("comment")}${(r.comments||[]).length}</button>
+        <button data-action="share" data-id="${esc(r.id)}">${icon("share")}مشاركة</button>
+        <button data-action="save" data-id="${esc(r.id)}" style="color:${saved?"#ffb03a":"#fff"}">${icon("save",saved)}حفظ</button>
       </div>
       <div class="reel-info"><div style="display:flex;align-items:center;gap:10px">${avatar(u,38)}<b>${esc(u.username)}</b>
-        <button class="chip ${st.follows[u.id]?"active":""}" data-action="follow" data-id="${u.id}">${st.follows[u.id]?"بتتابعه":"متابعة"}</button></div>
-        <div>${esc(r.caption)}</div><div class="small">🎧 صوت أصلي — ${esc(u.username)}</div></div>
-    </section>`;
-  }).join("") + `</div>`;
+        ${r.userId!==NXL.me.id?`<button class="chip ${following?"active":""}" data-action="follow" data-id="${esc(r.userId)}">${following?"بتتابعه":"متابعة"}</button>`:""}</div>
+        <div>${esc(r.caption)}</div><div class="small">👁️ ${Number(r.views||0).toLocaleString("ar-EG")}${r.category?" · "+esc(r.category):""} · ${esc(r.time||"")}</div></div>
+    </section>`;}).join("")+`</div>`;
 };

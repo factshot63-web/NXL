@@ -50,22 +50,11 @@ NXL.ai = (() => {
     gift: 'أنت مساعد اختيار هدايا عملي في مصر، اقتراحات حسب المناسبة والميزانية باللهجة المصرية.',
     question: 'أنت صانع أسئلة يومية للشركاء على NXL، سؤال واحد عميق وخفيف باللهجة المصرية.'
   };
-  const FALLBACK = {
-    chat: 'أنا هنا معاك ❤️ (رد احتياطي — الذكاء مش متاح دلوقتي)',
-    reply: 'تمام يا حبيبي ❤️\nوحشتني أوي\nنتكلم كمان شوية؟',
-    love: 'وجودك في يومي هو أحلى حاجة حصلتلي ❤️',
-    date: 'قهوة على الكورنيش وقت الغروب ومشي على مهلكم 🌇',
-    bio: 'قلب بيحب الحياة ❤️ | NXL',
-    caption: 'لحظة صغيرة… بس معناها كبير ❤️',
-    compat: 'بينكم كيميا حلوة، والاهتمام اليومي الصغير هيكبرها.',
-    gift: 'بوكيه ورد صغير مع كارت مكتوب بخط إيدك 💌',
-    question: 'إيه أكتر لحظة حسيت فيها إننا قريبين بجد؟'
-  };
   async function ask(kind, prompt, maxTokens) {
     const sys = SYSTEMS[kind] || SYSTEMS.chat;
     const txt = await callNxlGeminiApi(sys,
       [{ role: 'user', parts: [{ text: prompt || 'اقترح حاجة حلوة' }] }], maxTokens || 260, 0.85);
-    return txt ? { text: txt, ai: true } : { text: FALLBACK[kind] || FALLBACK.chat, ai: false };
+    return txt ? { text: txt, ai: true } : { text: '', ai: false, error: 'مساعد NXL مش متاح دلوقتي — اتأكد من النت وحاول تاني.' };
   }
   return { ask, callNxlGeminiApi };
 })();

@@ -9,4 +9,4 @@ a{color:inherit;text-decoration:none}
 ::selection{background:var(--pink);color:#fff}
 .muted{color:var(--muted)} .small{font-size:.82rem} .bold{font-weight:700}
 .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.demo-tag{font-size:.68rem;font-weight:700;color:var(--amber);border:1px solid rgba(255,176,58,.45);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.status-tag{font-size:.68rem;font-weight:700;color:var(--amber);border:1px solid rgba(255,176,58,.45);padding:2px 8px;border-radius:999px;white-space:nowrap}

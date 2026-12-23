@@ -42,18 +42,18 @@ NXL.screens.surprises = () => {
   ${card("🤔 تختار إيه؟",`<p style="line-height:1.8;margin-bottom:12px">${esc(NXL.surpriseData.wouldYou[day%NXL.surpriseData.wouldYou.length])}</p>
     <div style="display:flex;gap:9px"><button class="btn" style="flex:1" data-action="wyr" data-v="الأول">الاختيار الأول</button>
     <button class="btn" style="flex:1" data-action="wyr" data-v="التاني">الاختيار التاني</button></div>
-    ${s.wyr?`<p class="muted small" style="margin-top:10px">اخترت: ${esc(s.wyr)} — شوف شريكك هيختار إيه لما تتزامنوا</p>`:""}`)}
+    ${s.wyr?`<p class="muted small" style="margin-top:10px">اخترت: ${esc(s.wyr)} — اختيارك محفوظ على حسابك</p>`:""}`)}
   ${card("🌡️ مزاجي النهاردة",`<div style="display:flex;gap:8px;flex-wrap:wrap">
     ${["😍 مبسوط","😌 هادي","🥱 تعبان","😔 زعلان","🤗 محتاج حضن"].map(m=>
       `<button class="chip ${s.mood===m?"active":""}" data-action="mood" data-m="${m}">${m}</button>`).join("")}</div>
-    ${s.mood?`<p class="muted small" style="margin-top:10px">مزاجك محفوظ — هيوصل لشريكك مع المزامنة</p>`:""}`)}
+    ${s.mood?`<p class="muted small" style="margin-top:10px">مزاجك محفوظ على حسابك، وبيتشارك من شاشة مزاجنا لو فعّلت المشاركة</p>`:""}`)}
   ${card("🫙 برطمان الامتنان",`<form id="gratitude-form" style="display:flex;gap:9px;margin-bottom:8px">
     <input class="input" id="gratitude-input" placeholder="أنا ممتن عشان…" maxlength="100" required style="flex:1">
     <button class="btn btn-primary">حط في البرطمان</button></form>
     ${(s.gratitude||[]).map(g=>`<div class="memory"><span>🙏</span><div>${esc(g)}</div></div>`).join("")||'<p class="muted small">البرطمان فاضي — أول امتنان مستني</p>'}`)}
   ${card("💌 رسالة للمستقبل", s.letter
     ? `<p style="line-height:1.8">رسالتك مقفولة ومحفوظة 🔒<br><span class="muted small">تتفتح: ${esc(s.letterDate||"")}</span></p>
-       <button class="btn btn-block" style="margin-top:12px" data-action="letter-reveal">افتحها دلوقتي (تجريبي)</button>
+       <button class="btn btn-block" style="margin-top:12px" data-action="letter-reveal">افتحها</button>
        <div id="letter-out"></div>`
     : `<form id="letter-form"><textarea class="input" id="letter-input" placeholder="اكتب رسالة لنفسك وشريكك في المستقبل…" required></textarea>
        <input class="input" type="date" id="letter-date" style="margin-top:10px" required>
@@ -65,7 +65,7 @@ NXL.screens.surprises = () => {
       <button class="chip ${w.done?"active":""}" data-action="wish-toggle" data-i="${i}">${w.done?"✓ تم":"لسه"}</button>
       <span class="grow" style="${w.done?"text-decoration:line-through;opacity:.6":""}">${esc(w.text)}</span></div>`).join("")||'<p class="muted small">لسه مفيش أهداف — حطوا أول حلم</p>'}`)}
   ${card("🎉 العد التنازلي لذكراكم",`<p style="line-height:1.8">${esc(anniv)}</p>
-    <button class="btn btn-block" style="margin-top:12px" data-action="toast" data-msg="هنفكرك قبلها بأسبوع لما الإشعارات تتوصل">فعّل تذكير الذكرى</button>`)}
+    <button class="btn btn-block" style="margin-top:12px" data-action="anniv-remind">فعّل تذكير الذكرى</button>`)}
   ${card("💐 مجاملة على الطاير",`<p id="compliment-out" style="line-height:1.8;margin-bottom:12px">${esc(s.compliment||"دوس وخد مجاملة تبعتها لشريكك")}</p>
     <button class="btn btn-primary btn-block" data-action="compliment">مجاملة جديدة</button>`)}
   ${card("🎁 مكتشف الهدايا",`<form id="gift-form">
@@ -85,6 +85,6 @@ NXL.screens.surprises = () => {
     <button class="btn btn-primary btn-block" data-action="breath">ابدأ دقيقة الهدوء</button>`)}
   ${card("🎧 مزاج أغانيكم",`<div style="display:flex;gap:8px;flex-wrap:wrap">
     ${["رومانسي 🌹","حماسي 🔥","هادي 🌙","ذكريات 📼"].map(m=>`<button class="chip ${s.playlist===m?"active":""}" data-action="playlist" data-m="${m}">${m}</button>`).join("")}</div>
-    ${s.playlist?`<p class="muted small" style="margin-top:10px">مزاج بلاي ليستكم: ${esc(s.playlist)} — ربط سبوتيفاي مع الباك إند</p>`:""}`)}
+    ${s.playlist?`<p class="muted small" style="margin-top:10px">مزاج بلاي ليستكم: ${esc(s.playlist)} — افتح راديو مزاج NXL واسمعه</p>`:""}`)}
   </div>`;
 };
