@@ -57,6 +57,11 @@ NXL.screens = NXL.screens || {};
         title:t.trackName, artist:t.artistName, previewUrl:t.previewUrl,
         cover:(t.artworkUrl100||t.artworkUrl60||"").replace("100x100","300x300")}));
       if (list.length) return list; } catch(e){}
+    try { const r = await fetch(itunes); if (r.ok) { const d = await r.json();
+      const list = (d.results||[]).filter(t=>t.previewUrl).map(t=>({id:String(t.trackId),
+        title:t.trackName, artist:t.artistName, previewUrl:t.previewUrl,
+        cover:(t.artworkUrl100||"").replace("100x100","300x300")}));
+      if (list.length) return list; } } catch(e){}
     try { const d = await jsonp(`https://api.deezer.com/search?q=${encodeURIComponent(term)}&limit=25&output=jsonp`);
       return (d.data||[]).filter(t=>t.preview).map(t=>({id:String(t.id), title:t.title,
         artist:t.artist?.name||"", previewUrl:t.preview,

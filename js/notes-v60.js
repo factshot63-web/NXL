@@ -6,7 +6,7 @@ NXL.screens = NXL.screens || {};
   const { esc, toast, avatar, modal, closeModal } = NXL.ui;
   const B = () => NXL.backend;
   const H7 = 7 * 60 * 60 * 1000;
-  let selectedMusic = null, composerOpen = false, pickerResults = [], previewAudio = null, activeOwner = null;
+  let selectedMusic = null, composerOpen = false, pickerResults = [], previewAudio = null, activeOwner = null, composerDraft = "";
 
   const fresh = n => n && (n.text || n.music) && (Number(n.timestamp) || 0) >= Date.now() - H7;
   const myUid = () => (B() && B().user && B().user.uid) || NXL.me.id || "";
@@ -37,7 +37,7 @@ NXL.screens = NXL.screens || {};
         <button class="chip" data-nv60="compose">+ نوت</button></div>
       <div class="nv60-strip">${noteCard(me, true)}${others.map(u => noteCard(u, false)).join("")}</div>
       ${composerOpen ? `<div class="nv60-composer">
-        <input id="nv60-input" maxlength="120" placeholder="نوت سريعة (تختفي بعد 7 ساعات)…" autocomplete="off">
+        <input id="nv60-input" maxlength="120" placeholder="نوت سريعة (تختفي بعد 7 ساعات)…" autocomplete="off" value="${esc(composerDraft)}">
         <button class="icon-btn" data-nv60="pick" title="أضف أغنية للنوت">🎵</button>
         <button class="btn btn-primary" data-nv60="publish">نشر</button></div>
         ${selectedMusic ? `<div class="nv60-selected">${selectedMusic.cover ? `<img src="${esc(selectedMusic.cover)}">` : ""}
@@ -73,6 +73,11 @@ NXL.screens = NXL.screens || {};
         cover: (t.artworkUrl100 || t.artworkUrl60 || "").replace("100x100", "300x300"),
         previewUrl: t.previewUrl }));
       if (list.length) return list; } catch (e) {}
+    try { const r = await fetch(itunes); if (r.ok) { const d = await r.json();
+      const list = (d.results || []).filter(t => t.previewUrl).map(t => ({
+        id: String(t.trackId), title: t.trackName, artist: t.artistName,
+        cover: (t.artworkUrl100 || "").replace("100x100", "300x300"), previewUrl: t.previewUrl }));
+      if (list.length) return list; } } catch (e) {}
     try { const d = await jsonp(`https://api.deezer.com/search?q=${encodeURIComponent(term)}&limit=25&output=jsonp`);
       return (d.data || []).filter(t => t.preview).map(t => ({
         id: String(t.id), title: t.title, artist: t.artist?.name || "",
@@ -88,6 +93,8 @@ NXL.screens = NXL.screens || {};
       <div class="nv60-composer" style="margin:12px 0">
         <input id="nv60-song-q" type="search" placeholder="ابحث عن أغنية أو مطرب…" autocomplete="off">
         <button class="btn btn-primary" data-nv60="song-search">ابحث</button></div>
+      <div class="v61-rooms" style="padding:0 0 8px">${["أغاني مصرية جديدة","عمرو دياب","ويجز","تامر عاشور","شيرين","فيروز"].map(q=>
+        `<button class="chip" data-nv60="quick" data-v="${q}">${q}</button>`).join("")}</div>
       <div id="nv60-results"><div class="empty">بندور على أغاني مصرية جديدة…</div></div>`);
     searchSongs("أغاني مصرية جديدة");
   }
@@ -111,10 +118,10 @@ NXL.screens = NXL.screens || {};
     if (!clean && !selectedMusic) { toast("اكتب نوت أو اختر أغنية أولاً"); return false; }
     const payload = { text: clean || `🎵 ${selectedMusic.title}`, timestamp: Date.now() };
     if (selectedMusic) payload.music = selectedMusic;
-    await Promise.allSettled([
-      B().setPath(`note_likes/${myUid()}`, null),
-      B().updatePath(`users/${myUid()}`, { note: payload })]);
-    NXL.me.note = payload; selectedMusic = null; composerOpen = false;
+    try { await B().updatePath(`users/${myUid()}`, { note: payload }); }
+    catch (e) { toast("ما اتنشرتش النوت — اتأكد من النت وحاول تاني"); return false; }
+    B().setPath(`note_likes/${myUid()}`, null).catch(() => {});
+    NXL.me.note = payload; selectedMusic = null; composerOpen = false; composerDraft = "";
     toast("تم نشر النوت لمدة 7 ساعات 💭");
     if (NXL.router) NXL.router.refresh();
     return true;
@@ -172,7 +179,8 @@ NXL.screens = NXL.screens || {};
         composerOpen = !composerOpen; NXL.router.refresh();
         setTimeout(() => document.getElementById("nv60-input")?.focus(), 60);
       }
-      if (a === "pick") openPicker();
+      if (a === "pick") { composerDraft = document.getElementById("nv60-input")?.value || composerDraft; openPicker(); }
+      if (a === "quick") { const inp=document.getElementById("nv60-song-q"); if(inp)inp.value=el.dataset.v; searchSongs(el.dataset.v); }
       if (a === "song-search") {
         const q = (document.getElementById("nv60-song-q")?.value || "").trim();
         if (!q) return toast("اكتب اسم أغنية أو مطرب"); searchSongs(q);
@@ -184,7 +192,7 @@ NXL.screens = NXL.screens || {};
           localStorage.setItem("nxl_recent_music",
             JSON.stringify([selectedMusic, ...recent.filter(x => x.id !== selectedMusic.id)].slice(0, 15))); } catch (err) {}
         closeModal(); composerOpen = true; NXL.router.refresh();
-        toast(`تم اختيار: ${selectedMusic.title} 🎵`);
+        toast(`🎵 اتضافت للنوت: ${selectedMusic.title} — دوس نشر`);
       }
       if (a === "clear-music") { selectedMusic = null; NXL.router.refresh(); }
       if (a === "publish") publishNote(document.getElementById("nv60-input")?.value || "");

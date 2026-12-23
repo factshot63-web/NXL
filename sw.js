@@ -2,7 +2,7 @@
    removed on activate; localStorage/IndexedDB user data is never touched by SW. */
 /* NXL service worker — adapted from GitHub main sw.js (cache v58 lineage).
    Same idea: core assets cached, live data/AI always network. */
-const CACHE_NAME = 'nxl-ultimate-cache-v61-meta';
+const CACHE_NAME = 'nxl-ultimate-cache-v62-meta';
 const CORE_ASSETS = [
   './',
   './Nxl.html',
